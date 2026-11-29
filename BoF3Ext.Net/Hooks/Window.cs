@@ -318,7 +318,7 @@ static class Window {
 						break;
 
 					case Game.Render.PrimType.Poly_FT3:
-						//renderer.Process_POLY_FT3(ref prim.As<Game.Render.POLY_FT3>());
+						renderer.Process_POLY_FT3(ref prim.As<Game.Render.POLY_FT3>());
 						break;
 
 					case Game.Render.PrimType.Poly_F4:
@@ -334,7 +334,7 @@ static class Window {
 						break;
 
 					case Game.Render.PrimType.Poly_GT3:
-						//renderer.Process_POLY_G3(ref prim.As<Game.Render.POLY_GT3>());
+						renderer.Process_POLY_GT3(ref prim.As<Game.Render.POLY_GT3>());
 						break;
 
 					case Game.Render.PrimType.Poly_G4:
@@ -358,15 +358,15 @@ static class Window {
 						break;
 
 					case Game.Render.PrimType.Line_G2:
-						//renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 1);
+						renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 1);
 						break;
 
 					case Game.Render.PrimType.Line_G3:
-						//renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 2);
+						renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 2);
 						break;
 
 					case Game.Render.PrimType.Line_G4:
-						//renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 3);
+						renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 3);
 						break;
 
 					case Game.Render.PrimType.Tile:
@@ -378,7 +378,7 @@ static class Window {
 						break;
 
 					case Game.Render.PrimType.Tile_1:
-						//renderer.Process_TILE_1(ref prim.As<Game.Render.TILE_1>());
+						renderer.Process_TILE_1(ref prim.As<Game.Render.TILE_1>());
 						break;
 
 					case Game.Render.PrimType.TextGlyph:
@@ -386,7 +386,7 @@ static class Window {
 						break;
 
 					case Game.Render.PrimType.Tile_8:
-						//renderer.Process_TILE_8(ref prim.As<Game.Render.TILE_8>());
+						renderer.Process_TILE_8(ref prim.As<Game.Render.TILE_8>());
 						break;
 
 					case Game.Render.PrimType.Sprt_8:
@@ -394,11 +394,11 @@ static class Window {
 						break;
 
 					case Game.Render.PrimType.Tile_16:
-						//renderer.Process_TILE_16(ref prim.As<Game.Render.TILE_16>());
+						renderer.Process_TILE_16(ref prim.As<Game.Render.TILE_16>());
 						break;
 
 					case Game.Render.PrimType.Sprt_16:
-						//renderer.Process_SPRT_16(ref prim.As<Game.Render.SPRT_16>());
+						renderer.Process_SPRT_16(ref prim.As<Game.Render.SPRT_16>());
 						break;
 
 					case Game.Render.PrimType.Sprite:
@@ -420,7 +420,7 @@ static class Window {
 					}
 
 					case Game.Render.PrimType.MoveImage_2:
-						renderer.ProcessPrim_TPageCopy(ref prim.As<Game.Render.MOVEIMAGE_2>());
+						renderer.ProcessPrim_MOVEIMAGE_2(ref prim.As<Game.Render.MOVEIMAGE_2>());
 						break;
 
 					case Game.Render.PrimType.Dr_TWin_2: {

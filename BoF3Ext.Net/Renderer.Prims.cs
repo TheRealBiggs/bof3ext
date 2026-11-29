@@ -25,22 +25,78 @@ partial class Renderer {
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
 
-	public void Process_POLY_G3(ref Game.Render.POLY_G3 p) {
+	public void Process_POLY_FT3(ref Game.Render.POLY_FT3 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
-		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, p.Uv3.X));
+		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, p.Uv3.X));
+		int minty = Math.Min(p.Uv1.Y, Math.Min(p.Uv2.Y, p.Uv3.Y));
+		int maxty = Math.Max(p.Uv1.Y, Math.Max(p.Uv2.Y, p.Uv3.Y));
+		int tw = maxtx - mintx;
+		int th = maxty - minty;
 
-		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
+#if DEBUG
+		if (ConfigManager.Instance.DumpTextures)
+			TextureReplacer.Instance.DumpFrame(mintx, minty, tw, th, p.TPage, p.Palette);
+#endif
 
-		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
-		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+		var rtex = TextureReplacer.Instance.GetReplacementTexture(
+			mintx, minty, tw, th, p.TPage, p.Palette
+		);
+
+		GetBlendAndAlpha(ref p, p.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		ref var textureWindow = ref env.TextureWindow;
+
+		DrawCommand cmd;
+
+		if (rtex.Atlas != null) {
+			cmd = CreateOrGetDrawCommand(
+				DrawCommandType.ReplacedTexture,
+				(int)rtex.Atlas.Id,
+				blendEnabled,
+				blendMode,
+				textureWindow
+			);
+		} else
+			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
+
+		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
-		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert3, c3, new(0, 0), -1, 0));
+		if (rtex.Atlas != null) {
+			float t1x = p.Uv1.X - mintx, t1y = p.Uv1.Y - minty;
+			float t2x = p.Uv2.X - mintx, t2y = p.Uv2.Y - minty;
+			float t3x = p.Uv3.X - mintx, t3y = p.Uv3.Y - minty;
+
+			t1x /= tw; t1y /= th;
+			t2x /= tw; t2y /= th;
+			t3x /= tw; t3y /= th;
+
+			t1x *= rtex.Width; t1y *= rtex.Height;
+			t2x *= rtex.Width; t2y *= rtex.Height;
+			t3x *= rtex.Width; t3y *= rtex.Height;
+
+			t1x += rtex.X; t1y += rtex.Y;
+			t2x += rtex.X; t2y += rtex.Y;
+			t3x += rtex.X; t3y += rtex.Y;
+
+			t1x /= rtex.Atlas.Width; t1y /= rtex.Atlas.Height;
+			t2x /= rtex.Atlas.Width; t2y /= rtex.Atlas.Height;
+			t3x /= rtex.Atlas.Width; t3y /= rtex.Atlas.Height;
+
+			cmd.Verts.Add(new(p.Vert1, c, new(t1x, t1y)));
+			cmd.Verts.Add(new(p.Vert2, c, new(t2x, t2y)));
+			cmd.Verts.Add(new(p.Vert3, c, new(t3x, t3y)));
+		} else {
+			var tpage = p.TPage;
+			var palette = p.Palette;
+
+			cmd.Verts.Add(new(p.Vert1, c, new(p.Uv1.X, p.Uv1.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert2, c, new(p.Uv2.X, p.Uv2.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert3, c, new(p.Uv3.X, p.Uv3.Y), tpage, palette));
+		}
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
@@ -60,29 +116,6 @@ partial class Renderer {
 		cmd.Verts.Add(new(p.Vert2, c, new(0, 0), -1, 0));
 		cmd.Verts.Add(new(p.Vert3, c, new(0, 0), -1, 0));
 		cmd.Verts.Add(new(p.Vert4, c, new(0, 0), -1, 0));
-
-		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
-		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
-	}
-
-	public void Process_POLY_G4(ref Game.Render.POLY_G4 p) {
-		ref var env = ref Game.Render.DrawEnv;
-
-		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
-
-		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
-
-		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
-		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
-		Vec4f c4 = new(p.Colour4.X / 255f, p.Colour4.Y / 255f, p.Colour4.Z / 255f, alpha);
-
-		var count = (uint)cmd.Verts.Count;
-
-		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert3, c3, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert4, c4, new(0, 0), -1, 0));
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
@@ -167,6 +200,127 @@ partial class Renderer {
 			cmd.Verts.Add(new(p.Vert3, c, new(p.Uv3.X, p.Uv3.Y), tpage, palette));
 			cmd.Verts.Add(new(p.Vert4, c, new(p.Uv4.X, p.Uv4.Y), tpage, palette));
 		}
+
+		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
+		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
+	}
+
+	public void Process_POLY_G3(ref Game.Render.POLY_G3 p) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+
+		var count = (uint)cmd.Verts.Count;
+
+		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert3, c3, new(0, 0), -1, 0));
+
+		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
+	}
+
+	public void Process_POLY_GT3(ref Game.Render.POLY_GT3 p) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, p.Uv3.X));
+		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, p.Uv3.X));
+		int minty = Math.Min(p.Uv1.Y, Math.Min(p.Uv2.Y, p.Uv3.Y));
+		int maxty = Math.Max(p.Uv1.Y, Math.Max(p.Uv2.Y, p.Uv3.Y));
+		int tw = maxtx - mintx;
+		int th = maxty - minty;
+
+#if DEBUG
+		if (ConfigManager.Instance.DumpTextures)
+			TextureReplacer.Instance.DumpFrame(mintx, minty, tw, th, p.TPage, p.Palette);
+#endif
+
+		var rtex = TextureReplacer.Instance.GetReplacementTexture(
+			mintx, minty, tw, th, p.TPage, p.Palette
+		);
+
+		GetBlendAndAlpha(ref p, p.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		ref var textureWindow = ref env.TextureWindow;
+
+		DrawCommand cmd;
+
+		if (rtex.Atlas != null) {
+			cmd = CreateOrGetDrawCommand(
+				DrawCommandType.ReplacedTexture,
+				(int)rtex.Atlas.Id,
+				blendEnabled,
+				blendMode,
+				textureWindow
+			);
+		} else
+			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
+
+		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+
+		var count = (uint)cmd.Verts.Count;
+
+		if (rtex.Atlas != null) {
+			float t1x = p.Uv1.X - mintx, t1y = p.Uv1.Y - minty;
+			float t2x = p.Uv2.X - mintx, t2y = p.Uv2.Y - minty;
+			float t3x = p.Uv3.X - mintx, t3y = p.Uv3.Y - minty;
+
+			t1x /= tw; t1y /= th;
+			t2x /= tw; t2y /= th;
+			t3x /= tw; t3y /= th;
+
+			t1x *= rtex.Width; t1y *= rtex.Height;
+			t2x *= rtex.Width; t2y *= rtex.Height;
+			t3x *= rtex.Width; t3y *= rtex.Height;
+
+			t1x += rtex.X; t1y += rtex.Y;
+			t2x += rtex.X; t2y += rtex.Y;
+			t3x += rtex.X; t3y += rtex.Y;
+
+			t1x /= rtex.Atlas.Width; t1y /= rtex.Atlas.Height;
+			t2x /= rtex.Atlas.Width; t2y /= rtex.Atlas.Height;
+			t3x /= rtex.Atlas.Width; t3y /= rtex.Atlas.Height;
+
+			cmd.Verts.Add(new(p.Vert1, c1, new(t1x, t1y)));
+			cmd.Verts.Add(new(p.Vert2, c2, new(t2x, t2y)));
+			cmd.Verts.Add(new(p.Vert3, c3, new(t3x, t3y)));
+		} else {
+			var tpage = p.TPage;
+			var palette = p.Palette;
+
+			cmd.Verts.Add(new(p.Vert1, c1, new(p.Uv1.X, p.Uv1.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert2, c2, new(p.Uv2.X, p.Uv2.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert3, c3, new(p.Uv3.X, p.Uv3.Y), tpage, palette));
+		}
+
+		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
+	}
+
+	public void Process_POLY_G4(ref Game.Render.POLY_G4 p) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+		Vec4f c4 = new(p.Colour4.X / 255f, p.Colour4.Y / 255f, p.Colour4.Z / 255f, alpha);
+
+		var count = (uint)cmd.Verts.Count;
+
+		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert3, c3, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert4, c4, new(0, 0), -1, 0));
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
@@ -257,6 +411,75 @@ partial class Renderer {
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
+	}
+
+	public void Process_LINE_F(ref Game.Render.LINE_F2 p, int count) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+
+		var vcount = (uint)cmd.Verts.Count;
+
+		cmd.Verts.Add(new(p.Vert1, c, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert2, c, new(0, 0), -1, 0));
+
+		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
+
+		if (count > 1) {
+			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F3>(ref p);
+
+			cmd.Verts.Add(new(_p.Vert3, c, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 2);
+		}
+
+		if (count > 2) {
+			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F4>(ref p);
+
+			cmd.Verts.Add(new(_p.Vert4, c, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 3);
+		}
+	}
+
+	public void Process_LINE_G(ref Game.Render.LINE_G2 p, int count) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+
+		var vcount = (uint)cmd.Verts.Count;
+
+		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
+
+		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
+
+		if (count > 1) {
+			ref var _p = ref Unsafe.As<Game.Render.LINE_G2, Game.Render.LINE_G3>(ref p);
+			Vec4f c3 = new(_p.Colour3.X / 255f, _p.Colour3.Y / 255f, _p.Colour3.Z / 255f, alpha);
+
+			cmd.Verts.Add(new(_p.Vert3, c3, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 2);
+		}
+
+		if (count > 2) {
+			ref var _p = ref Unsafe.As<Game.Render.LINE_G2, Game.Render.LINE_G4>(ref p);
+			Vec4f c4 = new(_p.Colour4.X / 255f, _p.Colour4.Y / 255f, _p.Colour4.Z / 255f, alpha);
+
+			cmd.Verts.Add(new(_p.Vert4, c4, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 3);
+		}
 	}
 
 	public void Process_TILE(ref Game.Render.TILE p) {
@@ -371,37 +594,30 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_LINE_F(ref Game.Render.LINE_F2 p, int count) {
+	public void Process_TILE_1(ref Game.Render.TILE_1 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
-		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
+		DrawCommand cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
 		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
-		var vcount = (uint)cmd.Verts.Count;
+		float x = p.Vert1.X;
+		float y = p.Vert1.Y;
+		float z = p.Vert1.Z;
 
-		cmd.Verts.Add(new(p.Vert1, c, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert2, c, new(0, 0), -1, 0));
+		var v = cmd.Verts;
 
-		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
+		var count = (uint)v.Count;
 
-		if (count > 1) {
-			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F3>(ref p);
+		v.Add(new(new(x, y, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x + 1, y, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x, y + 1, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x + 1, y + 1, z), c, new(0, 0), -1, 0));
 
-			cmd.Verts.Add(new(_p.Vert3, c, new(0, 0), -1, 0));
-
-			cmd.Indices.Add(vcount + 2);
-		}
-
-		if (count > 2) {
-			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F4>(ref p);
-
-			cmd.Verts.Add(new(_p.Vert4, c, new(0, 0), -1, 0));
-
-			cmd.Indices.Add(vcount + 3);
-		}
+		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
+		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
 	public void ProcessPrim_TextGlyph(ref Game.Render.Prim_TextGlyph p) {
@@ -453,22 +669,50 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 3); cmd.Indices.Add(count);
 	}
 
+	public void Process_TILE_8(ref Game.Render.TILE_8 p) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		DrawCommand cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+
+		float x = p.Vert1.X;
+		float y = p.Vert1.Y;
+		float z = p.Vert1.Z;
+
+		var v = cmd.Verts;
+
+		var count = (uint)v.Count;
+
+		v.Add(new(new(x, y, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x + 8, y, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x, y + 8, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x + 8, y + 8, z), c, new(0, 0), -1, 0));
+
+		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
+		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
+	}
+
 	public void Process_SPRT_8(ref Game.Render.SPRT_8 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		int tx = p.Uv1.X;
 		int ty = p.Uv1.Y;
+		var tpage = (ushort)(env.TPage & ~0x3000);
+		var flipV = (env.TPage & 0x2000) != 0;
 
 #if DEBUG
 		if (ConfigManager.Instance.DumpTextures)
-			TextureReplacer.Instance.DumpFrame(tx, ty, 8, 8, env.TPage, p.Palette);
+			TextureReplacer.Instance.DumpFrame(tx, ty, 8, 8, tpage, p.Palette);
 #endif
 
 		var rtex = TextureReplacer.Instance.GetReplacementTexture(
-			tx, ty, 8, 8, env.TPage, p.Palette
+			tx, ty, 8, 8, tpage, p.Palette
 		);
 
-		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+		GetBlendAndAlpha(ref p, tpage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		ref var textureWindow = ref env.TextureWindow;
 
@@ -504,12 +748,14 @@ partial class Renderer {
 			var ty1 = (float)rtex.Y / rtex.Atlas.Height;
 			var ty2 = ((float)rtex.Y + rtex.Height) / rtex.Atlas.Height;
 
+			if (flipV)
+				(ty1, ty2) = (ty2, ty1);
+
 			v.Add(new(new(x, y, z), c, new(tx1, ty1)));
 			v.Add(new(new(x + 8, y, z), c, new(tx2, ty1)));
 			v.Add(new(new(x, y + 8, z), c, new(tx1, ty2)));
 			v.Add(new(new(x + 8, y + 8, z), c, new(tx2, ty2)));
 		} else {
-			var tpage = env.TPage;
 			var palette = p.Palette;
 
 			var tx1 = ftx + 0.001f;
@@ -517,10 +763,120 @@ partial class Renderer {
 			var tx2 = ftx + 8f - 0.001f;
 			var ty2 = fty + 8f - 0.001f;
 
+			if (flipV)
+				(ty1, ty2) = (ty2, ty1);
+
 			v.Add(new(new(x, y, z), c, new(tx1, ty1), tpage, palette));
 			v.Add(new(new(x + 8, y, z), c, new(tx2, ty1), tpage, palette));
 			v.Add(new(new(x, y + 8, z), c, new(tx1, ty2), tpage, palette));
 			v.Add(new(new(x + 8, y + 8, z), c, new(tx2, ty2), tpage, palette));
+		}
+
+		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
+		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
+	}
+
+	public void Process_TILE_16(ref Game.Render.TILE_16 p) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		DrawCommand cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+
+		float x = p.Vert1.X;
+		float y = p.Vert1.Y;
+		float z = p.Vert1.Z;
+
+		var v = cmd.Verts;
+
+		var count = (uint)v.Count;
+
+		v.Add(new(new(x, y, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x + 16, y, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x, y + 16, z), c, new(0, 0), -1, 0));
+		v.Add(new(new(x + 16, y + 16, z), c, new(0, 0), -1, 0));
+
+		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
+		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
+	}
+
+	public void Process_SPRT_16(ref Game.Render.SPRT_16 p) {
+		ref var env = ref Game.Render.DrawEnv;
+
+		int tx = p.Uv1.X;
+		int ty = p.Uv1.Y;
+		var tpage = (ushort)(env.TPage & ~0x3000);
+		var flipV = (env.TPage & 0x2000) != 0;
+
+#if DEBUG
+		if (ConfigManager.Instance.DumpTextures)
+			TextureReplacer.Instance.DumpFrame(tx, ty, 16, 16, tpage, p.Palette);
+#endif
+
+		var rtex = TextureReplacer.Instance.GetReplacementTexture(
+			tx, ty, 16, 16, tpage, p.Palette
+		);
+
+		GetBlendAndAlpha(ref p, tpage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		ref var textureWindow = ref env.TextureWindow;
+
+		DrawCommand cmd;
+
+		if (rtex.Atlas != null) {
+			cmd = CreateOrGetDrawCommand(
+				DrawCommandType.ReplacedTexture,
+				(int)rtex.Atlas.Id,
+				blendEnabled,
+				blendMode,
+				textureWindow
+			);
+		} else
+			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
+
+		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+
+		float x = p.Vert1.X;
+		float y = p.Vert1.Y;
+		float z = p.Vert1.Z;
+
+		var ftx = (float)tx;
+		var fty = (float)ty;
+
+		var v = cmd.Verts;
+
+		var count = (uint)v.Count;
+
+		if (rtex.Atlas != null) {
+			var tx1 = (float)rtex.X / rtex.Atlas.Width;
+			var tx2 = ((float)rtex.X + rtex.Width) / rtex.Atlas.Width;
+			var ty1 = (float)rtex.Y / rtex.Atlas.Height;
+			var ty2 = ((float)rtex.Y + rtex.Height) / rtex.Atlas.Height;
+
+			if (flipV)
+				(ty1, ty2) = (ty2, ty1);
+
+			v.Add(new(new(x, y, z), c, new(tx1, ty1)));
+			v.Add(new(new(x + 16, y, z), c, new(tx2, ty1)));
+			v.Add(new(new(x, y + 16, z), c, new(tx1, ty2)));
+			v.Add(new(new(x + 16, y + 16, z), c, new(tx2, ty2)));
+		} else {
+			var palette = p.Palette;
+
+			var tx1 = ftx + 0.001f;
+			var ty1 = fty + 0.001f;
+			var tx2 = ftx + 16f - 0.001f;
+			var ty2 = fty + 16f - 0.001f;
+
+			if (flipV)
+				(ty1, ty2) = (ty2, ty1);
+
+			v.Add(new(new(x, y, z), c, new(tx1, ty1), tpage, palette));
+			v.Add(new(new(x + 16, y, z), c, new(tx2, ty1), tpage, palette));
+			v.Add(new(new(x, y + 16, z), c, new(tx1, ty2), tpage, palette));
+			v.Add(new(new(x + 16, y + 16, z), c, new(tx2, ty2), tpage, palette));
 		}
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
@@ -618,7 +974,7 @@ partial class Renderer {
 		}
 	}
 
-	public void ProcessPrim_TPageCopy(ref Game.Render.MOVEIMAGE_2 p) {
+	public void ProcessPrim_MOVEIMAGE_2(ref Game.Render.MOVEIMAGE_2 p) {
 		int w = p.SrcRect.W;
 		int h = p.SrcRect.H;
 
