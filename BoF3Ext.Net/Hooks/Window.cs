@@ -431,8 +431,8 @@ static class Window {
 						break;
 					}
 
-					case Game.Render.PrimType.EnableAlpha:
-						// TODO
+					case Game.Render.PrimType.EnableTextureAlpha:
+						// This doesn't seem to be used at all
 						break;
 
 					case Game.Render.PrimType.GlTextureFrame:

@@ -40,7 +40,7 @@ static unsafe partial class Render {
 		Dr_ModeTWin_2 = 58,
 		MoveImage_2,
 		Dr_TWin_2,
-		EnableAlpha,
+		EnableTextureAlpha,
 
 		GlTextureFrame = 63,
 	}
@@ -261,6 +261,15 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
+	public partial struct TILE {
+		PrimBase @base;
+
+		public Vec3f Vert1;
+		public Vec2f Size;
+	}
+
+	[CompositeStruct(nameof(@base))]
+	[UnmanagedSizeProperty]
 	public partial struct TILE_1 {
 		PrimBase @base;
 
@@ -270,29 +279,30 @@ static unsafe partial class Render {
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
 	public partial struct TILE_8 {
-		PrimBase @base;
-
-		public Vec3f Vert1;
+		TILE_1 @base;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
 	public partial struct TILE_16 {
-		TILE_8 @base;
+		TILE_1 @base;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct TILE {
-		TILE_8 @base;
+	public partial struct SPRT {
+		PrimBase @base;
 
-		public Vec2f Size;
+		public Vec3f Vert1;
+		public Vec2b Uv1;
+		public ushort Palette;
+		public Vec2us Size;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
 	public partial struct SPRT_8 {
-		TILE_8 @base;
+		TILE_1 @base;
 
 		public Vec2b Uv1;
 		public ushort Palette;
@@ -302,14 +312,6 @@ static unsafe partial class Render {
 	[UnmanagedSizeProperty]
 	public partial struct SPRT_16 {
 		SPRT_8 @base;
-	}
-
-	[CompositeStruct(nameof(@base))]
-	[UnmanagedSizeProperty]
-	public partial struct SPRT {
-		SPRT_8 @base;
-
-		public Vec2us Size;
 	}
 
 	[CompositeStruct(nameof(@base))]
@@ -354,6 +356,15 @@ static unsafe partial class Render {
 		public uint DstY;
 	}
 
+	[UnmanagedSizeProperty]
+	public partial struct DR_MODETWIN {
+		fixed byte gap0[4];
+		public ushort TPage;
+		public SetDrawEnvFlags Flags;
+		public byte Command;
+		public PSX_RECT* rect;
+	}
+
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
 	public partial struct Prim_GlTextureFrame {
@@ -363,15 +374,6 @@ static unsafe partial class Render {
 		public Vec2f Size;
 		public uint TextureId;
 		public Vec4f SrcRect;
-	}
-
-	[UnmanagedSizeProperty]
-	public partial struct DR_MODETWIN {
-		fixed byte gap0[4];
-		public ushort TPage;
-		public SetDrawEnvFlags Flags;
-		public byte Command;
-		public PSX_RECT* rect;
 	}
 
 	public struct SkyRenderCommand {
