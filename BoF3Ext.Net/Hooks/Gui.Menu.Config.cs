@@ -33,7 +33,7 @@ static partial class Gui {
 			Game.Render.DrawStringSmall((short)_x, (short)(y + 3), 0, (byte)text.Length, text.GameString);
 		}
 
-		RendererHelpers.DrawRectWH(x + 116, y - rowExpand + 2, 1, 2 * rowExpand + 7, new(128, 128, 128), false);
+		RendererHelpers.Draw_TILE(x + 116, y - rowExpand + 2, 1, 2 * rowExpand + 7, new(128, 128, 128), false);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -146,8 +146,8 @@ static partial class Gui {
 
 			Vec3b colour = new(128, 128, 128);
 
-			RendererHelpers.DrawRectWH(rowX + 63, rowY + 2, 1, 12, colour, false);
-			RendererHelpers.DrawRectWH(rowX + 83, rowY + 2, 1, 12, colour, false);
+			RendererHelpers.Draw_TILE(rowX + 63, rowY + 2, 1, 12, colour, false);
+			RendererHelpers.Draw_TILE(rowX + 83, rowY + 2, 1, 12, colour, false);
 
 			var button = Game.Input.CurrentButtonMappings[ACTIONS[i]];
 

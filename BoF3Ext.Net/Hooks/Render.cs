@@ -85,7 +85,7 @@ static class Render {
 			if (charCode == ' ')
 				continue;
 
-			ref var prim = ref RendererHelpers.GetGpuPrim<Game.Render.GpuPrim_TextGlyph>();
+			ref var prim = ref RendererHelpers.GetPrim<Game.Render.Prim_TextGlyph>();
 			prim.CharCode = charCode;
 
 			Game.Render.DrawGlyph(
@@ -258,7 +258,7 @@ static class Render {
 				charCode = (ushort)(((charCode & 0x7F) << 8) | *p++);
 
 			if (charCode != ' ') {
-				ref var prim = ref RendererHelpers.GetGpuPrim<Game.Render.GpuPrim_TextGlyph>();
+				ref var prim = ref RendererHelpers.GetPrim<Game.Render.Prim_TextGlyph>();
 				prim.CharCode = charCode;
 
 				Game.Render.DrawGlyph(

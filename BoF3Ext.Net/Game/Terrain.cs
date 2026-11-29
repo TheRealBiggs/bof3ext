@@ -8,7 +8,7 @@ namespace BoF3Ext.Game;
 static unsafe partial class Terrain {
 	[InlineArray(2)]
 	public struct TerrainPrim {
-		public Render.GpuPrim_QuadTexture Value;
+		public Render.POLY_FT4 Value;
 	}
 
 	public struct TerrainCell {

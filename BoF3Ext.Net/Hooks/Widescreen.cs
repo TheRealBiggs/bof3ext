@@ -102,9 +102,9 @@ static class Widescreen {
 		if (x < bounds.X || y < bounds.Y || x > bounds.Z || y > bounds.W)
 			return;
 
-		ref var drawPrim = ref RendererHelpers.GetGpuPrim<Game.Render.GpuPrim_SetDrawEnv>();
-		Game.Render.InitGpuPrim_SetDrawEnv(ref drawPrim, 0, 1, 149, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushGpuPrim(7, (byte)Game.Render.GpuPrim_SetDrawEnv.UnmanagedSize);
+		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.Prim_SetDrawEnv>();
+		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 1, 149, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
+		Game.Render.PushPrim(7, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
 
 		var colours = Game.Render.UseAlternateColours ? command->AlternateColours : command->Colours;
 
@@ -123,8 +123,8 @@ static class Widescreen {
 		var left = -ConfigManager.Instance.HalfRenderWidthDiff;
 		var right = ConfigManager.Instance.ScaledRenderWidth + left;
 
-		ref var prim = ref RendererHelpers.GetGpuPrim<Game.Render.GpuPrim_QuadGouraud>();
-		prim.Value = (byte)((int)Game.Render.GpuPrimType.QuadGouraud << 2);
+		ref var prim = ref RendererHelpers.GetPrim<Game.Render.POLY_G4>();
+		prim.Value = (byte)((int)Game.Render.PrimType.Poly_G4 << 2);
 		prim.Vert1 = new(left, 0, 0.01f);
 		prim.Vert2 = new(right, 0, 0.01f);
 		prim.Vert3 = new(left, 240, 0.01f);
@@ -132,7 +132,7 @@ static class Widescreen {
 		prim.Colour1 = prim.Colour2 = cStart;
 		prim.Colour3 = prim.Colour4 = cEnd;
 
-		Game.Render.PushGpuPrim(7, (byte)Game.Render.GpuPrim_QuadGouraud.UnmanagedSize);
+		Game.Render.PushPrim(7, (byte)Game.Render.POLY_G4.UnmanagedSize);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -166,14 +166,14 @@ static class Widescreen {
 		if (greyed) {
 			var c = (byte)(whiteness * 2);
 
-			RendererHelpers.DrawRectWHTexture(
+			RendererHelpers.Draw_SPRT(
 				x, y, 254, 32, 0, index * 32,
 				Game.Render.GetTPage(0, 2, 896, 0), Game.Render.CreatePaletteIndex(0, 491),
 				new(c, c, c), true
 			);
 		}
 
-		RendererHelpers.DrawRectWHTexture(
+		RendererHelpers.Draw_SPRT(
 			x, y, 254, 32, 0, index * 32,
 			Game.Render.GetTPage(0, 1, 896, 0), Game.Render.CreatePaletteIndex(32, 483),
 			new(whiteness, whiteness, whiteness), greyed
@@ -185,16 +185,16 @@ static class Widescreen {
 		var texturePageX = 320 + section * 128;
 		var tpage = Game.Render.GetTPage(1, 0, texturePageX, 0);
 
-		ref var drawPrim = ref RendererHelpers.GetGpuPrim<Game.Render.GpuPrim_SetDrawEnv>();
+		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.Prim_SetDrawEnv>();
 
-		Game.Render.InitGpuPrim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushGpuPrim(2, (byte)Game.Render.GpuPrim_SetDrawEnv.UnmanagedSize);
+		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
+		Game.Render.PushPrim(2, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
 
 		var x = (short)(320 - scroll + 255 * section);
 		var textureIndex = (byte)(11 + section);
 		var pPrim = Game.Render.DrawTitleDemoTextureFrame(x, 24, textureIndex, 2, 0);
 
-		ref var prim = ref Unsafe.AsRef<Game.Render.GpuPrim_RectWHTexture>((void*)pPrim);
+		ref var prim = ref Unsafe.AsRef<Game.Render.SPRT>((void*)pPrim);
 		prim.Colour1 = new(fade, fade, fade);
 	}
 

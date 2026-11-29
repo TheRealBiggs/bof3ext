@@ -537,7 +537,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	}
 
 	static void GetBlendAndAlpha<T>(ref T p, ushort tpage, out bool enabled, out int mode, out float alpha) {
-		ref var prim = ref Unsafe.As<T, Game.Render.GpuPrim>(ref p);
+		ref var prim = ref Unsafe.As<T, Game.Render.PrimBase>(ref p);
 
 		enabled = prim.Abe;
 		mode = enabled ? (tpage >> 5) & 3 : -1;

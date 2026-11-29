@@ -94,7 +94,7 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 		cell.SlotAndFlags = 0;
 
 		ref var prim = ref terrainPrims[slot][1];
-		ref var data = ref Unsafe.As<Game.Render.GpuPrim_QuadTexture, byte>(ref prim);
+		ref var data = ref Unsafe.As<Game.Render.POLY_FT4, byte>(ref prim);
 		ref var first = ref Unsafe.As<byte, ushort>(ref Unsafe.Add(ref data, 54));
 		ref var second = ref Unsafe.As<byte, ushort>(ref Unsafe.Add(ref data, 70));
 
@@ -118,7 +118,7 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 			for (var frame = 0; frame < 2; frame++) {
 				ref var prim = ref terrainPrims[slot][frame];
 
-				prim.Value = ((byte)Game.Render.GpuPrimType.QuadTexture << 2);
+				prim.Value = ((byte)Game.Render.PrimType.Poly_FT4 << 2);
 				prim.Vert1.Z = prim.Vert2.Z = prim.Vert3.Z = prim.Vert4.Z = 0.01f;
 
 				ResetTerrainPrimMetadata(ref prim);
@@ -134,8 +134,8 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 	}
 
 
-	static void ResetTerrainPrimMetadata(ref Game.Render.GpuPrim_QuadTexture prim) {
-		ref var data = ref Unsafe.As<Game.Render.GpuPrim_QuadTexture, byte>(ref prim);
+	static void ResetTerrainPrimMetadata(ref Game.Render.POLY_FT4 prim) {
+		ref var data = ref Unsafe.As<Game.Render.POLY_FT4, byte>(ref prim);
 
 		Unsafe.WriteUnaligned(ref Unsafe.Add(ref data, 54), (ushort)0);
 		Unsafe.WriteUnaligned(ref Unsafe.Add(ref data, 70), (ushort)0);

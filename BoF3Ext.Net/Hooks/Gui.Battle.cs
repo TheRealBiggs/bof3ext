@@ -51,15 +51,15 @@ static partial class Gui {
 
 		// Shadow
 		RendererHelpers.SetDrawEnv(0, 0, 960, 0);
-		RendererHelpers.DrawRectWH(x + 4, y + 8, 74, 18, colour, true);
+		RendererHelpers.Draw_TILE(x + 4, y + 8, 74, 18, colour, true);
 
-		RendererHelpers.DrawQuad(
+		RendererHelpers.Draw_POLY_F4(
 			new(x + 6, y + 6), new(x + 76, y + 6),
 			new(x + 4, y + 8), new(x + 78, y + 8),
 			colour, true
 		);
 
-		RendererHelpers.DrawQuad(
+		RendererHelpers.Draw_POLY_F4(
 			new(x + 4, y + 26), new(x + 78, y + 26),
 			new(x + 6, y + 28), new(x + 76, y + 28),
 			colour, true
@@ -73,7 +73,7 @@ static partial class Gui {
 		ref var win = ref Game.Gui.CurrentUiWindow;
 		ref var enemy = ref Game.Battle.EnemyBattleDatas[enemyIndex];
 
-		RendererHelpers.DrawRectWH(x + 6, y + 12, 56, 6, Vec3b.Zero, false);
+		RendererHelpers.Draw_TILE(x + 6, y + 12, 56, 6, Vec3b.Zero, false);
 
 		if (enemy.IsHpKnown)
 			Game.Gui.DrawHpApBar((short)(x + 6), (short)(y + 11), win.StateParamsU8[3], win.StateParamsU8[5], Game.Gui.HpApBarType.Hp);
@@ -93,7 +93,7 @@ static partial class Gui {
 		ref var win = ref Game.Gui.CurrentUiWindow;
 		ref var enemyData = ref Game.Battle.EnemyBattleDatas[enemyIndex];
 
-		RendererHelpers.DrawRectWH(x + 6, y + 12, 56, 6, Vec3b.Zero, false);
+		RendererHelpers.Draw_TILE(x + 6, y + 12, 56, 6, Vec3b.Zero, false);
 
 		if (enemyData.IsHpKnown)
 			Game.Gui.DrawHpApBar((short)(x + 6), (short)(y + 11), win.StateParamsU8[3], win.StateParamsU8[5], Game.Gui.HpApBarType.Hp);

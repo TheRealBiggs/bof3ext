@@ -139,7 +139,7 @@ static class Window {
 		Game.Render.CurrentEnvIndex = 0;
 		Game.Render.CurrentEnvPointer = (nint)Unsafe.AsPointer(ref envs[0]);
 
-		Game.Render.ResetGpuPrimBuffers();
+		Game.Render.ResetPrimBuffers();
 
 		Game.World.InitialiseModeStack();
 		Game.World.SetGameMode(0, Game.World.GAMEMODE_FIRST);
@@ -174,7 +174,7 @@ static class Window {
 		Game.Render.CurrentEnvPointer = (nint)Unsafe.AsPointer(ref nextEnv);
 
 		Game.Render.ClearOTagR((nint)Unsafe.AsPointer(ref nextEnv.OrderingTable), 8);
-		Game.Render.ResetGpuPrimBuffers();
+		Game.Render.ResetPrimBuffers();
 		Game.Render.TextureBlockInfoCount = 0;
 
 		Game.World.UpdateScheduler();
@@ -194,7 +194,7 @@ static class Window {
 			messageBuffer = null;
 		}
 
-		Game.Render.LinkGpuPrimBuffers();
+		Game.Render.LinkPrimBuffers();
 
 		Game.World.FrameCount++;
 	}
@@ -309,68 +309,105 @@ static class Window {
 			if (!terrain && ((nuint)address & 0xFF000000) != 0) {
 				address = (nint)((nuint)address & 0xFFFFFF);
 			} else if ((nuint)address < 0x9037C0 || (nuint)address >= 0x903800) {
-				ref var prim = ref Unsafe.AsRef<Game.Render.GpuPrim>((void*)address);
-				var command = (Game.Render.GpuPrimType)(prim.Value >> 2);
+				ref var prim = ref Unsafe.AsRef<Game.Render.PrimBase>((void*)address);
+				var command = (Game.Render.PrimType)(prim.Value >> 2);
 
 				switch (command) {
-					case Game.Render.GpuPrimType.Tri:
-						renderer.ProcessPrim_Tri(ref prim.As<Game.Render.GpuPrim_Tri>());
+					case Game.Render.PrimType.Poly_F3:
+						renderer.Process_POLY_F3(ref prim.As<Game.Render.POLY_F3>());
 						break;
 
-					case Game.Render.GpuPrimType.Quad:
-						renderer.ProcessPrim_Quad(ref prim.As<Game.Render.GpuPrim_Quad>());
+					case Game.Render.PrimType.Poly_FT3:
+						//renderer.Process_POLY_FT3(ref prim.As<Game.Render.POLY_FT3>());
 						break;
 
-					case Game.Render.GpuPrimType.TriGouraud:
-						renderer.ProcessPrim_TriGouraud(ref prim.As<Game.Render.GpuPrim_TriGouraud>());
+					case Game.Render.PrimType.Poly_F4:
+						renderer.Process_POLY_F4(ref prim.As<Game.Render.POLY_F4>());
 						break;
 
-					case Game.Render.GpuPrimType.QuadTexture:
-						renderer.ProcessPrim_QuadTexture(ref prim.As<Game.Render.GpuPrim_QuadTexture>());
+					case Game.Render.PrimType.Poly_FT4:
+						renderer.Process_POLY_FT4(ref prim.As<Game.Render.POLY_FT4>());
 						break;
 
-					case Game.Render.GpuPrimType.QuadGouraud:
-						renderer.ProcessPrim_QuadGouraud(ref prim.As<Game.Render.GpuPrim_QuadGouraud>());
+					case Game.Render.PrimType.Poly_G3:
+						renderer.Process_POLY_G3(ref prim.As<Game.Render.POLY_G3>());
 						break;
 
-					case Game.Render.GpuPrimType.QuadTextureGouraud:
-						renderer.ProcessPrim_QuadTextureGouraud(ref prim.As<Game.Render.GpuPrim_QuadTextureGouraud>());
+					case Game.Render.PrimType.Poly_GT3:
+						//renderer.Process_POLY_G3(ref prim.As<Game.Render.POLY_GT3>());
 						break;
 
-					case Game.Render.GpuPrimType.Line:
-						renderer.ProcessPrim_Lines(ref prim.As<Game.Render.GpuPrim_Line>(), 1);
+					case Game.Render.PrimType.Poly_G4:
+						renderer.Process_POLY_G4(ref prim.As<Game.Render.POLY_G4>());
 						break;
 
-					case Game.Render.GpuPrimType.TwoLines:
-						renderer.ProcessPrim_Lines(ref prim.As<Game.Render.GpuPrim_Line>(), 2);
+					case Game.Render.PrimType.Poly_GT4:
+						renderer.Process_POLY_GT4(ref prim.As<Game.Render.POLY_GT4>());
 						break;
 
-					case Game.Render.GpuPrimType.ThreeLines:
-						renderer.ProcessPrim_Lines(ref prim.As<Game.Render.GpuPrim_Line>(), 3);
+					case Game.Render.PrimType.Line_F2:
+						renderer.Process_LINE_F(ref prim.As<Game.Render.LINE_F2>(), 1);
 						break;
 
-					case Game.Render.GpuPrimType.RectWH:
-						renderer.ProcessPrim_RectWH(ref prim.As<Game.Render.GpuPrim_RectWH>());
+					case Game.Render.PrimType.Line_F3:
+						renderer.Process_LINE_F(ref prim.As<Game.Render.LINE_F2>(), 2);
 						break;
 
-					case Game.Render.GpuPrimType.RectWHTexture:
-						renderer.ProcessPrim_RectWHTexture(ref prim.As<Game.Render.GpuPrim_RectWHTexture>());
+					case Game.Render.PrimType.Line_F4:
+						renderer.Process_LINE_F(ref prim.As<Game.Render.LINE_F2>(), 3);
 						break;
 
-					case Game.Render.GpuPrimType.TextGlyph:
-						renderer.ProcessPrim_TextGlyph(ref prim.As<Game.Render.GpuPrim_TextGlyph>());
+					case Game.Render.PrimType.Line_G2:
+						//renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 1);
 						break;
 
-					case Game.Render.GpuPrimType.Rect8Texture:
-						renderer.ProcessPrim_Rect8Texture(ref prim.As<Game.Render.GpuPrim_Rect8Texture>());
+					case Game.Render.PrimType.Line_G3:
+						//renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 2);
 						break;
 
-					case Game.Render.GpuPrimType.Sprite:
-						renderer.ProcessPrim_Sprite(ref prim.As<Game.Render.GpuPrim_Sprite>());
+					case Game.Render.PrimType.Line_G4:
+						//renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 3);
 						break;
 
-					case Game.Render.GpuPrimType.SetDrawEnv: {
-						ref var p = ref prim.As<Game.Render.GpuPrim_SetDrawEnv>();
+					case Game.Render.PrimType.Tile:
+						renderer.Process_TILE(ref prim.As<Game.Render.TILE>());
+						break;
+
+					case Game.Render.PrimType.Sprt:
+						renderer.Process_SPRT(ref prim.As<Game.Render.SPRT>());
+						break;
+
+					case Game.Render.PrimType.Tile_1:
+						//renderer.Process_TILE_1(ref prim.As<Game.Render.TILE_1>());
+						break;
+
+					case Game.Render.PrimType.TextGlyph:
+						renderer.ProcessPrim_TextGlyph(ref prim.As<Game.Render.Prim_TextGlyph>());
+						break;
+
+					case Game.Render.PrimType.Tile_8:
+						//renderer.Process_TILE_8(ref prim.As<Game.Render.TILE_8>());
+						break;
+
+					case Game.Render.PrimType.Sprt_8:
+						renderer.Process_SPRT_8(ref prim.As<Game.Render.SPRT_8>());
+						break;
+
+					case Game.Render.PrimType.Tile_16:
+						//renderer.Process_TILE_16(ref prim.As<Game.Render.TILE_16>());
+						break;
+
+					case Game.Render.PrimType.Sprt_16:
+						//renderer.Process_SPRT_16(ref prim.As<Game.Render.SPRT_16>());
+						break;
+
+					case Game.Render.PrimType.Sprite:
+						renderer.ProcessPrim_Sprite(ref prim.As<Game.Render.Prim_Sprite>());
+						break;
+
+					case Game.Render.PrimType.SetDrawEnv1:
+					case Game.Render.PrimType.SetDrawEnv2: {
+						ref var p = ref prim.As<Game.Render.Prim_SetDrawEnv>();
 
 						env.Dfe = (p.Flags & Game.Render.SetDrawEnvFlags.AllowDraw) != 0;
 						env.Dtd = (p.Flags & Game.Render.SetDrawEnvFlags.EnableDither) != 0;
@@ -382,20 +419,24 @@ static class Window {
 						break;
 					}
 
-					case Game.Render.GpuPrimType.SetTextureWindow: {
-						ref var p = ref prim.As<Game.Render.GpuPrim_SetDrawEnv>();
+					case Game.Render.PrimType.TPageCopy:
+						renderer.ProcessPrim_TPageCopy(ref prim.As<Game.Render.Prim_TPageCopy>());
+						break;
+
+					case Game.Render.PrimType.SetTextureWindow: {
+						ref var p = ref prim.As<Game.Render.Prim_SetDrawEnv>();
 
 						env.TextureWindow = *p.rect;
 
 						break;
 					}
 
-					case Game.Render.GpuPrimType.TPageCopy:
-						renderer.ProcessPrim_TPageCopy(ref prim.As<Game.Render.GpuPrim_TPageCopy>());
+					case Game.Render.PrimType.EnableAlpha:
+						// TODO
 						break;
 
-					case Game.Render.GpuPrimType.GlTextureFrame:
-						renderer.ProcessPrim_GlTextureFrame(ref prim.As<Game.Render.GpuPrim_GlTextureFrame>());
+					case Game.Render.PrimType.GlTextureFrame:
+						renderer.ProcessPrim_GlTextureFrame(ref prim.As<Game.Render.Prim_GlTextureFrame>());
 						break;
 
 					default:

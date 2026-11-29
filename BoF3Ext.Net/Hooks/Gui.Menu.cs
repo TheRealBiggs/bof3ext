@@ -324,13 +324,13 @@ static partial class Gui {
 		var palette = Game.Render.CreatePaletteIndex(192, 480);
 
 		if (Game.Gui.FirstVisibleSaveIndex > 0) {
-			RendererHelpers.DrawRectWHTexture(
+			RendererHelpers.Draw_SPRT(
 				indicatorX, 44, 8, 8, 208, 248, (ushort)(tpage | 0x2000), palette, new(128, 128, 128), true
 			);
 		}
 
 		if (Game.Gui.FirstVisibleSaveIndex <= 12)
-			RendererHelpers.DrawRectWHTexture(indicatorX, 221, 8, 8, 208, 248, tpage, palette, new(128, 128, 128), true);
+			RendererHelpers.Draw_SPRT(indicatorX, 221, 8, 8, 208, 248, tpage, palette, new(128, 128, 128), true);
 	}
 
 

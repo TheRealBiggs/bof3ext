@@ -7,7 +7,7 @@ namespace BoF3Ext;
 
 
 partial class Renderer {
-	public void ProcessPrim_Tri(ref Game.Render.GpuPrim_Tri p) {
+	public void Process_POLY_F3(ref Game.Render.POLY_F3 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
@@ -25,7 +25,7 @@ partial class Renderer {
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
 
-	public void ProcessPrim_TriGouraud(ref Game.Render.GpuPrim_TriGouraud p) {
+	public void Process_POLY_G3(ref Game.Render.POLY_G3 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
@@ -45,7 +45,7 @@ partial class Renderer {
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
 
-	public void ProcessPrim_Quad(ref Game.Render.GpuPrim_Quad p) {
+	public void Process_POLY_F4(ref Game.Render.POLY_F4 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
@@ -65,7 +65,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_QuadGouraud(ref Game.Render.GpuPrim_QuadGouraud p) {
+	public void Process_POLY_G4(ref Game.Render.POLY_G4 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
@@ -88,7 +88,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_QuadTexture(ref Game.Render.GpuPrim_QuadTexture p) {
+	public void Process_POLY_FT4(ref Game.Render.POLY_FT4 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, Math.Min(p.Uv3.X, p.Uv4.X)));
@@ -172,7 +172,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_QuadTextureGouraud(ref Game.Render.GpuPrim_QuadTextureGouraud p) {
+	public void Process_POLY_GT4(ref Game.Render.POLY_GT4 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, Math.Min(p.Uv3.X, p.Uv4.X)));
@@ -259,7 +259,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_RectWH(ref Game.Render.GpuPrim_RectWH p) {
+	public void Process_TILE(ref Game.Render.TILE p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
@@ -288,7 +288,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_RectWHTexture(ref Game.Render.GpuPrim_RectWHTexture p) {
+	public void Process_SPRT(ref Game.Render.SPRT p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		int tx = p.Uv1.X;
@@ -371,7 +371,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_Lines(ref Game.Render.GpuPrim_Line p, int count) {
+	public void Process_LINE_F(ref Game.Render.LINE_F2 p, int count) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
@@ -388,7 +388,7 @@ partial class Renderer {
 		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
 
 		if (count > 1) {
-			ref var _p = ref Unsafe.As<Game.Render.GpuPrim_Line, Game.Render.GpuPrim_TwoLines>(ref p);
+			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F3>(ref p);
 
 			cmd.Verts.Add(new(_p.Vert3, c, new(0, 0), -1, 0));
 
@@ -396,7 +396,7 @@ partial class Renderer {
 		}
 
 		if (count > 2) {
-			ref var _p = ref Unsafe.As<Game.Render.GpuPrim_Line, Game.Render.GpuPrim_ThreeLines>(ref p);
+			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F4>(ref p);
 
 			cmd.Verts.Add(new(_p.Vert4, c, new(0, 0), -1, 0));
 
@@ -404,7 +404,7 @@ partial class Renderer {
 		}
 	}
 
-	public void ProcessPrim_TextGlyph(ref Game.Render.GpuPrim_TextGlyph p) {
+	public void ProcessPrim_TextGlyph(ref Game.Render.Prim_TextGlyph p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		var glyphMgr = GlyphManager.Instance;
@@ -453,7 +453,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 3); cmd.Indices.Add(count);
 	}
 
-	public void ProcessPrim_Rect8Texture(ref Game.Render.GpuPrim_Rect8Texture p) {
+	public void Process_SPRT_8(ref Game.Render.SPRT_8 p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		int tx = p.Uv1.X;
@@ -527,7 +527,7 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_Sprite(ref Game.Render.GpuPrim_Sprite p) {
+	public void ProcessPrim_Sprite(ref Game.Render.Prim_Sprite p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
@@ -618,7 +618,7 @@ partial class Renderer {
 		}
 	}
 
-	public void ProcessPrim_TPageCopy(ref Game.Render.GpuPrim_TPageCopy p) {
+	public void ProcessPrim_TPageCopy(ref Game.Render.Prim_TPageCopy p) {
 		int w = p.SrcRect.W;
 		int h = p.SrcRect.H;
 
@@ -670,7 +670,7 @@ partial class Renderer {
 		}
 	}
 
-	public void ProcessPrim_GlTextureFrame(ref Game.Render.GpuPrim_GlTextureFrame p) {
+	public void ProcessPrim_GlTextureFrame(ref Game.Render.Prim_GlTextureFrame p) {
 		ref var env = ref Game.Render.DrawEnv;
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.ReplacedTexture, (int)p.TextureId, true, 0, env.TextureWindow);

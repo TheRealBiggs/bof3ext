@@ -8,37 +8,39 @@ namespace BoF3Ext.Game;
 
 
 static unsafe partial class Render {
-	public enum GpuPrimType : byte {
-		Tri = 8,
-		TriTexture,
-		Quad,
-		QuadTexture,
-		TriGouraud,
-		TriTextureGouraud,
-		QuadGouraud,
-		QuadTextureGouraud,
-		Line,
+	public enum PrimType : byte {
+		Poly_F3 = 8,
+		Poly_FT3,
+		Poly_F4,
+		Poly_FT4,
+		Poly_G3,
+		Poly_GT3,
+		Poly_G4,
+		Poly_GT4,
+		Line_F2,
 		_UNUSED_0,
-		TwoLines,
-		ThreeLines,
-		LineGouraud,
+		Line_F3,
+		Line_F4,
+		Line_G2,
 		_UNUSED_1,
-		TwoLinesGouraud,
-		ThreeLinesGouraud,
-		RectWH,
-		RectWHTexture,
-		Point,
+		Line_G3,
+		Line_G4,
+		Tile,
+		Sprt,
+		Tile_1,
 		TextGlyph,
-		_UNUSED_2,
-		Rect8Texture,
-		_UNUSED_3,
-		Rect16Texture,
+		Tile_8,
+		Sprt_8,
+		Tile_16,
+		Sprt_16,
 		_UNUSED_4,
 		Sprite,
 
-		SetDrawEnv = 58,
+		SetDrawEnv1 = 56,
+		SetDrawEnv2 = 58,
 		TPageCopy,
 		SetTextureWindow,
+		EnableAlpha,
 
 		GlTextureFrame = 63,
 	}
@@ -97,7 +99,7 @@ static unsafe partial class Render {
 		public byte Ty;
 	}
 
-	public struct GpuPrim {
+	public struct PrimBase {
 		public void* Tag;
 		public Vec3b Colour1;
 		public byte Value;
@@ -107,13 +109,13 @@ static unsafe partial class Render {
 
 		[UnscopedRef]
 		public ref T As<T>() where T : unmanaged
-			=> ref Unsafe.As<GpuPrim, T>(ref this);
+			=> ref Unsafe.As<PrimBase, T>(ref this);
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Tri {
-		GpuPrim @base;
+	public partial struct POLY_F3 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 		public Vec3f Vert2;
@@ -122,8 +124,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_TriTexture {
-		GpuPrim @base;
+	public partial struct POLY_FT3 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 		public Vec2b Uv1;
@@ -138,16 +140,16 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Quad {
-		GpuPrim_Tri @base;
+	public partial struct POLY_F4 {
+		POLY_F3 @base;
 
 		public Vec3f Vert4;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_QuadTexture {
-		GpuPrim_TriTexture @base;
+	public partial struct POLY_FT4 {
+		POLY_FT3 @base;
 
 		public Vec3f Vert4;
 		public Vec2b Uv4;
@@ -156,8 +158,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_TriGouraud {
-		GpuPrim @base;
+	public partial struct POLY_G3 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 		public Vec3b Colour2;
@@ -168,8 +170,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_TriTextureGouraud {
-		GpuPrim @base;
+	public partial struct POLY_GT3 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 		public Vec2b Uv1;
@@ -186,8 +188,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_QuadGouraud {
-		GpuPrim_TriGouraud @base;
+	public partial struct POLY_G4 {
+		POLY_G3 @base;
 
 		public Vec3b Colour4;
 		public Vec3f Vert4;
@@ -195,8 +197,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_QuadTextureGouraud {
-		GpuPrim_TriTextureGouraud @base;
+	public partial struct POLY_GT4 {
+		POLY_GT3 @base;
 
 		public Vec3b Colour4;
 		public Vec3f Vert4;
@@ -206,8 +208,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Line {
-		GpuPrim @base;
+	public partial struct LINE_F2 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 		public Vec3f Vert2;
@@ -215,24 +217,24 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_TwoLines {
-		GpuPrim_Line @base;
+	public partial struct LINE_F3 {
+		LINE_F2 @base;
 
 		public Vec3f Vert3;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_ThreeLines {
-		GpuPrim_TwoLines @base;
+	public partial struct LINE_F4 {
+		LINE_F3 @base;
 
 		public Vec3f Vert4;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_LineGouraud {
-		GpuPrim @base;
+	public partial struct LINE_G2 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 		public Vec3b Colour2;
@@ -241,8 +243,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_TwoLinesGouraud {
-		GpuPrim_LineGouraud @base;
+	public partial struct LINE_G3 {
+		LINE_G2 @base;
 
 		public Vec3b Colour3;
 		public Vec3f Vert3;
@@ -250,8 +252,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_ThreeLinesGouraud {
-		GpuPrim_TwoLinesGouraud @base;
+	public partial struct LINE_G4 {
+		LINE_G3 @base;
 
 		public Vec3b Colour4;
 		public Vec3f Vert4;
@@ -259,38 +261,38 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Point {
-		GpuPrim @base;
+	public partial struct TILE_1 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Rect8 {
-		GpuPrim @base;
+	public partial struct TILE_8 {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Rect16 {
-		GpuPrim_Rect8 @base;
+	public partial struct TILE_16 {
+		TILE_8 @base;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_RectWH {
-		GpuPrim_Rect8 @base;
+	public partial struct TILE {
+		TILE_8 @base;
 
 		public Vec2f Size;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Rect8Texture {
-		GpuPrim_Rect8 @base;
+	public partial struct SPRT_8 {
+		TILE_8 @base;
 
 		public Vec2b Uv1;
 		public ushort Palette;
@@ -298,22 +300,22 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Rect16Texture {
-		GpuPrim_Rect8Texture @base;
+	public partial struct SPRT_16 {
+		SPRT_8 @base;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_RectWHTexture {
-		GpuPrim_Rect8Texture @base;
+	public partial struct SPRT {
+		SPRT_8 @base;
 
 		public Vec2us Size;
 	}
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_TextGlyph {
-		GpuPrim @base;
+	public partial struct Prim_TextGlyph {
+		PrimBase @base;
 
 		public Vec2s Vert1;
 		public Vec2b Uv1;
@@ -331,8 +333,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_Sprite {
-		GpuPrim @base;
+	public partial struct Prim_Sprite {
+		PrimBase @base;
 
 		public Vec2f Position;
 		public Vec2f Scale;
@@ -344,8 +346,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_TPageCopy {
-		GpuPrim @base;
+	public partial struct Prim_TPageCopy {
+		PrimBase @base;
 
 		public PSX_RECT SrcRect;
 		public uint DstX;
@@ -354,8 +356,8 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_GlTextureFrame {
-		GpuPrim @base;
+	public partial struct Prim_GlTextureFrame {
+		PrimBase @base;
 
 		public Vec3f Vert1;
 		public Vec2f Size;
@@ -364,7 +366,7 @@ static unsafe partial class Render {
 	}
 
 	[UnmanagedSizeProperty]
-	public partial struct GpuPrim_SetDrawEnv {
+	public partial struct Prim_SetDrawEnv {
 		fixed byte gap0[4];
 		public ushort TPage;
 		public SetDrawEnvFlags Flags;
@@ -372,13 +374,13 @@ static unsafe partial class Render {
 		public PSX_RECT* rect;
 	}
 
-
 	public struct SkyRenderCommand {
 		public uint Command;
 		public Vec4b Bounds;
 		public uint Colours;
 		public uint AlternateColours;
 	}
+
 
 	[GameFunction(0x404560)]
 	public static partial void DrawOverworldUiTextureFrame(short x, short y, byte index);
@@ -390,7 +392,7 @@ static unsafe partial class Render {
 	public static partial void LoadPalettes();
 
 	[GameFunction(0x461E50)]
-	public static partial void PushGpuPrim(byte index, byte size);
+	public static partial void PushPrim(byte index, byte size);
 
 	[GameFunction(0x461F00)]
 	public static partial void LoadTextures();
@@ -401,10 +403,10 @@ static unsafe partial class Render {
 	);
 
 	[GameFunction(0x4FD230)]
-	public static partial void ResetGpuPrimBuffers();
+	public static partial void ResetPrimBuffers();
 
 	[GameFunction(0x4FD290)]
-	public static partial void LinkGpuPrimBuffers();
+	public static partial void LinkPrimBuffers();
 
 	[GameFunction(0x516B30, hookable: true)]
 	public static partial nint DrawStringNormal(short x, short y, uint paletteIndex, byte len, GameString text);
@@ -439,11 +441,11 @@ static unsafe partial class Render {
 	public static partial void LoadImage(nint rect, nint data);
 
 	[GameFunction(0x5A7710)]
-	public static partial void InitGpuPrim_RectWHTexture(ref GpuPrim_RectWHTexture prim);
+	public static partial void Init_SPRT(ref SPRT prim);
 
 	[GameFunction(0x5A77C0)]
-	public static partial void InitGpuPrim_SetDrawEnv(
-		ref GpuPrim_SetDrawEnv prim, int allowDraw, int enableDither, ushort tpage, ref PSX_RECT rect
+	public static partial void Init_Prim_SetDrawEnv(
+		ref Prim_SetDrawEnv prim, int allowDraw, int enableDither, ushort tpage, ref PSX_RECT rect
 	);
 
 	[GameFunction(0x5A7960)]
@@ -481,7 +483,7 @@ static unsafe partial class Render {
 	public static partial ref DRAWENV DrawEnv { get; }
 
 	[GameVariable(0x7E0670, isPointer: true)]
-	public static partial ref GpuPrim GpuPrims { get; }
+	public static partial ref PrimBase Prims { get; }
 
 	[GameVariable(0x7E1BE2)]
 	public static partial bool UseAlternateColours { get; set; }
