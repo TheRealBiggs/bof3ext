@@ -124,6 +124,10 @@ static class Widescreen {
 		ProtectedMemory.Write(0x57B9F5, new byte[] { 0x8B, 0x90 }); // mov edx, [eax + margins]
 		ProtectedMemory.Write(0x57B9F7, (nuint)(&drawRanges->SpriteLeftMargin1));
 
+		// Change to signed ops for X in DrawWindowBackground so we can draw at negative positions.
+		// Needed because of how we achieve widescreen support.
+		ProtectedMemory.Write(0x57D00F, new byte[] { 0x0F, 0xBF, 0xC0, 0x90, 0x90 }); // movsx eax, ax; nop; nop
+
 		Update();
 	}
 
