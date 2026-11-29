@@ -279,7 +279,7 @@ static partial class World {
 	public static partial void SetGameMode(int index, nint func);
 
 
-	[GameVariable(0x64B390, arrayLength: 7)]
+	[GameVariable(0x64B390, arrayLength: 8)]
 	public static partial Span<Character> DefaultCharacterDatas { get; set; }
 
 	[GameVariable(0x7E0918)]

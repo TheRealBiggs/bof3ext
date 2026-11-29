@@ -65,6 +65,10 @@ static class Text {
 		"Teepo\0"u8.CopyTo(characters[3].Name);
 		"Rei\0"u8.CopyTo(characters[4].Name);
 		"Momo\0"u8.CopyTo(characters[5].Name);
+		"Peco\0"u8.CopyTo(characters[6].Name);
+
+		if (TextManager.Instance.TryGetGeneralText(210 /* BATTLE.DAT */, 103, out var whelpName))
+			new ReadOnlySpan<byte>(whelpName.GameString.Pointer, whelpName.ByteCount + 1).CopyTo(characters[7].Name);
 
 		// Fix item count format string
 		Game.Text.ItemCountFormat[0] = (byte)'x'; // *%2d -> x%2d
