@@ -2,6 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
+using unsafe GetWhelpBreathSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, BoF3Ext.GameString, nuint, nint>;
 using unsafe GetBattleLearnedSkillNameFixSig = delegate* unmanaged[Cdecl]<void>;
 using unsafe PrintLevelUpSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, nint, BoF3Ext.GameString, int>;
 
@@ -23,25 +24,36 @@ static class Text {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe nint GetWhelpBreathSkillNameFix(nint buffer, GameString name, nuint _) {
+		TextManager.Instance.TryGetSkillName(120, out var newName);
+
+		Span<byte> bufferSpan = new((void*)buffer, 32);
+		Span<byte> nameSpan = new(newName.GameString.Pointer, newName.ByteCount + 1);
+
+		nameSpan.CopyTo(bufferSpan);
+
+		return buffer;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe int PrintLevelUpSkillNameFix(nint buffer, nint format, GameString name) {
 		var id = (uint)name.Pointer - (uint)Unsafe.AsPointer(ref Game.Skill.SkillDatas[0]);
 		id /= (uint)Unsafe.SizeOf<Game.Skill.SkillData>();
 
-		ReadOnlySpan<byte> newName = TextManager.Instance.TryGetSkillName(id, out var text)
-			? new(text.GameString.Pointer, text.ByteCount)
-			: MemoryMarshal.CreateReadOnlySpanFromNullTerminated(name.Pointer);
+		TextManager.Instance.TryGetSkillName(id, out var newName);
 
 		Span<byte> bufferSpan = new((void*)buffer, 32);
+		Span<byte> nameSpan = new(newName.GameString.Pointer, newName.ByteCount + 1);
 
-		newName.CopyTo(bufferSpan);
-		bufferSpan[newName.Length] = 0;
+		nameSpan.CopyTo(bufferSpan);
 
-		return newName.Length;
+		return nameSpan.Length;
 	}
 
 
 	public static unsafe void Apply() {
 		ProtectedMemory.WriteCall(0x42FED7, (GetBattleLearnedSkillNameFixSig)(&GetBattleLearnedSkillNameFix), 73);
+		ProtectedMemory.WriteCall(0x438CE6, (GetWhelpBreathSkillNameFixSig)(&GetWhelpBreathSkillNameFix));
 		ProtectedMemory.WriteCall(0x598246, (PrintLevelUpSkillNameFixSig)(&PrintLevelUpSkillNameFix));
 		ProtectedMemory.WriteCall(0x5982A9, (PrintLevelUpSkillNameFixSig)(&PrintLevelUpSkillNameFix));
 
@@ -68,7 +80,7 @@ static class Text {
 		"Peco\0"u8.CopyTo(characters[6].Name);
 
 		if (TextManager.Instance.TryGetGeneralText(210 /* BATTLE.DAT */, 103, out var whelpName))
-			new ReadOnlySpan<byte>(whelpName.GameString.Pointer, whelpName.ByteCount + 1).CopyTo(characters[7].Name);
+			new Span<byte>(whelpName.GameString.Pointer, whelpName.ByteCount + 1).CopyTo(characters[7].Name);
 
 		// Fix item count format string
 		Game.Text.ItemCountFormat[0] = (byte)'x'; // *%2d -> x%2d
@@ -108,12 +120,8 @@ static class Text {
 		Game.Text.ZennyGlyph = TextManager.EncodeCharacter('ƶ');
 
 		// Master window category text
-		if (textMgr.TryGetMasterText(out var masterText)) {
-			new ReadOnlySpan<byte>(
-				masterText.GameString.Pointer,
-				masterText.ByteCount + 1
-			).CopyTo(Game.Text.MasterTitleText);
-		}
+		if (textMgr.TryGetMasterText(out var masterText))
+			new Span<byte>(masterText.GameString.Pointer, masterText.ByteCount + 1).CopyTo(Game.Text.MasterTitleText);
 
 		// Skill note window text
 		var skillNoteSortTexts = Game.Text.SkillNoteSortTexts;
@@ -126,7 +134,7 @@ static class Text {
 		}
 
 		if (textMgr.TryGetSkillNoteText(4, out var inkText))
-			new ReadOnlySpan<byte>(inkText.GameString.Pointer, inkText.ByteCount + 1).CopyTo(Game.Text.InkText);
+			new Span<byte>(inkText.GameString.Pointer, inkText.ByteCount + 1).CopyTo(Game.Text.InkText);
 
 		// Button glyphs
 		var buttonGlyphs = Game.Text.ButtonGlyphTexts;
