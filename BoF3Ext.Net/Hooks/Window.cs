@@ -40,6 +40,7 @@ static class Window {
 	static IWindow window = null!;
 	static IInputContext? input;
 	static GL? gl;
+	static bool rendering = false;
 	static int messageTimer = 0;
 	static unsafe byte* messageBuffer = null;
 	static MessageColour messageColour;
@@ -147,6 +148,11 @@ static class Window {
 	}
 
 	static unsafe void OnRender(double delta) {
+		if (rendering)
+			return;
+
+		rendering = true;
+
 		UpdateInput();
 
 		var renderer = Renderer.Instance;
@@ -198,10 +204,12 @@ static class Window {
 		Game.Render.LinkPrimBuffers();
 
 		Game.World.FrameCount++;
+
+		rendering = false;
 	}
 
 	static void OnFramebufferResize(Vector2D<int> size) {
-		if (size == Vector2D<int>.Zero)
+		if (size.X <= 0 || size.Y <= 0)
 			return;
 
 		var cfgMgr = ConfigManager.Instance;
