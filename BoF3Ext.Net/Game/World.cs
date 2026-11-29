@@ -219,7 +219,7 @@ static partial class World {
 		fixed byte openedChestFlags[32];
 		fixed byte bytes_70C[32];
 		fixed byte collectedFieldItemFlags[32];
-		byte curPLIdx;
+		public byte CurrentPLIndex;
 		byte byte_74D;
 		byte byte_74E;
 		byte byte_74F;
@@ -285,11 +285,17 @@ static partial class World {
 	[GameVariable(0x7E0918)]
 	public static partial byte FieldRenderFlags { get; set; }
 
+	[GameVariable(0x9039A2)]
+	public static partial ushort FieldStateFlags { get; set; }
+
 	[GameVariable(0x9039E0)]
 	public static partial ref PersistentState PersistentStateData { get; }
 
 	[GameVariable(0x904EFC)]
 	public static partial ushort CurrentAreaId { get; set; }
+
+	[GameVariable(0x905BA4)]
+	public static partial ushort FieldControlFlags { get; set; }
 
 	[GameVariable(0x937F88, isPointer: true)]
 	public static partial ref Actor CurrentActor { get; }

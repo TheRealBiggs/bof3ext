@@ -12,6 +12,12 @@ static partial class Gui {
 		public byte SpriteId;
 	}
 
+	public struct CompassButtonFrame {
+		public Input.Buttons Buttons;
+		public byte FrameIndex;
+		byte _unused;
+	}
+
 	public struct UiWindow {
 		public bool IsActive;
 		public byte Type;
@@ -25,10 +31,13 @@ static partial class Gui {
 	}
 
 
+	[GameFunction(0x404390, hookable: true)]
+	public static partial void DrawOverworldCompassPanel(short x, short y);
+
 	[GameFunction(0x404620, hookable: true)]
 	public static partial void DrawOverworldRegionPanel(short x, short y);
 
-	[GameFunction(0x408530, hookable: true)]
+	[GameFunction(0x408530)]
 	public static partial void DrawOverworldCompassNeedle(short x, short y);
 
 	[GameFunction(0x40E750, hookable: true)]
@@ -77,6 +86,9 @@ static partial class Gui {
 	[GameFunction(0x5961C0, hookable: true)]
 	public static partial GameString DrawDialogueChoice(short x, short y, GameString text);
 
+
+	[GameVariable(0x5EF670, arrayLength: 6)]
+	public static partial Span<CompassButtonFrame> OverworldCompassButtonFrames { get; set; }
 
 	[GameVariable(0x66386C, arrayLength: 6)]
 	public static partial Span<byte> EquipWindowItemIconIds { get; set; }

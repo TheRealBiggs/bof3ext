@@ -27,14 +27,6 @@ static class Widescreen {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe void DrawOverworldCompassNeedleHook(short x, short y) {
-		// Negate shader offset
-		x -= (short)ConfigManager.Instance.HalfRenderWidthDiff;
-
-		Game.Gui.OriginalDrawOverworldCompassNeedle(x, y);
-	}
-
-	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe nint DrawTitleDemoTextureFrameHook(short x, short y, byte frameIndex, byte drawIndex, byte translucent) {
 		if (frameIndex == 10)		// 10 = Demo logo
 			x += (short)ConfigManager.Instance.HalfRenderWidthDiff;
@@ -201,7 +193,6 @@ static class Widescreen {
 
 	public static unsafe void Enable() {
 		Game.Gui.HookDrawOverworldRegionPanel(&DrawOverworldRegionPanel_Area016Hook);
-		Game.Gui.HookDrawOverworldCompassNeedle(&DrawOverworldCompassNeedleHook);
 		Game.Render.HookDrawTitleDemoTextureFrame(&DrawTitleDemoTextureFrameHook);
 		Game.Intro.HookDrawTapestry(&DrawTapestryHook);
 		Game.Gui.HookDrawDialoguePageIndicator(&DrawDialoguePageIndicatorHook);

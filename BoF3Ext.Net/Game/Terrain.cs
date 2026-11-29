@@ -52,6 +52,12 @@ static unsafe partial class Terrain {
 	[GameFunction(0x4B5350, hookable: true)]
 	public static partial int ResetTerrain();
 
+	[GameFunction(0x531920)]
+	public static partial bool IsCampingBlocked(short x, short y);
+
+	[GameFunction(0x536700)]
+	public static partial byte GetTerrainCellType(short x, short y);
+
 	[GameFunction(0x56E9A0, hookable: true)]
 	public static partial int ScrollTerrainColumnsBack();
 
