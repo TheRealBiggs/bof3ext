@@ -15,6 +15,9 @@ static partial class Gui {
 	[GameFunction(0x4434C0, hookable: true)]
 	public static partial void DrawLargeMenuIcon(byte id, short x, short y, byte width, byte height, byte whiteness);
 
+	[GameFunction(0x4548B0)]
+	public static partial int GetSaveFileCount();
+
 	[GameFunction(0x4616F0, hookable: true)]
 	public static partial void DrawConfigMenuTabs(byte index, short x, short y);
 
@@ -75,6 +78,9 @@ static partial class Gui {
 
 	[GameFunction(0x588D20, hookable: true)]
 	public static partial void DrawSaves(short x, short y, uint colour);
+
+	[GameFunction(0x588DC0)]
+	public static partial void RefreshSaveEntries();
 
 	[GameFunction(0x5903F0, hookable: true)]
 	public static partial void DrawMenuIcon(byte id, short x, short y, byte width, byte height, byte whiteness);

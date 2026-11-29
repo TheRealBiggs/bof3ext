@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using unsafe DrawCenteredTextSig = delegate* unmanaged[Cdecl]<short, short, uint, byte, BoF3Ext.GameString, nint>;
 using unsafe DrawConfigBackgroundWindowSig = delegate* unmanaged[Cdecl]<short, short, byte, byte, void>;
 using unsafe DrawFormationNameFixSig = delegate* unmanaged[Cdecl]<short, short, byte, byte, BoF3Ext.GameString, nint>;
+using unsafe RefreshSaveEntriesFixSig = delegate* unmanaged[Cdecl]<void>;
 
 namespace BoF3Ext.Patches;
 
@@ -13,15 +14,6 @@ static partial class Gui {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	public static void DrawConfigBackgroundWindow(short x, short y, byte columns, byte rows)
 		=> RendererHelpers.DrawConfigBackgroundWindow(x, y, columns, rows);
-
-	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawCenteredText(short x, short y, uint paletteIndex, byte len, GameString text)
-		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, 0);
-
-	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawCenteredText_Sub2(short x, short y, uint paletteIndex, byte len, GameString text)
-		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, -2);
-
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static nint DrawFormationNameFix(short x, short y, byte paletteIndex, byte len, GameString text) {
@@ -37,6 +29,20 @@ static partial class Gui {
 		x -= (short)Math.Round(textLen * advance * 0.5f);
 
 		return Game.Render.DrawStringSmall(x, (short)(y + 1), paletteIndex, len, text);
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static nint DrawCenteredText(short x, short y, uint paletteIndex, byte len, GameString text)
+		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, 0);
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static nint DrawCenteredText_Sub2(short x, short y, uint paletteIndex, byte len, GameString text)
+		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, -2);
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static void RefreshSaveEntriesFix() {
+		Game.Gui.GetSaveFileCount();
+		Game.Gui.RefreshSaveEntries();
 	}
 
 
@@ -56,6 +62,9 @@ static partial class Gui {
 		// Increase width of status window selection outline
 		Game.Gui.MenuOutlineSizes[0].X = 288;
 
+		// Fix missing config background
+		ProtectedMemory.WriteCall(0x461778, (DrawConfigBackgroundWindowSig)(&DrawConfigBackgroundWindow));
+
 		// Translate formation names
 		ProtectedMemory.WriteCall(0x573FD4, (DrawFormationNameFixSig)(&DrawFormationNameFix));
 
@@ -68,14 +77,14 @@ static partial class Gui {
 		// Fix text centering for category in equip window
 		ProtectedMemory.WriteCall(0x5766FB, (DrawCenteredTextSig)(&DrawCenteredText_Sub2));
 
+		// Fix new saves in empty slots not showing until a restart
+		ProtectedMemory.WriteCall(0x57FDE0, (RefreshSaveEntriesFixSig)(&RefreshSaveEntriesFix));
+
 		// Fix text centering for submenu text in pause menu
 		ProtectedMemory.WriteCall(0x59A025, (DrawCenteredTextSig)(&DrawCenteredText));
 
 		// Fix text centering for Master title text
 		ProtectedMemory.WriteCall(0x59C5E0, (DrawCenteredTextSig)(&DrawCenteredText));
-
-		// Fix missing config background
-		ProtectedMemory.WriteCall(0x461778, (DrawConfigBackgroundWindowSig)(&DrawConfigBackgroundWindow));
 
 		// Fix text centering for unique item count in inventory window
 		var advance = GlyphManager.Instance.ScaledGlyphAdvance;
