@@ -133,9 +133,6 @@ class TextureReplacer : Singleton<TextureReplacer>, IDisposable {
 
 #if DEBUG
 	public bool DumpFrame(int tx, int ty, int w, int h, ushort tpage, ushort palette) {
-		if ((w == 15 && h == 15) || (w == 12 && h == 12) || (w == 10 && h == 10))
-			return false;
-
 		if (w <= 0 || h <= 0)
 			return false;
 
@@ -189,7 +186,7 @@ class TextureReplacer : Singleton<TextureReplacer>, IDisposable {
 				rgba[dst] = (byte)((r5 * 255 + 15) / 31);
 				rgba[dst + 1] = (byte)((g5 * 255 + 15) / 31);
 				rgba[dst + 2] = (byte)((b5 * 255 + 15) / 31);
-				rgba[dst + 3] = (byte)(r5 == 0 && g5 == 0 && b5 == 0 ? 0 : 255);
+				rgba[dst + 3] = (byte)(c == 0 ? 0 : 255);
 			}
 		}
 

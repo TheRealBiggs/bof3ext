@@ -886,7 +886,7 @@ partial class Renderer {
 	public void ProcessPrim_Sprite(ref Game.Render.Prim_Sprite p) {
 		ref var env = ref Game.Render.DrawEnv;
 
-		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+		GetBlendAndAlpha(ref p, p.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 

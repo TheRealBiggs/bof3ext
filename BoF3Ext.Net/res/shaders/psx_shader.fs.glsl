@@ -46,9 +46,6 @@ void main() {
 			t += x;
 
 		uint tp = readByte(t);
-
-		if (tp == 0)
-			discard;
 						
 		if (f == 0) {
 			uint tr = x % 2;
