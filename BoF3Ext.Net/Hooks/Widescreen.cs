@@ -151,6 +151,13 @@ static class Widescreen {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static void DrawBlackScreenHook() {
+		var cfgMgr = ConfigManager.Instance;
+
+		RendererHelpers.Draw_TILE(-cfgMgr.HalfRenderWidthDiff, 0, cfgMgr.ScaledRenderWidth, 240, Vec3b.Zero, false);
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawStartMenuItemHook(short y, byte index, bool greyed) {
 		var x = (320 - 254) / 2;
 		var whiteness = Game.Gui.StartMenuItemWhiteness[index];
@@ -198,6 +205,7 @@ static class Widescreen {
 		Game.Gui.HookDrawDialoguePageIndicator(&DrawDialoguePageIndicatorHook);
 		Game.Render.HookDrawSky(&DrawSkyHook);
 		Game.Gui.HookDrawSelectedFrameOutline(&DrawSelectedFrameOutlineHook);
+		Game.Render.HookDrawBlackScreen(&DrawBlackScreenHook);
 		Game.Gui.HookDrawStartMenuItem(&DrawStartMenuItemHook);
 	}
 }
