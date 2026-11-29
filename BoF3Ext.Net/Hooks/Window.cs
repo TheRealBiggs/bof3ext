@@ -95,6 +95,7 @@ static class Window {
 		gl = GL.GetApi(window);
 		input = window.CreateInput();
 		input.Keyboards[0].KeyDown += OnKeyboardKeyDown;
+		input.Keyboards[0].KeyUp += OnKeyboardKeyUp;
 
 		var inputMgr = InputManager.Instance;
 
@@ -222,8 +223,7 @@ static class Window {
 			window.WindowState = window.WindowState == WindowState.Fullscreen
 				? WindowState.Normal
 				: WindowState.Fullscreen;
-		}
-		else if (key == Key.F10) {
+		} else if (key == Key.F10) {
 			var size = window.FramebufferSize;
 			var pixels = new byte[size.X * size.Y * 4];
 
@@ -254,7 +254,13 @@ static class Window {
 			TextureImage.WritePng(filename, size.X, size.Y, pixels);
 
 			DisplayTimedMessage($"Screenshot saved as {filename}", 30 * 5, MessageColour.ChartreuseYellow);
-		}
+		} else if (key == Key.ShiftLeft)
+			window.FramesPerSecond = 90;
+	}
+
+	static void OnKeyboardKeyUp(IKeyboard keyboard, Key key, int keyCode) {
+		if (key == Key.ShiftLeft)
+			window.FramesPerSecond = 30;
 	}
 
 
