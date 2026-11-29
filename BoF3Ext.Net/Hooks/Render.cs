@@ -72,7 +72,7 @@ static class Render {
 			);
 		}
 
-		var x = actor.fX - name.Length * advance * scale * 0.5f - 2f;
+		var x = actor.fX - name.Length * advance * scale * 0.5f - 1f;
 		var y = actor.fY + 2;
 		var text = name.GameString.Pointer;
 
