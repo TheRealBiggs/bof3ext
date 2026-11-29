@@ -12,12 +12,12 @@ static class RendererHelpers {
 		=> Game.Render.PrimsPointer += Unsafe.SizeOf<T>();
 
 	public static void SetDrawEnv(byte tp, byte abr, int tx, int ty) {
-		ref var prim = ref GetPrim<Game.Render.Prim_SetDrawEnv>();
+		ref var prim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
 		var tpage = Game.Render.GetTPage(tp, abr, tx, ty);
 		Game.Render.Init_Prim_SetDrawEnv(ref prim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
 
-		Game.Render.PushPrim(1, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
+		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 	}
 
 	public static void Draw_TILE(int x, int y, int width, int height, Vec3b colour, bool blend) {
@@ -37,9 +37,9 @@ static class RendererHelpers {
 	public static void Draw_SPRT(
 		int x, int y, int width, int height, int tx, int ty, ushort tpage, ushort palette, Vec3b colour, bool blend
 	) {
-		ref var drawPrim = ref GetPrim<Game.Render.Prim_SetDrawEnv>();
+		ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
 		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushPrim(1, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
+		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		ref var prim = ref GetPrim<Game.Render.SPRT>();
 		prim.Value = (int)Game.Render.PrimType.Sprt << 2;
@@ -203,10 +203,10 @@ static class RendererHelpers {
 
 		AdvancePrims<Game.Render.PSX_RECT>();
 
-		ref var prim = ref GetPrim<Game.Render.Prim_SetDrawEnv>();
+		ref var prim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
 		Game.Render.Init_Prim_SetDrawEnv(ref prim, 0, 0, tpage, ref rect);
-		Game.Render.PushPrim(1, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
+		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 	}
 
 	public static void DrawTextureFrame(uint textureId, Vec4f srcRect, int x, int y, int width, int height) {
@@ -230,10 +230,10 @@ static class RendererHelpers {
 
 		var tpage = Game.Render.GetTPage(0, 0, 832, 256);
 
-		ref var drawPrim = ref GetPrim<Game.Render.Prim_SetDrawEnv>();
+		ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
 		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref rect);
-		Game.Render.PushPrim(1, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
+		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		var x1 = (short)x;
 		var y1 = (short)y;
@@ -273,10 +273,10 @@ static class RendererHelpers {
 
 			AdvancePrims<Game.Render.PSX_RECT>();
 
-			ref var drawPrim = ref GetPrim<Game.Render.Prim_SetDrawEnv>();
+			ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
 			Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref rectPrim);
-			Game.Render.PushPrim(1, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
+			Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 			ref var prim = ref GetPrim<Game.Render.SPRT>();
 			Game.Render.Init_SPRT(ref prim);

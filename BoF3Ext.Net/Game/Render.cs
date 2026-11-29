@@ -36,10 +36,10 @@ static unsafe partial class Render {
 		_UNUSED_4,
 		Sprite,
 
-		SetDrawEnv1 = 56,
-		SetDrawEnv2 = 58,
-		TPageCopy,
-		SetTextureWindow,
+		Dr_ModeTWin_1 = 56,
+		Dr_ModeTWin_2 = 58,
+		MoveImage_2,
+		Dr_TWin_2,
 		EnableAlpha,
 
 		GlTextureFrame = 63,
@@ -346,7 +346,7 @@ static unsafe partial class Render {
 
 	[CompositeStruct(nameof(@base))]
 	[UnmanagedSizeProperty]
-	public partial struct Prim_TPageCopy {
+	public partial struct MOVEIMAGE_2 {
 		PrimBase @base;
 
 		public PSX_RECT SrcRect;
@@ -366,7 +366,7 @@ static unsafe partial class Render {
 	}
 
 	[UnmanagedSizeProperty]
-	public partial struct Prim_SetDrawEnv {
+	public partial struct DR_MODETWIN {
 		fixed byte gap0[4];
 		public ushort TPage;
 		public SetDrawEnvFlags Flags;
@@ -445,7 +445,7 @@ static unsafe partial class Render {
 
 	[GameFunction(0x5A77C0)]
 	public static partial void Init_Prim_SetDrawEnv(
-		ref Prim_SetDrawEnv prim, int allowDraw, int enableDither, ushort tpage, ref PSX_RECT rect
+		ref DR_MODETWIN prim, int allowDraw, int enableDither, ushort tpage, ref PSX_RECT rect
 	);
 
 	[GameFunction(0x5A7960)]

@@ -405,9 +405,9 @@ static class Window {
 						renderer.ProcessPrim_Sprite(ref prim.As<Game.Render.Prim_Sprite>());
 						break;
 
-					case Game.Render.PrimType.SetDrawEnv1:
-					case Game.Render.PrimType.SetDrawEnv2: {
-						ref var p = ref prim.As<Game.Render.Prim_SetDrawEnv>();
+					case Game.Render.PrimType.Dr_ModeTWin_1:
+					case Game.Render.PrimType.Dr_ModeTWin_2: {
+						ref var p = ref prim.As<Game.Render.DR_MODETWIN>();
 
 						env.Dfe = (p.Flags & Game.Render.SetDrawEnvFlags.AllowDraw) != 0;
 						env.Dtd = (p.Flags & Game.Render.SetDrawEnvFlags.EnableDither) != 0;
@@ -419,12 +419,12 @@ static class Window {
 						break;
 					}
 
-					case Game.Render.PrimType.TPageCopy:
-						renderer.ProcessPrim_TPageCopy(ref prim.As<Game.Render.Prim_TPageCopy>());
+					case Game.Render.PrimType.MoveImage_2:
+						renderer.ProcessPrim_TPageCopy(ref prim.As<Game.Render.MOVEIMAGE_2>());
 						break;
 
-					case Game.Render.PrimType.SetTextureWindow: {
-						ref var p = ref prim.As<Game.Render.Prim_SetDrawEnv>();
+					case Game.Render.PrimType.Dr_TWin_2: {
+						ref var p = ref prim.As<Game.Render.DR_MODETWIN>();
 
 						env.TextureWindow = *p.rect;
 

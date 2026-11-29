@@ -102,9 +102,9 @@ static class Widescreen {
 		if (x < bounds.X || y < bounds.Y || x > bounds.Z || y > bounds.W)
 			return;
 
-		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.Prim_SetDrawEnv>();
+		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.DR_MODETWIN>();
 		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 1, 149, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushPrim(7, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
+		Game.Render.PushPrim(7, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		var colours = Game.Render.UseAlternateColours ? command->AlternateColours : command->Colours;
 
@@ -185,10 +185,10 @@ static class Widescreen {
 		var texturePageX = 320 + section * 128;
 		var tpage = Game.Render.GetTPage(1, 0, texturePageX, 0);
 
-		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.Prim_SetDrawEnv>();
+		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.DR_MODETWIN>();
 
 		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushPrim(2, (byte)Game.Render.Prim_SetDrawEnv.UnmanagedSize);
+		Game.Render.PushPrim(2, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		var x = (short)(320 - scroll + 255 * section);
 		var textureIndex = (byte)(11 + section);

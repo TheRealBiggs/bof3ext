@@ -618,7 +618,7 @@ partial class Renderer {
 		}
 	}
 
-	public void ProcessPrim_TPageCopy(ref Game.Render.Prim_TPageCopy p) {
+	public void ProcessPrim_TPageCopy(ref Game.Render.MOVEIMAGE_2 p) {
 		int w = p.SrcRect.W;
 		int h = p.SrcRect.H;
 
