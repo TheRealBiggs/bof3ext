@@ -29,6 +29,7 @@ class TextManager : Singleton<TextManager> {
 	TextEntry[] battleCommands = [];
 	TextEntry[] battleActions = [];
 	TextEntry[] statNames = [];
+	TextEntry[] shortStatNames = [];
 	TextEntry[] skillNoteTexts = [];
 	TextEntry[] formationNames = [];
 	TextEntry[] statusTexts = [];
@@ -99,6 +100,9 @@ class TextManager : Singleton<TextManager> {
 		if (File.Exists("NewData/Text/text_stats.txt"))
 			statNames = [.. File.ReadAllLines("NewData/Text/text_stats.txt").Select(EncodeText)];
 
+		if (File.Exists("NewData/Text/text_shortstats.txt"))
+			shortStatNames = [.. File.ReadAllLines("NewData/Text/text_shortstats.txt").Select(EncodeText)];
+
 		if (File.Exists("NewData/Text/text_skillnotes.txt"))
 			skillNoteTexts = [.. File.ReadAllLines("NewData/Text/text_skillnotes.txt").Select(EncodeText)];
 
@@ -161,6 +165,9 @@ class TextManager : Singleton<TextManager> {
 
 	public bool TryGetStatName(Game.World.StatId id, out TextEntry text)
 		=> TryGetSimpleReplacementText(statNames, (uint)id, out text);
+
+	public bool TryGetShortStatName(Game.World.StatId id, out TextEntry text)
+		=> TryGetSimpleReplacementText(shortStatNames, (uint)id, out text);
 
 	public bool TryGetSkillNoteText(uint id, out TextEntry text)
 		=> TryGetSimpleReplacementText(skillNoteTexts, id, out text);

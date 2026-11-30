@@ -87,7 +87,7 @@ static class Text {
 
 		var textMgr = TextManager.Instance;
 
-		// Translate item category texts
+		// Item category texts
 		for (uint i = 0; i < 5; i++) {
 			if (!textMgr.TryGetCategoryText(i, out var text))
 				break;
@@ -97,7 +97,7 @@ static class Text {
 			Game.Text.BattleInventoryCategoryTexts[(int)i] = text.GameString;
 		}
 
-		// Translate skill category texts
+		// Skill category texts
 		for (uint i = 0; i < 4; i++) {
 			if (!textMgr.TryGetCategoryText(5 + i, out var text))
 				break;
@@ -144,6 +144,15 @@ static class Text {
 		Unsafe.WriteUnaligned(ref buttonGlyphs[3][0], TextManager.EncodeCharacter('⬜'));
 		Unsafe.WriteUnaligned(ref buttonGlyphs[4][0], TextManager.EncodeCharacter('⮪')); // L1
 		Unsafe.WriteUnaligned(ref buttonGlyphs[5][0], TextManager.EncodeCharacter('⮫')); // R1
+
+		// Shortened stat names
+		for (int i = 0; i < 4; i++) {
+			ref var name = ref Game.Text.ShortStatTexts[i];
+
+			textMgr.TryGetShortStatName((Game.World.StatId)i, out var newName);
+
+			new Span<byte>(newName.GameString.Pointer, newName.ByteCount + 1).CopyTo(name);
+		}
 
 
 		// const char charNameRyu[] = "Ryu";

@@ -55,6 +55,9 @@ static partial class Text {
 	[GameVariable(0x669DE0, arrayLength: 12)]
 	public static partial Span<GameString> BattleActionTexts { get; set; }
 
+	[GameVariable(0x66A0F8, arrayLength: 4)]
+	public static partial Span<Array8<byte>> ShortStatTexts { get; set; }
+
 	[GameVariable(0x66A118, arrayLength: 8)]
 	public static partial Span<byte> InkText { get; set; }
 
