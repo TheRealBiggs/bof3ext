@@ -13,7 +13,7 @@ static partial class Gui {
 		x -= (short)ConfigManager.Instance.HalfRenderWidthDiff;
 
 		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.DR_MODETWIN>();
-		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, 156, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
+		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, 156, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
 		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		Game.Render.DrawOverworldUiTextureFrame(x, y, 0);

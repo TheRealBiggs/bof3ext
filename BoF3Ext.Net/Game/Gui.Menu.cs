@@ -15,9 +15,6 @@ static partial class Gui {
 	[GameFunction(0x4434C0, hookable: true)]
 	public static partial void DrawLargeMenuIcon(byte id, short x, short y, byte width, byte height, byte whiteness);
 
-	[GameFunction(0x4548B0)]
-	public static partial int GetSaveFileCount();
-
 	[GameFunction(0x4616F0, hookable: true)]
 	public static partial void DrawConfigMenuTabs(byte index, short x, short y);
 
@@ -56,7 +53,7 @@ static partial class Gui {
 
 	[GameFunction(0x574EC0, hookable: true)]
 	public static partial void DrawEquipmentWindow(
-		byte charId, short x, short y, nint equipment, bool noCompare, ref UiWindow window
+		byte characterId, short x, short y, nint equipment, bool noCompare, ref UiWindow window
 	);
 
 	[GameFunction(0x575830)]

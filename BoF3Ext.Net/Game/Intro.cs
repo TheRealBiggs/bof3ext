@@ -16,5 +16,5 @@ static partial class Intro {
 	public static partial short TapestryScroll { get; set; }
 
 	[GameVariable(0x66C800)]
-	public static partial byte TapestryFade { get; set; }
+	public static partial short TapestryFade { get; set; }
 }

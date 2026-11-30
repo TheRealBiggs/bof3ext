@@ -22,19 +22,16 @@ static partial class Dat {
 	};
 
 
-	[GameVariable(0x64F368, arrayLength: 799)]
-	public static partial Span<GameString> FileNames { get; set; }
-
-	[GameVariable(0x80B580)]
-	public static partial ref DatPalettes Palettes { get; }
-
-	[GameVariable(0x80B780, arrayLength: 512)]
-	public static partial Span<byte> Chunk_0_8200 { get; set; }
-
-
 	[GameFunction(0x454590, hookable: true)]
 	public static partial void LoadDatFile(int id);
 
 	[GameFunction(0x454770, hookable: true)]
 	public static partial void LoadDatFile2(int id);
+
+
+	[GameVariable(0x64F368, arrayLength: 799)]
+	public static partial Span<GameString> FileNames { get; set; }
+
+	[GameVariable(0x80B580)]
+	public static partial ref DatPalettes Palettes { get; }
 }

@@ -71,14 +71,6 @@ static partial class Battle {
 		ushort word_126;
 	};
 
-	public struct BattleCharacter {
-		public Array8<byte> Name;
-		byte byte_8;
-		byte byte_9;
-		public byte Level;
-		unsafe fixed byte gap[321];
-	};
-
 	public struct Action {
 		public byte TargetId;
 		public byte Type;
@@ -111,9 +103,6 @@ static partial class Battle {
 	[GameFunction(0x598810)]
 	public static partial uint GetXpToNextLevel(byte characterIndex);
 
-
-	[GameVariable(0x802DC0, arrayLength: 3)]
-	public static partial Span<BattleCharacter> BattleCharacters { get; set; }
 
 	[GameVariable(0x904AB0)]
 	public static partial byte PartyMemberCount { get; set; }

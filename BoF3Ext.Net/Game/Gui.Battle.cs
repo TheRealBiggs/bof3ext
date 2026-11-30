@@ -38,7 +38,7 @@ static partial class Gui {
 	public static partial void DrawBattleEnemyPanel(short x, short y, byte enemyIndex);
 
 	[GameFunction(0x444A90)]
-	public static partial void DrawHpApBar(short x, short y, byte filledWidth, byte emptyWidth, HpApBarType type);
+	public static partial void DrawHpApBar(short x, short y, byte currentHpWidth, byte damagedHpWidth, HpApBarType type);
 
 	[GameFunction(0x597230, hookable: true)]
 	public static partial void DrawBattleActionTextPanel();

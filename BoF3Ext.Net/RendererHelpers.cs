@@ -15,7 +15,7 @@ static class RendererHelpers {
 		ref var prim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
 		var tpage = Game.Render.GetTPage(tp, abr, tx, ty);
-		Game.Render.Init_Prim_SetDrawEnv(ref prim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
+		Game.Render.Init_DR_MODETWIN(ref prim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
 
 		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 	}
@@ -38,7 +38,7 @@ static class RendererHelpers {
 		int x, int y, int width, int height, int tx, int ty, ushort tpage, ushort palette, Vec3b colour, bool blend
 	) {
 		ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
-		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
+		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
 		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		ref var prim = ref GetPrim<Game.Render.SPRT>();
@@ -205,7 +205,7 @@ static class RendererHelpers {
 
 		ref var prim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
-		Game.Render.Init_Prim_SetDrawEnv(ref prim, 0, 0, tpage, ref rect);
+		Game.Render.Init_DR_MODETWIN(ref prim, 0, 0, tpage, ref rect);
 		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 	}
 
@@ -232,7 +232,7 @@ static class RendererHelpers {
 
 		ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
-		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref rect);
+		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rect);
 		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		var x1 = (short)x;
@@ -275,7 +275,7 @@ static class RendererHelpers {
 
 			ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
 
-			Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref rectPrim);
+			Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rectPrim);
 			Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 			ref var prim = ref GetPrim<Game.Render.SPRT>();

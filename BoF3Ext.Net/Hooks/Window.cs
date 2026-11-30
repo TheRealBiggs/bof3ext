@@ -231,6 +231,10 @@ static class Window {
 			window.WindowState = window.WindowState == WindowState.Fullscreen
 				? WindowState.Normal
 				: WindowState.Fullscreen;
+#if DEBUG
+		} else if (key == Key.F5) {
+			TextManager.Instance.Initialise();
+#endif
 		} else if (key == Key.F10) {
 			var size = window.FramebufferSize;
 			var pixels = new byte[size.X * size.Y * 4];

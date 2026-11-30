@@ -17,7 +17,7 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static nint DrawFormationNameFix(short x, short y, byte paletteIndex, byte len, GameString text) {
-		var index = Game.Gui.CurrentUiWindow.StateParamsU8[2];
+		var index = Game.Gui.CurrentWindow.StateParamsU8[2];
 
 		if (TextManager.Instance.TryGetFormationName(index, out var name))
 			text = name.GameString;
@@ -41,7 +41,7 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void RefreshSaveEntriesFix() {
-		Game.Gui.GetSaveFileCount();
+		Game.World.GetSaveFileCount();
 		Game.Gui.RefreshSaveEntries();
 	}
 

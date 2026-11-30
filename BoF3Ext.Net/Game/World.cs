@@ -261,10 +261,19 @@ static partial class World {
 		fixed byte gap[994];
 	};
 
+	public struct PartyMember {
+		public Actor Actor;
+		public Character Character;
+		unsafe fixed byte gap_124[40];
+	};
+
 
 	// TODO: Figure out a better way to handle this
 	public const nint GAMEMODE_FIRST = 0x496B60;
 
+
+	[GameFunction(0x4548B0)]
+	public static partial int GetSaveFileCount();
 
 	[GameFunction(0x574A60)]
 	public static partial int GetXpForLevel(byte characterId, byte level);
@@ -284,6 +293,9 @@ static partial class World {
 
 	[GameVariable(0x7E0918)]
 	public static partial byte FieldRenderFlags { get; set; }
+
+	[GameVariable(0x802D40, arrayLength: 3)]
+	public static partial Span<PartyMember> Party { get; set; }
 
 	[GameVariable(0x9039A2)]
 	public static partial ushort FieldStateFlags { get; set; }

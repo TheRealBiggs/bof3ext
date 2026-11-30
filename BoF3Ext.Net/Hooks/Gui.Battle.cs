@@ -70,7 +70,7 @@ static partial class Gui {
 
 		enemyIndex -= 3;
 
-		ref var win = ref Game.Gui.CurrentUiWindow;
+		ref var win = ref Game.Gui.CurrentWindow;
 		ref var enemy = ref Game.Battle.EnemyBattleDatas[enemyIndex];
 
 		RendererHelpers.Draw_TILE(x + 6, y + 12, 56, 6, Vec3b.Zero, false);
@@ -90,7 +90,7 @@ static partial class Gui {
 		Game.Gui.DrawBorderedTextPanel_1(x, y, 74, 22, Game.World.PersistentStateData.WindowColour);
 		enemyIndex -= 3;
 
-		ref var win = ref Game.Gui.CurrentUiWindow;
+		ref var win = ref Game.Gui.CurrentWindow;
 		ref var enemyData = ref Game.Battle.EnemyBattleDatas[enemyIndex];
 
 		RendererHelpers.Draw_TILE(x + 6, y + 12, 56, 6, Vec3b.Zero, false);
@@ -110,7 +110,7 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawBattleActionTextPanelHook() {
-		ref var win = ref Game.Gui.CurrentUiWindow;
+		ref var win = ref Game.Gui.CurrentWindow;
 		ref var data = ref Game.Gui.BattleTextPanelDatas[win.StateParamsU8[2]];
 
 		var textLen = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(data.Text.Pointer).Length;
@@ -135,7 +135,7 @@ static partial class Gui {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawBattleXpResultPanelHook() {
 		Game.Gui.DrawBorderedTextPanel_1(
-			20, 40, 280, Game.Gui.CurrentUiWindow.StateParamsU8[1],
+			20, 40, 280, Game.Gui.CurrentWindow.StateParamsU8[1],
 			Game.World.PersistentStateData.WindowColour
 		);
 
@@ -146,7 +146,7 @@ static partial class Gui {
 		short y = 44;
 
 		for (byte i = 0; i < Game.Battle.PartyMemberCount; i++) {
-			ref var character = ref Game.Battle.BattleCharacters[i];
+			ref var character = ref Game.World.Party[i].Character;
 
 			GameString name = new((byte*)Unsafe.AsPointer(ref character.Name[0]));
 			Game.Render.DrawStringNormal(25, y, 0, 5, name);

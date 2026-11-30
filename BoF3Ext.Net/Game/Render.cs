@@ -431,7 +431,7 @@ static unsafe partial class Render {
 	public static partial void DrawSky(ref SkyRenderCommand command);
 
 	[GameFunction(0x580970, hookable: true)]
-	public static partial void DrawBlackScreen();
+	public static partial void DrawBlackFullscreenRect();
 
 	[GameFunction(0x588C90, hookable: true)]
 	public static partial void DrawStartMenuLogo(short x, short y, byte spriteIndex, byte drawIndex);
@@ -449,7 +449,7 @@ static unsafe partial class Render {
 	public static partial void Init_SPRT(ref SPRT prim);
 
 	[GameFunction(0x5A77C0)]
-	public static partial void Init_Prim_SetDrawEnv(
+	public static partial void Init_DR_MODETWIN(
 		ref DR_MODETWIN prim, int allowDraw, int enableDither, ushort tpage, ref PSX_RECT rect
 	);
 

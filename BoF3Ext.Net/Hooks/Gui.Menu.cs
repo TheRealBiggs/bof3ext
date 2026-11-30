@@ -9,7 +9,7 @@ namespace BoF3Ext.Hooks;
 static partial class Gui {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawStatusWindowHook(short x, short y, byte characterId) {
-		ref var window = ref Game.Gui.CurrentUiWindow;
+		ref var window = ref Game.Gui.CurrentWindow;
 
 		if (window.Type == 6 && window.State == 5)
 			x = x < 137 ? GetSlidingWindowX(x, 137, -180) : GetSlidingWindowX(x, 137, 320);
@@ -348,7 +348,7 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawStatusEquipmentPanelHook(short x, short y, short characterId) {
-		if (Game.Gui.CurrentUiWindow.Type == 6)
+		if (Game.Gui.CurrentWindow.Type == 6)
 			x = GetSlidingWindowX(x, 166, 320);
 
 		Game.Gui.DrawMenuWindow(x, y, 9, 10);
@@ -420,7 +420,7 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawFormationPanelHook(ushort x, ushort y, int index, byte flags, int pulse) {
-		var col = Game.Gui.CurrentUiWindow.StateParamsU8[3] & 1;
+		var col = Game.Gui.CurrentWindow.StateParamsU8[3] & 1;
 		x = (ushort)GetSlidingWindowX((short)x, 150 + 75 * col, 320 + 75 * col);
 
 		Game.Gui.OriginalDrawFormationPanel(x, y, index, flags, pulse);

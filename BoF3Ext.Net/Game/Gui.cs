@@ -97,5 +97,5 @@ static partial class Gui {
 	public static partial Span<byte> StartMenuItemWhiteness { get; set; }
 
 	[GameVariable(0x905B84, isPointer: true)]
-	public static partial ref UiWindow CurrentUiWindow { get; }
+	public static partial ref UiWindow CurrentWindow { get; }
 }

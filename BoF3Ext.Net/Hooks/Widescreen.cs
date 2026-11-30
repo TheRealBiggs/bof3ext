@@ -95,7 +95,7 @@ static class Widescreen {
 			return;
 
 		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.DR_MODETWIN>();
-		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 1, 149, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
+		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 1, 149, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
 		Game.Render.PushPrim(7, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		var colours = Game.Render.UseAlternateColours ? command->AlternateColours : command->Colours;
@@ -129,7 +129,7 @@ static class Widescreen {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawSelectedFrameOutlineHook(short x, short y, ushort width, ushort height, int pulse, int colour) {
-		ref var window = ref Game.Gui.CurrentUiWindow;
+		ref var window = ref Game.Gui.CurrentWindow;
 
 		if (!Unsafe.IsNullRef(ref window) && window.Type == 6 && window.State == 11) {
 			var col = window.StateParamsU8[3] & 1;
@@ -151,7 +151,7 @@ static class Widescreen {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static void DrawBlackScreenHook() {
+	static void DrawBlackFullscreenRectHook() {
 		var cfgMgr = ConfigManager.Instance;
 
 		RendererHelpers.Draw_TILE(-cfgMgr.HalfRenderWidthDiff, 0, cfgMgr.ScaledRenderWidth, 240, Vec3b.Zero, false);
@@ -186,7 +186,7 @@ static class Widescreen {
 
 		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.DR_MODETWIN>();
 
-		Game.Render.Init_Prim_SetDrawEnv(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
+		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
 		Game.Render.PushPrim(2, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
 
 		var x = (short)(320 - scroll + 255 * section);
@@ -205,7 +205,7 @@ static class Widescreen {
 		Game.Gui.HookDrawDialoguePageIndicator(&DrawDialoguePageIndicatorHook);
 		Game.Render.HookDrawSky(&DrawSkyHook);
 		Game.Gui.HookDrawSelectedFrameOutline(&DrawSelectedFrameOutlineHook);
-		Game.Render.HookDrawBlackScreen(&DrawBlackScreenHook);
+		Game.Render.HookDrawBlackFullscreenRect(&DrawBlackFullscreenRectHook);
 		Game.Gui.HookDrawStartMenuItem(&DrawStartMenuItemHook);
 	}
 }

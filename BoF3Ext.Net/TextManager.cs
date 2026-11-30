@@ -36,6 +36,12 @@ class TextManager : Singleton<TextManager> {
 
 
 	public void Initialise() {
+		generalTexts.Clear();
+		dialogue.Clear();
+		enemyNames.Clear();
+		enemyNameMap.Clear();
+		locations.Clear();
+
 		if (File.Exists("NewData/Text/text_enemynames_map.txt")) {
 			var lines = File.ReadAllLines("NewData/Text/text_enemynames_map.txt");
 
