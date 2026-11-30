@@ -267,12 +267,17 @@ static partial class World {
 		unsafe fixed byte gap_124[40];
 	};
 
+	public struct SaveFileEntry {
+		public Array20<byte> FileName;
+		public uint Size;
+	};
+
 
 	// TODO: Figure out a better way to handle this
 	public const nint GAMEMODE_FIRST = 0x496B60;
 
 
-	[GameFunction(0x4548B0)]
+	[GameFunction(0x4548B0, hookable: true)]
 	public static partial int GetSaveFileCount();
 
 	[GameFunction(0x574A60)]
@@ -291,6 +296,9 @@ static partial class World {
 	[GameVariable(0x64B390, arrayLength: 8)]
 	public static partial Span<Character> DefaultCharacterDatas { get; set; }
 
+	[GameVariable(0x664068, arrayLength: 15)]
+	public static partial Span<byte> SaveFileNameFormat { get; set; }
+
 	[GameVariable(0x7E0918)]
 	public static partial byte FieldRenderFlags { get; set; }
 
@@ -308,6 +316,9 @@ static partial class World {
 
 	[GameVariable(0x905BA4)]
 	public static partial ushort FieldControlFlags { get; set; }
+
+	[GameVariable(0x929F40, arrayLength: 16)]
+	public static partial Span<SaveFileEntry> SaveFileEntries { get; set; }
 
 	[GameVariable(0x937F88, isPointer: true)]
 	public static partial ref Actor CurrentActor { get; }

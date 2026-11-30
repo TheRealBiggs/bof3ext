@@ -24,6 +24,7 @@ public static class EntryPoint {
 		Hooks.Text.Enable();
 		Hooks.Widescreen.Enable();
 		Hooks.Window.Enable();
+		Hooks.World.Enable();
 
 		Patches.Gui.Apply();
 		Patches.Input.Apply();
