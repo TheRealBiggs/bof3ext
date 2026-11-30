@@ -56,8 +56,14 @@ static partial class Gui {
 		byte characterId, short x, short y, nint equipment, bool noCompare, ref UiWindow window
 	);
 
+	[GameFunction(0x575430, hookable: true)]
+	public static partial void DrawShopEquipmentStats(short x, short y, byte characterId, int equipmentSlot, byte itemId);
+
 	[GameFunction(0x575830)]
 	public static partial void DrawMenuWindow(short x, short y, byte columns, byte rows);
+
+	[GameFunction(0x5759C0, hookable: true)]
+	public static partial void DrawInventoryWindow(ref UiWindow window);
 
 	[GameFunction(0x575F50, hookable: true)]
 	public static partial void DrawSkillWindow(ref UiWindow window);
@@ -87,6 +93,9 @@ static partial class Gui {
 
 	[GameFunction(0x599B90, hookable: true)]
 	public static partial void DrawMenuCharacterPanel(ref UiWindow window);
+
+	[GameFunction(0x59B580, hookable: true)]
+	public static partial void DrawShopItemsWindow(ref UiWindow window);
 
 
 	[GameVariable(0x653808, arrayLength: 6)]

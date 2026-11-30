@@ -295,6 +295,26 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawShopEquipmentStatsHook(short x, short y, byte characterId, int equipmentSlot, byte itemId) {
+		x = GetSlidingWindowX(x, 17, -150);
+
+		Game.Gui.OriginalDrawShopEquipmentStats(x, y, characterId, equipmentSlot, itemId);
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawInventoryWindowHook(Game.Gui.UiWindow* pWindow) {
+		ref var window = ref *pWindow;
+		var x = window.X;
+
+		if (window.Type == 7 && window.State == 9)
+			window.X = GetSlidingWindowX(x, 75, 320);
+
+		Game.Gui.OriginalDrawInventoryWindow(pWindow);
+
+		window.X = x;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawSkillInfoHook(
 		short x, short y, int paletteIndex, byte iconId, GameString text, byte cost, bool greyed
 	) {
@@ -347,9 +367,23 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawShopItemsWindowHook(Game.Gui.UiWindow* pWindow) {
+		ref var window = ref *pWindow;
+		var x = window.X;
+
+		window.X = GetSlidingWindowX(x, 132, 320);
+
+		Game.Gui.OriginalDrawShopItemsWindow(pWindow);
+
+		window.X = x;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawStatusEquipmentPanelHook(short x, short y, short characterId) {
 		if (Game.Gui.CurrentWindow.Type == 6)
 			x = GetSlidingWindowX(x, 166, 320);
+		else if (Game.Gui.CurrentWindow.Type == 7)
+			x = GetSlidingWindowX(x, 15, -150);
 
 		Game.Gui.DrawMenuWindow(x, y, 9, 10);
 
@@ -471,9 +505,12 @@ static partial class Gui {
 		Game.Gui.HookDrawTimePanel(&DrawTimePanelHook);
 		Game.Gui.HookDrawMenuTabs(&DrawMenuTabsHook);
 		Game.Gui.HookDrawEquipmentWindow(&DrawEquipmentWindowHook);
+		Game.Gui.HookDrawShopEquipmentStats(&DrawShopEquipmentStatsHook);
+		Game.Gui.HookDrawInventoryWindow(&DrawInventoryWindowHook);
 		Game.Gui.HookDrawSkillInfo(&DrawSkillInfoHook);
 		Game.Gui.HookDrawSaves(&DrawSavesHook);
 		Game.Gui.HookDrawMenuCharacterPanel(&DrawMenuCharacterPanelHook);
+		Game.Gui.HookDrawShopItemsWindow(&DrawShopItemsWindowHook);
 		Game.Gui.HookDrawStatusEquipmentPanel(&DrawStatusEquipmentPanelHook);
 		Game.Gui.HookDrawStatusXpPanel(&DrawStatusXpPanelHook);
 		Game.Gui.HookDrawFormationPanel(&DrawFormationPanelHook);
