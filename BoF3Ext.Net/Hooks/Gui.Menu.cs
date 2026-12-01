@@ -489,6 +489,18 @@ static partial class Gui {
 		window.X = x;
 	}
 
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawMasterListWindowHook(Game.Gui.UiWindow* pWindow) {
+		ref var window = ref *pWindow;
+		var x = window.X;
+
+		window.X = GetSlidingWindowX(x, 100, -120);
+
+		Game.Gui.OriginalDrawMasterListWindow(pWindow);
+
+		window.X = x;
+	}
+
 
 	internal static short GetSlidingWindowX(short currentX, int visibleX, int hiddenX) {
 		var progress = Math.Clamp((currentX - visibleX) / (float)(hiddenX - visibleX), 0f, 1f);
@@ -520,5 +532,6 @@ static partial class Gui {
 		Game.Gui.HookDrawFormationPanel(&DrawFormationPanelHook);
 		Game.Gui.HookDrawSkillWindow(&DrawSkillWindowHook);
 		Game.Gui.HookDrawEquipmentInventoryWindow(&DrawEquipmentInventoryWindowHook);
+		Game.Gui.HookDrawMasterListWindow(&DrawMasterListWindowHook);
 	}
 }

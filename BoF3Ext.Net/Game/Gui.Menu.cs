@@ -97,6 +97,9 @@ static partial class Gui {
 	[GameFunction(0x59B580, hookable: true)]
 	public static partial void DrawShopItemsWindow(ref UiWindow window);
 
+	[GameFunction(0x59C2C0, hookable: true)]
+	public static partial void DrawMasterListWindow(ref UiWindow window);
+
 
 	[GameVariable(0x653808, arrayLength: 6)]
 	public static partial Span<byte> ConfigValueStartIndices { get; set; }
