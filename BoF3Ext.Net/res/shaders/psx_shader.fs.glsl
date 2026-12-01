@@ -13,7 +13,10 @@ flat in int Palette;
 
 uniform int Pass;
 uniform int BlendMode;
+uniform bool Dither;
 uniform ivec4 TextureWindow;
+
+layout(binding = 1) uniform sampler2D BlueNoise;
 
 uint readByte(uint index) {
 	uint word = tpagebuffer[index >> 2];
@@ -76,5 +79,17 @@ void main() {
 			discard;
 
 		FragColor = VertColor;
+	}
+
+	// Dither support
+	vec3 delta = abs(dFdx(VertColor.rgb)) + abs(dFdy(VertColor.rgb));
+
+	if (Dither && TexPage == -1 && any(greaterThan(delta, vec3(0.0)))) {
+		ivec2 pos = ivec2(gl_FragCoord.xy) & ivec2(63);
+		float noise = texelFetch(BlueNoise, pos, 0).r;
+		noise = noise * 2.0 - 1.0;
+		noise = sign(noise) * (1.0 - sqrt(1.0 - abs(noise)));
+
+		FragColor.rgb = floor(FragColor.rgb * 255.0 + noise * 2.0 + 0.5) / 255.0;
 	}
 }

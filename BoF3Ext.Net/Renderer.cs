@@ -30,6 +30,7 @@ class DrawCommand {
 	public uint TextureId;
 	public Game.Render.PSX_RECT TextureWindow;
 	public bool BlendEnabled;
+	public bool Dither;
 	public int BlendMode;
 	public List<Vert> Verts = [];
 	public List<uint> Indices = [];
@@ -54,7 +55,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	ShaderProgram basicShader = null!, psxShader = null!, replacedTextureShader = null!, textShader = null!;
 	uint fbo, rto, vao, vbo, ebo;
 	uint uboProj, uboScaleAndOffset, ssboTPages;
-	uint locationNameBgTextureId, dialogueBorderTextureId;
+	uint locationNameBgTextureId, dialogueBorderTextureId, ditherTextureId;
 	GL gl = null!;
 
 
@@ -79,6 +80,13 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 		if (!LoadTexture("dialogue_border.png", out dialogueBorderTextureId))
 			return false;
+
+		if (!LoadTexture("dither.png", out ditherTextureId))
+			return false;
+
+		gl.ActiveTexture(TextureUnit.Texture1);
+		gl.BindTexture(TextureTarget.Texture2D, ditherTextureId);
+		gl.ActiveTexture(TextureUnit.Texture0);
 
 		gl.BindTexture(TextureTarget.Texture2D, rto);
 		{
@@ -278,6 +286,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 				case DrawCommandType.Psx:
 				case DrawCommandType.Lines:
 					psxShader.Use();
+					psxShader.SetUniform(ShaderProgram.Uniforms.Dither, cmd.Dither ? 1 : 0);
 					psxShader.SetUniform(
 						ShaderProgram.Uniforms.TextureWindow,
 						cmd.TextureWindow.X / 8,
@@ -539,6 +548,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		DrawCommandType type, int textureId, bool blendEnabled, int blendMode, Game.Render.PSX_RECT textureWindow
 	) {
 		DrawCommand cmd;
+		var dither = Game.Render.DrawEnv.Dtd;
 
 		if (commandQueue.Count > 0) {
 			var lastCmd = commandQueue[^1];
@@ -555,7 +565,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 			var psxMatch =
 				typeSame && (typePsx || typeText) && !(typePsx && blendEnabled) && abeSame && blendSame && twSame;
 
-			if (psxMatch || (typeSame && typeRTex && texSame && abeSame && blendSame))
+			if (lastCmd.Dither == dither && (psxMatch || (typeSame && typeRTex && texSame && abeSame && blendSame)))
 				cmd = lastCmd;
 			else {
 				cmd = BorrowDrawCommand();
@@ -570,6 +580,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		cmd.TextureId = (uint)textureId;
 		cmd.TextureWindow = Game.Render.DrawEnv.TextureWindow;
 		cmd.BlendEnabled = blendEnabled;
+		cmd.Dither = dither;
 		cmd.BlendMode = blendMode;
 
 		return cmd;

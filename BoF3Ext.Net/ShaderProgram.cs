@@ -12,6 +12,7 @@ class ShaderProgram(GL gl) {
 		TextureWindow,
 		BlendMode,
 		Pass,
+		Dither,
 		ProjectionMatrix,
 		ScaleAndOffset,
 		TexturePages,
@@ -22,6 +23,7 @@ class ShaderProgram(GL gl) {
 		"TextureWindow",
 		"BlendMode",
 		"Pass",
+		"Dither",
 		"ProjectionMatrix",
 		"ScaleAndOffset",
 		"TexturePages"
@@ -58,6 +60,7 @@ class ShaderProgram(GL gl) {
 		CacheUniformLocation(Uniforms.TextureWindow);
 		CacheUniformLocation(Uniforms.BlendMode);
 		CacheUniformLocation(Uniforms.Pass);
+		CacheUniformLocation(Uniforms.Dither);
 
 		CacheUniformBlockIndex(Uniforms.ProjectionMatrix);
 		CacheUniformBlockIndex(Uniforms.ScaleAndOffset);
