@@ -214,10 +214,7 @@ static class Window {
 
 		var cfgMgr = ConfigManager.Instance;
 
-		var scale = size.Y / 240.0f;
-
 		cfgMgr.WindowSize = new(size.X, size.Y);
-		cfgMgr.RenderScale = scale;
 
 		Patches.Widescreen.Update();
 

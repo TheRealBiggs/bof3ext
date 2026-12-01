@@ -49,9 +49,10 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	readonly byte[] cpuTPages = new byte[64 * 256 * sizeof(ushort) * 32];
 	readonly float[] scaleAndOffset = new float[4];
 
+	int winWidth, winHeight, rtoWidth, rtoHeight;
 	Mat4f projectionMatrix;
 	ShaderProgram basicShader = null!, psxShader = null!, replacedTextureShader = null!, textShader = null!;
-	uint vao, vbo, ebo;
+	uint fbo, rto, vao, vbo, ebo;
 	uint uboProj, uboScaleAndOffset, ssboTPages;
 	uint locationNameBgTextureId, dialogueBorderTextureId;
 	GL gl = null!;
@@ -64,6 +65,8 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		replacedTextureShader = new(gl);
 		textShader = new(gl);
 
+		fbo = gl.GenFramebuffer();
+		rto = gl.GenTexture();
 		vao = gl.GenVertexArray();
 		vbo = gl.GenBuffer();
 		ebo = gl.GenBuffer();
@@ -76,6 +79,27 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 		if (!LoadTexture("dialogue_border.png", out dialogueBorderTextureId))
 			return false;
+
+		gl.BindTexture(TextureTarget.Texture2D, rto);
+		{
+			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest);
+			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Nearest);
+			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
+			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
+		}
+		gl.BindTexture(TextureTarget.Texture2D, 0);
+
+		gl.BindFramebuffer(FramebufferTarget.Framebuffer, fbo);
+		{
+			gl.FramebufferTexture2D(
+				FramebufferTarget.Framebuffer,
+				FramebufferAttachment.ColorAttachment0,
+				TextureTarget.Texture2D,
+				rto,
+				0
+			);
+		}
+		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
 
 		gl.BindBuffer(BufferTargetARB.UniformBuffer, uboProj);
 		{
@@ -160,11 +184,41 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	}
 
 	public void SetViewport(int x, int y, int w, int h) {
-		gl.Viewport(x, y, (uint)w, (uint)h);
+		winWidth = w;
+		winHeight = h;
+
+		var cfgMgr = ConfigManager.Instance;
+		var scale = cfgMgr.RenderScale;
+
+		var rtoH = (int)Math.Round(240 * scale);
+		var rtoW = (int)Math.Round(rtoH * w / (float)h);
+
+		if (rtoHeight != rtoH || rtoWidth != rtoW) {
+			rtoHeight = rtoH;
+			rtoWidth = rtoW;
+
+			gl.BindTexture(TextureTarget.Texture2D, rto);
+			{
+				gl.TexImage2D(
+					TextureTarget.Texture2D,
+					0,
+					InternalFormat.Rgba8,
+					(uint)rtoWidth,
+					(uint)rtoHeight,
+					0,
+					PixelFormat.Rgba,
+					PixelType.UnsignedByte,
+					null
+				);
+			}
+			gl.BindTexture(TextureTarget.Texture2D, 0);
+		}
+
+		gl.Viewport(x, y, (uint)rtoWidth, (uint)rtoHeight);
 
 		projectionMatrix = new(
-			 2f / w, 0, 0, 0,
-			 0, -2f / h, 0, 0,
+			 2f / rtoWidth, 0, 0, 0,
+			 0, -2f / rtoHeight, 0, 0,
 			 0, 0, 1, 0,
 			-1, 1, 0, 1
 		);
@@ -175,11 +229,10 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		}
 		gl.BindBuffer(BufferTargetARB.UniformBuffer, 0);
 
-		var _scale = ConfigManager.Instance.RenderScale;
 
-		scaleAndOffset[0] = _scale;
-		scaleAndOffset[1] = _scale;
-		scaleAndOffset[2] = ConfigManager.Instance.HalfRenderWidthDiff;
+		scaleAndOffset[0] = scale;
+		scaleAndOffset[1] = scale;
+		scaleAndOffset[2] = cfgMgr.HalfRenderWidthDiff;
 
 		gl.BindBuffer(BufferTargetARB.UniformBuffer, uboScaleAndOffset);
 		{
@@ -215,6 +268,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	public void Begin() {
 		commandQueue.Clear();
 
+		gl.BindFramebuffer(FramebufferTarget.Framebuffer, fbo);
 		gl.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 	}
 
@@ -375,6 +429,24 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 			ReturnDrawCommand(cmd);
 		}
+
+		gl.BindFramebuffer(FramebufferTarget.ReadFramebuffer, fbo);
+		gl.BindFramebuffer(FramebufferTarget.DrawFramebuffer, 0);
+		{
+			gl.BlitFramebuffer(
+				0,
+				0,
+				rtoWidth,
+				rtoHeight,
+				0,
+				0,
+				winWidth,
+				winHeight,
+				ClearBufferMask.ColorBufferBit,
+				BlitFramebufferFilter.Nearest
+			);
+		}
+		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
 	}
 
 
@@ -411,7 +483,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		try {
 			image = TextureImage.Load($"NewData/Textures/{filename}");
 		} catch (Exception) {
-			Console.WriteErrorLine("Failed to load location popup image");
+			Console.WriteErrorLine($"Failed to load image 'NewData/Textures/{filename}'");
 			textureId = UInt32.MaxValue;
 
 			return false;
@@ -437,12 +509,8 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)GLEnum.ClampToEdge);
 			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)GLEnum.ClampToEdge);
-			gl.TexParameter(
-				TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)GLEnum.LinearMipmapLinear
-			);
+			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Linear);
 			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)GLEnum.Linear);
-
-			gl.GenerateMipmap(TextureTarget.Texture2D);
 		}
 		gl.BindTexture(TextureTarget.Texture2D, 0);
 

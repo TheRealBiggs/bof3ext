@@ -21,10 +21,8 @@ class ConfigManager : Singleton<ConfigManager> {
 		set => config.Window = value;
 	}
 
-	public float RenderScale {
-		get => config.Scale;
-		set => config.Scale = value;
-	}
+	public float RenderScale
+		=> config.Scale == 0 ? config.Window.Height / 240.0f : config.Scale;
 
 	public bool EnableConsole
 		=> config.Debug.EnableConsole;
@@ -35,7 +33,7 @@ class ConfigManager : Singleton<ConfigManager> {
 #endif
 
 	public int ScaledRenderWidth
-		=> (int)Math.Ceiling(config.Window.Width / config.Scale);
+		=> (int)Math.Ceiling(config.Window.Width * 240.0f / config.Window.Height);
 
 	public int RenderWidthDiff
 		=> ScaledRenderWidth - 320;
@@ -85,9 +83,6 @@ class ConfigManager : Singleton<ConfigManager> {
 
 			config = new();
 		}
-
-		if (RenderScale == 0)
-			RenderScale = config.Window.Height / 240f;
 	}
 
 
