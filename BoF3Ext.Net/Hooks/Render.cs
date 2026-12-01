@@ -52,7 +52,6 @@ static class Render {
 		var offset = -width * 0.5f;
 
 		for (var i = 0; i < 5; i++) {
-			// Round shared boundaries so adjacent sections meet exactly.
 			var left = (int)Math.Round(actor.fX + offset * scale);
 
 			offset += widths[i];
@@ -112,7 +111,6 @@ static class Render {
 	static unsafe nint DrawStringNormalHook(short x, short y, uint paletteIndex, byte len, GameString text) {
 		var address = (nuint)text.Pointer;
 
-		// Translate strings passed directly into offset 0 data.
 		if (address > 0x803580 && address <= 0x803580 + 0xFFFF) {
 			var offsets = (ushort*)0x803580;
 			var count = offsets[0] / 2;
@@ -270,7 +268,6 @@ static class Render {
 			x = (short)(x + advance);
 		}
 
-		// Match the original functions' return convention.
 		return (nint)(p + 1);
 	}
 
