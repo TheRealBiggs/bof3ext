@@ -28,7 +28,7 @@ static partial class Gui {
 		x += 16;
 		x -= (short)Math.Round(textLen * advance * 0.5f);
 
-		return Game.Render.DrawStringSmall(x, (short)(y + 1), paletteIndex, len, text);
+		return Game.Render.DrawStringSmall(x, (short)(y + 1), (Game.Render.TextColour)paletteIndex, len, text);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -54,7 +54,7 @@ static partial class Gui {
 		x -= (short)Math.Round(textLen * advance * 0.5f);
 		x += offset;
 
-		return Game.Render.DrawStringNormal(x, y, paletteIndex, len, text);
+		return Game.Render.DrawStringNormal(x, y, (Game.Render.TextColour)paletteIndex, len, text);
 	}
 
 

@@ -6,6 +6,9 @@ namespace BoF3Ext.Hooks;
 
 
 static class Render {
+	static readonly byte[] compassTexture = new byte[112 * 48];
+
+
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawCurrentActorSpriteHook() {
 		ref var actor = ref Game.World.CurrentActor;
@@ -104,11 +107,33 @@ static class Render {
 		ref var _rect = ref Unsafe.AsRef<Game.Render.PSX_RECT>((void*)rect);
 		Span<byte> _data = new((void*)data, _rect.W * _rect.H * sizeof(ushort));
 
+		if (_rect.X is 768 or 800 && _rect.Y is 256 or 288 && _rect.W == 32 && _rect.H == 32) {
+			var x = (_rect.X - 768) * 2;
+			var y = _rect.Y - 256;
+			var columns = Math.Min(112 - x, 64);
+			var rows = Math.Min(48 - y, 32);
+			var expectedHash = (x, y) switch {
+				(0, 0) => 0xA34096581D01829CUL,
+				(64, 0) => 0x61BE79EEB263DCE9UL,
+				(0, 32) => 0x53B8B9837682D55AUL,
+				_ => 0x7FA05D3427989491UL
+			};
+			Fnv hash = new();
+
+			for (int i = 0; i < rows; i++)
+				hash.Append(_data.Slice(i * 64, columns));
+
+			if (hash.GetHash() == expectedHash) {
+				for (int i = 0; i < rows; i++)
+					compassTexture.AsSpan((y + i) * 112 + x, columns).CopyTo(_data.Slice(i * 64, columns));
+			}
+		}
+
 		Renderer.Instance.LoadTexturePageData(ref _rect, ref _data);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe nint DrawStringNormalHook(short x, short y, uint paletteIndex, byte len, GameString text) {
+	static unsafe nint DrawStringNormalHook(short x, short y, Game.Render.TextColour colour, byte len, GameString text) {
 		var address = (nuint)text.Pointer;
 
 		if (address > 0x803580 && address <= 0x803580 + 0xFFFF) {
@@ -128,44 +153,30 @@ static class Render {
 
 		y++;
 
-		return DrawString(
-			ref x, ref y, x,
-			(byte)paletteIndex, len, text,
-			12, 12
-		);
+		return RendererHelpers.DrawString(ref x, ref y, x, colour, len, text, 12, 12, 12);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawStringSmallHook(short x, short y, byte paletteIndex, byte len, GameString text) {
+	static nint DrawStringSmallHook(short x, short y, Game.Render.TextColour colour, byte len, GameString text) {
 		y -= 2;
 
-		return DrawString(
-			ref x, ref y, x,
-			paletteIndex, len, text,
-			10, 9
-		);
+		return RendererHelpers.DrawString(ref x, ref y, x, colour, len, text, 10, 10, 9);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static void DrawStringLargeHook(short x, short y, byte paletteIndex, GameString text) {
+	static void DrawStringLargeHook(short x, short y, Game.Render.TextColour colour, GameString text) {
 		y--;
 
-		DrawString(
-			ref x, ref y, x,
-			paletteIndex, Int32.MaxValue, text,
-			16, 12
-		);
+		RendererHelpers.DrawString(ref x, ref y, x, colour, Int32.MaxValue, text, 16, 16, 12);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static void DrawStringNumFontHook(short x, short y, uint paletteIndex, GameString text) {
-		Game.Render.DrawStringSmall(
-			x, (short)(y + 2), (byte)paletteIndex, 0xFF, text
-		);
+	static void DrawStringNumFontHook(short x, short y, Game.Render.TextColour colour, GameString text) {
+		Game.Render.DrawStringSmall(x, (short)(y + 2), colour, 0xFF, text);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe void DrawNumTinyHook(short x, short y, byte paletteIndex, ushort value) {
+	static unsafe void DrawNumTinyHook(short x, short y, Game.Render.TextColour colour, ushort value) {
 		Span<char> digits = stackalloc char[5];
 		var digitCount = 0;
 
@@ -190,89 +201,14 @@ static class Render {
 		GameString text = new(buffer);
 		y -= 2;
 
-		DrawString(
-			ref x, ref y, x,
-			paletteIndex, length, text,
-			8, 9
-		);
-	}
-
-
-	static unsafe nint DrawString(
-		ref short x, ref short y, short startX,
-		byte paletteIdx, int len, GameString text,
-		short glyphSize, int lineHeight
-	) {
-		var p = text.Pointer;
-
-		if (Unsafe.ReadUnaligned<uint>(p) == 0x600DBEEFu)
-			p = (byte*)Unsafe.ReadUnaligned<nuint>(p + 4);
-
-		var previousPaletteIdx = (byte)0;
-		var advance = (int)Math.Round(
-			GlyphManager.Instance.ScaledGlyphAdvance * glyphSize / 12.0
-		);
-
-		for (; *p != 0 && len != 0; --len) {
-			ushort charCode = *p++;
-
-			switch (charCode) {
-				case 1:
-				case '\n': {
-					x = startX;
-					y = (short)(y + lineHeight);
-
-					continue;
-				}
-
-				case 5: {
-					previousPaletteIdx = paletteIdx;
-					paletteIdx = *p++;
-
-					continue;
-				}
-
-				case 6: {
-					paletteIdx = previousPaletteIdx;
-
-					continue;
-				}
-
-				case 7: {
-					ref var buffer = ref Game.Text.TextParameterBuffers[*p++];
-					GameString parameter = new((byte*)Unsafe.AsPointer(ref buffer[0]));
-
-					DrawString(
-						ref x, ref y, startX,
-						paletteIdx, 32, parameter,
-						glyphSize, lineHeight
-					);
-
-					continue;
-				}
-			}
-
-			if ((charCode & 0x80) != 0)
-				charCode = (ushort)(((charCode & 0x7F) << 8) | *p++);
-
-			if (charCode != ' ') {
-				ref var prim = ref RendererHelpers.GetPrim<Game.Render.Prim_TextGlyph>();
-				prim.CharCode = charCode;
-
-				Game.Render.DrawGlyph(
-					x, y, glyphSize, glyphSize, 0, 0,
-					(ushort)((paletteIdx & 0xF) | 0x7800)
-				);
-			}
-
-			x = (short)(x + advance);
-		}
-
-		return (nint)(p + 1);
+		RendererHelpers.DrawString(ref x, ref y, x, colour, length, text, 8, 8, 9);
 	}
 
 
 	public static unsafe void Enable() {
+		using var stream = typeof(Render).Assembly.GetManifestResourceStream("BoF3Ext.res.compass.bin")!;
+		stream.ReadExactly(compassTexture);
+
 		Game.Render.HookDrawCurrentActorSprite(&DrawCurrentActorSpriteHook);
 		Game.Render.HookLoadImage(&LoadImageHook);
 		Game.Render.HookLoadImage2(&LoadImageHook);

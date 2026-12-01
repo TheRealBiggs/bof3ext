@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace BoF3Ext.Hooks;
@@ -21,34 +22,88 @@ static partial class Gui {
 		var tileX = (short)(Game.Terrain.CameraX >> 16);
 		var tileY = (short)(Game.Terrain.CameraY >> 16);
 		var tileType = Game.Terrain.GetTerrainCellType(tileX, tileY);
-		var controlsDisabled = (Game.World.FieldControlFlags & 0x1000) != 0;
-		var speakDisabled = tileType is 0xA0 or 0xA1 or 0xAE || controlsDisabled;
-		var actionDisabled = tileType is 0xA0 or 0xA1;
+		var encounter = (Game.World.FieldControlFlags & 0x1000) != 0;
+		var enterDisabled = tileType is not (0xA0 or 0xA1 or 0xAE) && !encounter;
+		var guideDisabled = tileType is not (0xA0 or 0xA1);
+		var campDisabled = Game.Terrain.IsCampingBlocked(tileX, tileY)
+			|| encounter
+			|| (Game.World.PersistentStateData.CurrentPLIndex & 0x7F) == 12
+			|| (Game.World.FieldStateFlags & 0x4000) != 0;
 		var mappings = Game.Input.CurrentButtonMappings;
 
-		if (!speakDisabled)
-			Game.Render.DrawOverworldUiTextureFrame((short)(x + 48), y, 1);
 
-		DrawOverworldCompassButton(
-			(short)(x + 56),
-			(short)(y + 8),
-			mappings[(int)Game.Input.ButtonMappingId.Speak],
-			speakDisabled
-		);
+		static (ushort glyph, Game.Render.TextColour colour) GetButton(Game.Input.Buttons button)
+			=> button switch {
+				Game.Input.Buttons.Circle => (TextManager.EncodeCharacter('◯'), Game.Render.TextColour.LightRed),
+				Game.Input.Buttons.Cross => (TextManager.EncodeCharacter('☓'), Game.Render.TextColour.PeriwinkleBlue),
+				Game.Input.Buttons.Square => (TextManager.EncodeCharacter('⬜'), Game.Render.TextColour.Pink),
+				Game.Input.Buttons.Triangle => (TextManager.EncodeCharacter('△'), Game.Render.TextColour.Green),
+				Game.Input.Buttons.L1 => (TextManager.EncodeCharacter('⮪'), Game.Render.TextColour.White),
+				Game.Input.Buttons.R1 => (TextManager.EncodeCharacter('⮫'), Game.Render.TextColour.White),
+				Game.Input.Buttons.Start => (TextManager.EncodeCharacter('▭'), Game.Render.TextColour.White),
+				_ => ('?', Game.Render.TextColour.White)
+			};
 
-		if (!actionDisabled)
-			Game.Render.DrawOverworldUiTextureFrame((short)(x + 48), (short)(y + 16), 2);
+		static unsafe void DrawAction(bool disabled, Game.Input.Buttons btn, uint textId, int x, int y) {
+			btn &= ~(Game.Input.Buttons.L2 | Game.Input.Buttons.R2);
+			var (glyph, colour) = GetButton(btn);
 
-		DrawOverworldCompassButton(
-			(short)(x + 56),
-			(short)(y + 16),
-			mappings[(int)Game.Input.ButtonMappingId.Action],
-			actionDisabled
-		);
+			ushort* glyphBuf = stackalloc ushort[1];
+			glyphBuf[0] = glyph;
 
-		if (Game.Terrain.IsCampingBlocked(tileX, tileY) || controlsDisabled
-			|| (Game.World.PersistentStateData.CurrentPLIndex & 0x7F) == 12 || (Game.World.FieldStateFlags & 0x4000) != 0)
-			Game.Render.DrawOverworldUiTextureFrame((short)(x + 48), (short)(y + 24), 3);
+			RendererHelpers.DrawString(
+				(short)x,
+				(short)y,
+				disabled ? Game.Render.TextColour.StoneGrey : colour,
+				1,
+				new((byte*)glyphBuf),
+				9,
+				9
+			);
+
+			glyphBuf[0] = TextManager.EncodeCharacter('·');
+
+			RendererHelpers.DrawString(
+				(short)(x + 11),
+				(short)y,
+				disabled ? Game.Render.TextColour.StoneGrey : Game.Render.TextColour.White,
+				1,
+				new((byte*)glyphBuf),
+				9,
+				9
+			);
+
+			RendererHelpers.DrawString(
+				(short)(x + 13),
+				(short)y,
+				disabled ? Game.Render.TextColour.StoneGrey : Game.Render.TextColour.White,
+				1,
+				new((byte*)glyphBuf),
+				9,
+				9
+			);
+
+			var textMgr = TextManager.Instance;
+
+			textMgr.TryGetCompassText(textId, out var text);
+
+			var glyphWidth = (short)Math.Floor(63.0f / Math.Max(7, textMgr.CompassTextMaxLength));
+
+			RendererHelpers.DrawString(
+				(short)(x + 20),
+				(short)y,
+				disabled ? Game.Render.TextColour.StoneGrey : Game.Render.TextColour.White,
+				0xFF,
+				text.GameString,
+				glyphWidth,
+				9
+			);
+		}
+
+
+		DrawAction(enterDisabled, mappings[(int)Game.Input.ButtonMappingId.Confirm], 0, x + 52, y + 7);
+		DrawAction(guideDisabled, mappings[(int)Game.Input.ButtonMappingId.Action], 1, x + 52, y + 15);
+		DrawAction(campDisabled, Game.Input.Buttons.Start, 2, x + 52, y + 23);
 
 		Game.Gui.DrawOverworldCompassNeedle((short)(x + 24), (short)(y + 24));
 	}
@@ -84,18 +139,6 @@ static partial class Gui {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawDialogueWindowBorderHook(short x, short y, byte width, byte height) {
 		RendererHelpers.DrawDialogueBorder(x - 2, y - 2, width + 5, height + 5);
-	}
-
-
-	static void DrawOverworldCompassButton(short x, short y, Game.Input.Buttons buttons, bool disabled) {
-		foreach (var frame in Game.Gui.OverworldCompassButtonFrames) {
-			if ((buttons & frame.Buttons) == 0)
-				continue;
-
-			Game.Render.DrawOverworldUiTextureFrame(x, y, (byte)(frame.FrameIndex + (disabled ? 0 : 1)));
-
-			return;
-		}
 	}
 
 

@@ -129,7 +129,9 @@ static partial class Gui {
 
 		var textX = (short)(x + 35 - textLen * advance / 2);
 
-		Game.Render.DrawStringNormal(textX, (short)(y + 2), data.PaletteIndex, (byte)textLen, data.Text);
+		Game.Render.DrawStringNormal(
+			textX, (short)(y + 2), (Game.Render.TextColour)data.PaletteIndex, (byte)textLen, data.Text
+		);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -193,7 +195,10 @@ static partial class Gui {
 
 		Game.Render.DrawStringNormal(
 			(short)(x + 22 - advance * useText.Length),
-			(short)(y + 3), textColour, 16, useText.GameString
+			(short)(y + 3),
+			(Game.Render.TextColour)textColour,
+			16,
+			useText.GameString
 		);
 
 		var parts = selectedTabIndex == 0
@@ -210,7 +215,10 @@ static partial class Gui {
 
 		Game.Render.DrawStringNormal(
 			(short)(x + 70 - advance * equipText.Length),
-			(short)(y + 3), textColour, 16, equipText.GameString
+			(short)(y + 3),
+			(Game.Render.TextColour)textColour,
+			16,
+			equipText.GameString
 		);
 
 		parts = selectedTabIndex == 1

@@ -151,7 +151,9 @@ static partial class Gui {
 					&& Game.Item.GetItemCount(Game.Item.ItemId.SkillInk, Game.Item.InventoryType.Inventory) == 0))
 				textColour = 7;
 
-			Game.Render.DrawStringNormal((short)textX, (short)(y + 3), textColour, (byte)len, text.GameString);
+			Game.Render.DrawStringNormal(
+				(short)textX, (short)(y + 3), (Game.Render.TextColour)textColour, (byte)len, text.GameString
+			);
 
 			var parts = (i == selectedTabIndex) ? Game.Gui.SelectedMenuTabUiParts : Game.Gui.MenuTabUiParts;
 
@@ -242,7 +244,9 @@ static partial class Gui {
 				Utf8.TryWrite(formatted, $"{newStat}", out length);
 				buffer[length] = 0;
 
-				Game.Render.DrawStringNormal((short)(statXPos + advance * 4), textY, colour, 3, number);
+				Game.Render.DrawStringNormal(
+					(short)(statXPos + advance * 4), textY, (Game.Render.TextColour)colour, 3, number
+				);
 			}
 		}
 

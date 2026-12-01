@@ -75,7 +75,7 @@ static class Widescreen {
 
 		x = (short)Math.Round((width - maxColumns * advance) * 0.5f);
 
-		return Game.Render.DrawStringNormal(x, y, paletteIndex, len, text);
+		return Game.Render.DrawStringNormal(x, y, (Game.Render.TextColour)paletteIndex, len, text);
 	}
 
 

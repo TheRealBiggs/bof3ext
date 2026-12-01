@@ -18,32 +18,13 @@ namespace BoF3Ext.Hooks;
 
 
 static class Window {
-	enum MessageColour {
-		White,
-		PeriwinkleBlue,
-		LightRed,
-		SkyBlue,
-		PineappleYellow,
-		Pink,
-		Green,
-		StoneGrey,
-		Gainsboro,
-		SlateBlue = 10,
-		LightGrey,
-		ChartreuseYellow,
-		LightBlue,
-		Lead,
-		Black
-	}
-
-
 	static IWindow window = null!;
 	static IInputContext? input;
 	static GL? gl;
 	static bool rendering = false;
 	static int messageTimer = 0;
 	static unsafe byte* messageBuffer = null;
-	static MessageColour messageColour;
+	static Game.Render.TextColour messageColour;
 
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -190,7 +171,7 @@ static class Window {
 			Game.Render.DrawStringSmall(
 				(short)(4 - ConfigManager.Instance.HalfRenderWidthDiff),
 				4,
-				(byte)messageColour,
+				messageColour,
 				255,
 				new GameString(messageBuffer)
 			);
@@ -262,7 +243,7 @@ static class Window {
 
 			TextureImage.WritePng(filename, size.X, size.Y, pixels);
 
-			DisplayTimedMessage($"Screenshot saved as {filename}", 30 * 5, MessageColour.ChartreuseYellow);
+			DisplayTimedMessage($"Screenshot saved as {filename}", 30 * 5, Game.Render.TextColour.ChartreuseYellow);
 		} else if (key == Key.ShiftLeft)
 			window.FramesPerSecond = 90;
 	}
@@ -473,7 +454,7 @@ static class Window {
 		}
 	}
 
-	static unsafe void DisplayTimedMessage(string message, int frameCount, MessageColour colour = MessageColour.White) {
+	static unsafe void DisplayTimedMessage(string message, int frameCount, Game.Render.TextColour colour = Game.Render.TextColour.White) {
 		if (messageBuffer != null) {
 			NativeMemory.Free(messageBuffer);
 			messageBuffer = null;

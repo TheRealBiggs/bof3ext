@@ -310,4 +310,76 @@ static class RendererHelpers {
 		// Middle
 		DrawRepeating(new(112, 160, 8, 8), x + 8, y + 8, 8 * columns - 16, 8 * rows - 16, 0, 0, tpage, colour, palette);
 	}
+
+	public static unsafe nint DrawString(
+		ref short x, ref short y, short startX,
+		Game.Render.TextColour colour, int len, GameString text,
+		short glyphWidth, short glyphHeight, int lineHeight
+	) {
+		var p = text.Pointer;
+
+		if (Unsafe.ReadUnaligned<uint>(p) == 0x600DBEEFu)
+			p = (byte*)Unsafe.ReadUnaligned<nuint>(p + 4);
+
+		var prevColour = (Game.Render.TextColour)0;
+		var advance = (int)Math.Round(
+			GlyphManager.Instance.ScaledGlyphAdvance * glyphWidth / 12.0
+		);
+
+		for (; *p != 0 && len != 0; --len) {
+			ushort charCode = *p++;
+
+			switch (charCode) {
+				case 1:
+				case '\n': {
+					x = startX;
+					y = (short)(y + lineHeight);
+
+					continue;
+				}
+
+				case 5: {
+					prevColour = colour;
+					colour = (Game.Render.TextColour)(*p++);
+
+					continue;
+				}
+
+				case 6: {
+					colour = prevColour;
+
+					continue;
+				}
+
+				case 7: {
+					ref var buffer = ref Game.Text.TextParameterBuffers[*p++];
+					GameString parameter = new((byte*)Unsafe.AsPointer(ref buffer[0]));
+
+					DrawString(ref x, ref y, startX, colour, 32, parameter, glyphWidth, glyphHeight, lineHeight);
+
+					continue;
+				}
+			}
+
+			if ((charCode & 0x80) != 0)
+				charCode = (ushort)(((charCode & 0x7F) << 8) | *p++);
+
+			if (charCode != ' ') {
+				ref var prim = ref RendererHelpers.GetPrim<Game.Render.Prim_TextGlyph>();
+				prim.CharCode = charCode;
+
+				Game.Render.DrawGlyph(x, y, glyphWidth, glyphHeight, 0, 0, (ushort)(((byte)colour & 0xF) | 0x7800));
+			}
+
+			x = (short)(x + advance);
+		}
+
+		return (nint)(p + 1);
+	}
+
+	public static void DrawString(
+		short x, short y, Game.Render.TextColour colour, int len, GameString text, short glyphWidth, short glyphHeight
+	) {
+		DrawString(ref x, ref y, x, colour, len, text, glyphWidth, glyphHeight, 0);
+	}
 }

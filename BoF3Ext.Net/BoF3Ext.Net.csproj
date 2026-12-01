@@ -32,6 +32,7 @@
   </PropertyGroup>
   
   <ItemGroup>
+    <EmbeddedResource Include="res\compass.bin" />
     <EmbeddedResource Include="res\shaders\basic_shader.fs.glsl" />
     <EmbeddedResource Include="res\shaders\basic_shader.vs.glsl" />
     <EmbeddedResource Include="res\shaders\psx_shader.fs.glsl" />

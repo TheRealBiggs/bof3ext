@@ -50,6 +50,24 @@ static unsafe partial class Render {
 		EnableDither = 0x2,
 	}
 
+	public enum TextColour : byte {
+		White,
+		PeriwinkleBlue,
+		LightRed,
+		SkyBlue,
+		PineappleYellow,
+		Pink,
+		Green,
+		StoneGrey,
+		Gainsboro,
+		SlateBlue = 10,
+		LightGrey,
+		ChartreuseYellow,
+		LightBlue,
+		Lead,
+		Black
+	}
+
 
 	[UnmanagedSizeProperty]
 	public partial record struct PSX_RECT(short X, short Y, short W, short H);
@@ -388,7 +406,7 @@ static unsafe partial class Render {
 	public static partial void DrawOverworldUiTextureFrame(short x, short y, byte index);
 
 	[GameFunction(0x444340, hookable: true)]
-	public static partial void DrawNumTiny(short x, short y, byte paletteIndex, ushort value);
+	public static partial void DrawNumTiny(short x, short y, TextColour colour, ushort value);
 
 	[GameFunction(0x454960)]
 	public static partial void LoadPalettes();
@@ -411,7 +429,7 @@ static unsafe partial class Render {
 	public static partial void LinkPrimBuffers();
 
 	[GameFunction(0x516B30, hookable: true)]
-	public static partial nint DrawStringNormal(short x, short y, uint paletteIndex, byte len, GameString text);
+	public static partial nint DrawStringNormal(short x, short y, TextColour colour, byte len, GameString text);
 
 	[GameFunction(0x516D50)]
 	public static partial void DrawGlyph(
@@ -419,13 +437,13 @@ static unsafe partial class Render {
 	);
 
 	[GameFunction(0x516E70, hookable: true)]
-	public static partial nint DrawStringSmall(short x, short y, byte paletteIndex, byte len, GameString text);
+	public static partial nint DrawStringSmall(short x, short y, TextColour colour, byte len, GameString text);
 
 	[GameFunction(0x516F60, hookable: true)]
-	public static partial void DrawStringLarge(short x, short y, byte paletteIndex, GameString text);
+	public static partial void DrawStringLarge(short x, short y, TextColour colour, GameString text);
 
 	[GameFunction(0x517090, hookable: true)]
-	public static partial void DrawStringNumFont(short x, short y, uint paletteIndex, GameString text);
+	public static partial void DrawStringNumFont(short x, short y, TextColour colour, GameString text);
 
 	[GameFunction(0x571BE0, hookable: true)]
 	public static partial void DrawSky(ref SkyRenderCommand command);

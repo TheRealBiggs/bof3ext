@@ -12,6 +12,9 @@ class TextManager : Singleton<TextManager> {
 	public record class TextEntry(GameString GameString, int Length, int ByteCount);
 
 
+	public int CompassTextMaxLength => compassTextMaxLength;
+
+
 	readonly Dictionary<uint, TextEntry[]> generalTexts = [];
 	readonly Dictionary<uint, TextEntry[]> dialogue = [];
 	readonly Dictionary<uint, TextEntry[]> enemyNames = [];
@@ -33,7 +36,14 @@ class TextManager : Singleton<TextManager> {
 	TextEntry[] skillNoteTexts = [];
 	TextEntry[] formationNames = [];
 	TextEntry[] statusTexts = [];
+	TextEntry[] compassTexts = [];
 	TextEntry? masterText;
+
+	int compassTextMaxLength;
+
+
+	public static ushort EncodeCharacter(char c)
+		=> (ushort)(((c | 0x8000) >> 8) | ((c & 0xFF) << 8));
 
 
 	public void Initialise() {
@@ -112,6 +122,13 @@ class TextManager : Singleton<TextManager> {
 		if (File.Exists("NewData/Text/text_status.txt"))
 			statusTexts = [.. File.ReadAllLines("NewData/Text/text_status.txt").Select(EncodeText)];
 
+		if (File.Exists("NewData/Text/text_compass.txt")) {
+			compassTexts = [.. File.ReadAllLines("NewData/Text/text_compass.txt").Select(EncodeText)];
+
+			compassTextMaxLength = Math.Max(compassTexts[0].Length, compassTexts[1].Length);
+			compassTextMaxLength = Math.Max(compassTexts[2].Length, compassTextMaxLength);
+		}
+
 		if (File.Exists("NewData/Text/text_master.txt"))
 			masterText = EncodeText(File.ReadAllLines("NewData/Text/text_master.txt")[0]);
 	}
@@ -178,6 +195,9 @@ class TextManager : Singleton<TextManager> {
 	public bool TryGetStatusText(uint id, out TextEntry text)
 		=> TryGetSimpleReplacementText(statusTexts, id, out text);
 
+	public bool TryGetCompassText(uint id, out TextEntry text)
+		=> TryGetSimpleReplacementText(compassTexts, id, out text);
+
 	public bool TryGetMasterText(out TextEntry text) {
 		if (masterText != null) {
 			text = masterText;
@@ -189,9 +209,6 @@ class TextManager : Singleton<TextManager> {
 
 		return false;
 	}
-
-	public static ushort EncodeCharacter(char c)
-		=> (ushort)(((c | 0x8000) >> 8) | ((c & 0xFF) << 8));
 
 
 	static bool TryGetReplacementText(

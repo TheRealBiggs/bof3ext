@@ -142,7 +142,8 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 
 			ReadOnlySpan<ushort> BUTTON_CHAR_CODES = [
 				'◯', '☓', '⬜', '△',
-				'⮪', 0, '⮫', 0
+				'⮪', 0, '⮫', 0,
+				'►', '▭'
 			];
 
 			// Button glyphs
@@ -163,9 +164,9 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 			gl.PixelStore(PixelStoreParameter.UnpackRowLength, width);
 
 			for (var i = 0; i < BUTTON_CHAR_CODES.Length; i++) {
-				var buttonCharCode = BUTTON_CHAR_CODES[i];
+				var btnCharCode = BUTTON_CHAR_CODES[i];
 
-				if (buttonCharCode == 0)
+				if (btnCharCode == 0)
 					continue;
 
 				var srcX = (i % srcCols) * CELL_SIZE;
@@ -183,7 +184,7 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 					ref image.Data[srcY * width + srcX]
 				);
 
-				glyphMap[buttonCharCode] = new(
+				glyphMap[btnCharCode] = new(
 					(x * cellWidth + 4) / (float)TEXTURE_SIZE,
 					(y * cellHeight + 4) / (float)TEXTURE_SIZE,
 					((x + 1) * cellWidth - 4) / (float)TEXTURE_SIZE,

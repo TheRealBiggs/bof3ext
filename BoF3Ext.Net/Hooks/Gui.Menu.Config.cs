@@ -65,7 +65,9 @@ static partial class Gui {
 						_x -= (short)(advance * text.Length);
 				}
 
-				Game.Render.DrawStringNormal((short)_x, (short)(y - 1), colour, (byte)text.Length, text.GameString);
+				Game.Render.DrawStringNormal(
+					(short)_x, (short)(y - 1), (Game.Render.TextColour)colour, (byte)text.Length, text.GameString
+				);
 			} else {
 				if (index < 3) {
 					if (i > 0 && i < count - 1)
@@ -74,7 +76,9 @@ static partial class Gui {
 						_x -= (short)(advance * (10f / 12f) * text.Length);
 				}
 
-				Game.Render.DrawStringSmall((short)_x, (short)(y + 3), colour, (byte)text.Length, text.GameString);
+				Game.Render.DrawStringSmall(
+					(short)_x, (short)(y + 3), (Game.Render.TextColour)colour, (byte)text.Length, text.GameString
+				);
 			}
 		}
 	}
@@ -161,7 +165,7 @@ static partial class Gui {
 				var btnText = Game.Text.ConfigControllerButtonTexts[j];
 
 				Game.Render.DrawStringNormal((short)(bindingX - 14), textY, 0, 3, keyText);
-				Game.Render.DrawStringNormal((short)(bindingX + 3), textY, COLOURS[j], 3, btnText);
+				Game.Render.DrawStringNormal((short)(bindingX + 3), textY, (Game.Render.TextColour)COLOURS[j], 3, btnText);
 
 				break;
 			}
