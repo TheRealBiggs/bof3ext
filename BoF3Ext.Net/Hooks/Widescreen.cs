@@ -105,15 +105,12 @@ static class Widescreen {
 			(byte)(((colours >> 26) & 31) * 8)
 		);
 
-		var x1 = -ConfigManager.Instance.HalfRenderWidthDiff;
-		var x2 = ConfigManager.Instance.ScaledRenderWidth + x1;
-
 		ref var prim = ref RendererHelpers.GetPrim<Game.Render.POLY_G4>();
 		prim.Value = (int)Game.Render.PrimType.Poly_G4 << 2;
-		prim.Vert1 = new(x1, 0, 0.01f);
-		prim.Vert2 = new(x2, 0, 0.01f);
-		prim.Vert3 = new(x1, 240, 0.01f);
-		prim.Vert4 = new(x2, 240, 0.01f);
+		prim.Vert1 = new(0, 0, 0.01f);
+		prim.Vert2 = new(320, 0, 0.01f);
+		prim.Vert3 = new(0, 240, 0.01f);
+		prim.Vert4 = new(320, 240, 0.01f);
 		prim.Colour1 = prim.Colour2 = cStart;
 		prim.Colour3 = prim.Colour4 = cEnd;
 
@@ -141,13 +138,6 @@ static class Widescreen {
 		height += (ushort)Math.Round(scale);
 
 		Game.Gui.OriginalDrawSelectedFrameOutline(x, y, width, height, pulse, colour);
-	}
-
-	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static void DrawBlackFullscreenRectHook() {
-		var cfgMgr = ConfigManager.Instance;
-
-		RendererHelpers.Draw_TILE(-cfgMgr.HalfRenderWidthDiff, 0, cfgMgr.ScaledRenderWidth, 240, Vec3b.Zero, false);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -198,7 +188,6 @@ static class Widescreen {
 		Game.Gui.HookDrawDialoguePageIndicator(&DrawDialoguePageIndicatorHook);
 		Game.Render.HookDrawSky(&DrawSkyHook);
 		Game.Gui.HookDrawSelectedFrameOutline(&DrawSelectedFrameOutlineHook);
-		Game.Render.HookDrawBlackFullscreenRect(&DrawBlackFullscreenRectHook);
 		Game.Gui.HookDrawStartMenuItem(&DrawStartMenuItemHook);
 	}
 }

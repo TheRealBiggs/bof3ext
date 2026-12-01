@@ -108,14 +108,30 @@ partial class Renderer {
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
+		var v1 = p.Vert1;
+		var v2 = p.Vert2;
+		var v3 = p.Vert3;
+		var v4 = p.Vert4;
+
+		// Widescreen fix for fullscreen rects
+		if (v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
+			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240) {
+			var cfgMgr = ConfigManager.Instance;
+			var left = -cfgMgr.HalfRenderWidthDiff;
+			var right = cfgMgr.ScaledRenderWidth + left;
+
+			v1.X = v3.X = left;
+			v2.X = v4.X = right;
+		}
+
 		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
-		cmd.Verts.Add(new(p.Vert1, c, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert2, c, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert3, c, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert4, c, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v1, c, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v2, c, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v3, c, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v4, c, new(0, 0), -1, 0));
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
@@ -315,12 +331,28 @@ partial class Renderer {
 		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
 		Vec4f c4 = new(p.Colour4.X / 255f, p.Colour4.Y / 255f, p.Colour4.Z / 255f, alpha);
 
+		var v1 = p.Vert1;
+		var v2 = p.Vert2;
+		var v3 = p.Vert3;
+		var v4 = p.Vert4;
+
+		// Widescreen fix for fullscreen rects
+		if (v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
+			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240) {
+			var cfgMgr = ConfigManager.Instance;
+			var left = -cfgMgr.HalfRenderWidthDiff;
+			var right = cfgMgr.ScaledRenderWidth + left;
+
+			v1.X = v3.X = left;
+			v2.X = v4.X = right;
+		}
+
 		var count = (uint)cmd.Verts.Count;
 
-		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert3, c3, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert4, c4, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v1, c1, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v2, c2, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v3, c3, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(v4, c4, new(0, 0), -1, 0));
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
@@ -497,6 +529,14 @@ partial class Renderer {
 
 		var w = (int)p.Size.X;
 		var h = (int)p.Size.Y;
+
+		// Widescreen fix for fullscreen rects
+		if (x == 0 && y == 0 && w == 320 && h == 240) {
+			var cfgMgr = ConfigManager.Instance;
+
+			x = -cfgMgr.HalfRenderWidthDiff;
+			w = cfgMgr.ScaledRenderWidth;
+		}
 
 		var v = cmd.Verts;
 

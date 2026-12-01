@@ -143,10 +143,6 @@ static class Widescreen {
 		// Widescreen fix for sprite culling
 		ProtectedMemory.Write(0x57B9EB, (uint)(cfgMgr.ScaledRenderWidth - offset));
 
-		// Widescreen fix for black fade
-		ProtectedMemory.Write(0x4957C1, (float)-offset);
-		ProtectedMemory.Write(0x4957CF, renderWidth);
-
 		// Widescreen fix for menu background
 		ProtectedMemory.Write(0x575721, -offset); // Cancel shader offset for the first column
 

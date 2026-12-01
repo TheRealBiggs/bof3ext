@@ -448,9 +448,6 @@ static unsafe partial class Render {
 	[GameFunction(0x571BE0, hookable: true)]
 	public static partial void DrawSky(ref SkyRenderCommand command);
 
-	[GameFunction(0x580970, hookable: true)]
-	public static partial void DrawBlackFullscreenRect();
-
 	[GameFunction(0x588C90, hookable: true)]
 	public static partial void DrawStartMenuLogo(short x, short y, byte spriteIndex, byte drawIndex);
 
