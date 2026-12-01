@@ -13,7 +13,12 @@
     // Render scale (0 = auto, 2 = 2x scale, 2.5 = 2.5x scale, etc.).
     // Use integer values for pixel-perfect scaling.
     // NOTE: Most users will want to leave this at the default value of '0'.
-    "scale":  0
+    "scale": 0
+  },
+
+  "text": {
+    "language": "en-gb",
+    "use_hd_font": true
   },
 
   "debug": {

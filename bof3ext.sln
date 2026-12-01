@@ -2,7 +2,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.10.12201.205
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BoF3Ext.Net", "BoF3Ext.Net\BoF3Ext.Net.csproj", "{D5A1D1E7-FE00-48A2-BFDF-7A3C7BBEDE83}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BoF3Ext", "BoF3Ext\BoF3Ext.csproj", "{D5A1D1E7-FE00-48A2-BFDF-7A3C7BBEDE83}"
 	ProjectSection(ProjectDependencies) = postProject
 		{4A7644B5-914D-4A9A-8B6E-7DF6C3353301} = {4A7644B5-914D-4A9A-8B6E-7DF6C3353301}
 	EndProjectSection
