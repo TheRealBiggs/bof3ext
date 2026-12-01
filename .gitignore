@@ -428,6 +428,6 @@ FodyWeavers.xsd
 *.msp
 
 
-/BoF3Ext.Net/Directory.Build.props
-
+BoF3Ext.Net/Directory.Build.props
 lib/
+launchSettings.json
