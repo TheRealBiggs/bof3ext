@@ -87,6 +87,13 @@ static class Widescreen {
 		if (BoF3.Terrain.BackgroundDrawFlags == 0)
 			return;
 
+		var x = (uint)(0x7FFF - BoF3.Terrain.PositionX) >> 8;
+		var y = (uint)(0x8000 - BoF3.Terrain.PositionY) >> 8;
+		var bounds = command->Bounds;
+
+		if (x < bounds.X || y < bounds.Y || x > bounds.Z || y > bounds.W)
+			return;
+
 		RendererHelpers.SetMode(7, false, true, 149);
 
 		var colours = BoF3.Render.UseAlternateColours ? command->AlternateColours : command->Colours;

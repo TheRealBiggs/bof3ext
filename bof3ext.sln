@@ -51,10 +51,10 @@ Global
 		{8134CF12-7864-4B26-B9EA-4CD1D9293589}.Debug|x86.Build.0 = Release|Win32
 		{8134CF12-7864-4B26-B9EA-4CD1D9293589}.Release|x86.ActiveCfg = Release|Win32
 		{8134CF12-7864-4B26-B9EA-4CD1D9293589}.Release|x86.Build.0 = Release|Win32
-		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Debug|x86.Build.0 = Debug|Any CPU
-		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Release|x86.ActiveCfg = Release|Any CPU
-		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Release|x86.Build.0 = Release|Any CPU
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Debug|x86.ActiveCfg = Debug|x86
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Debug|x86.Build.0 = Debug|x86
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Release|x86.ActiveCfg = Release|x86
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Release|x86.Build.0 = Release|x86
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
