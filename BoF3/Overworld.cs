@@ -1,10 +1,10 @@
 ﻿
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Overworld {
+public static partial class Overworld {
 	[GameFunction(0x403E00, hookable: true)]
 	public static partial void UpdateLocationPanel();
 }

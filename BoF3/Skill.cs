@@ -2,9 +2,10 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
-static partial class Skill {
+
+public static partial class Skill {
 	public struct SkillData {
 		public Array16<byte> Name;
 		public byte TargetFlags;

@@ -7,14 +7,14 @@ namespace BoF3Ext;
 
 
 partial class Renderer {
-	public void Process_POLY_F3(ref Game.Render.POLY_F3 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_F3(ref PsyQ.POLY_F3 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
@@ -25,8 +25,8 @@ partial class Renderer {
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
 
-	public void Process_POLY_FT3(ref Game.Render.POLY_FT3 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_FT3(ref PsyQ.POLY_FT3 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, p.Uv3.X));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, p.Uv3.X));
@@ -61,7 +61,7 @@ partial class Renderer {
 		} else
 			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
@@ -101,8 +101,8 @@ partial class Renderer {
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
 
-	public void Process_POLY_F4(ref Game.Render.POLY_F4 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_F4(ref PsyQ.POLY_F4 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -124,7 +124,7 @@ partial class Renderer {
 			v2.X = v4.X = right;
 		}
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
@@ -137,8 +137,8 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_POLY_FT4(ref Game.Render.POLY_FT4 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_FT4(ref PsyQ.POLY_FT4 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, Math.Min(p.Uv3.X, p.Uv4.X)));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, Math.Max(p.Uv3.X, p.Uv4.X)));
@@ -173,7 +173,7 @@ partial class Renderer {
 		} else
 			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
@@ -221,16 +221,16 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_POLY_G3(ref Game.Render.POLY_G3 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_G3(ref PsyQ.POLY_G3 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
-		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+		Maths.Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Maths.Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
@@ -241,8 +241,8 @@ partial class Renderer {
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
 
-	public void Process_POLY_GT3(ref Game.Render.POLY_GT3 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_GT3(ref PsyQ.POLY_GT3 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, p.Uv3.X));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, p.Uv3.X));
@@ -277,9 +277,9 @@ partial class Renderer {
 		} else
 			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
 
-		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
-		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+		Maths.Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Maths.Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
@@ -319,17 +319,17 @@ partial class Renderer {
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 	}
 
-	public void Process_POLY_G4(ref Game.Render.POLY_G4 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_G4(ref PsyQ.POLY_G4 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
-		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
-		Vec4f c4 = new(p.Colour4.X / 255f, p.Colour4.Y / 255f, p.Colour4.Z / 255f, alpha);
+		Maths.Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Maths.Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+		Maths.Vec4f c4 = new(p.Colour4.X / 255f, p.Colour4.Y / 255f, p.Colour4.Z / 255f, alpha);
 
 		var v1 = p.Vert1;
 		var v2 = p.Vert2;
@@ -358,8 +358,8 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_POLY_GT4(ref Game.Render.POLY_GT4 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_POLY_GT4(ref PsyQ.POLY_GT4 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, Math.Min(p.Uv3.X, p.Uv4.X)));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, Math.Max(p.Uv3.X, p.Uv4.X)));
@@ -394,10 +394,10 @@ partial class Renderer {
 		} else
 			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
 
-		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
-		Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
-		Vec4f c4 = new(p.Colour4.X / 255f, p.Colour4.Y / 255f, p.Colour4.Z / 255f, alpha);
+		Maths.Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Maths.Vec4f c3 = new(p.Colour3.X / 255f, p.Colour3.Y / 255f, p.Colour3.Z / 255f, alpha);
+		Maths.Vec4f c4 = new(p.Colour4.X / 255f, p.Colour4.Y / 255f, p.Colour4.Z / 255f, alpha);
 
 		var count = (uint)cmd.Verts.Count;
 
@@ -445,14 +445,14 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_LINE_F(ref Game.Render.LINE_F2 p, int count) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_LINE_F(ref PsyQ.LINE_F2 p, int count) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		var vcount = (uint)cmd.Verts.Count;
 
@@ -462,7 +462,7 @@ partial class Renderer {
 		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
 
 		if (count > 1) {
-			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F3>(ref p);
+			ref var _p = ref Unsafe.As<PsyQ.LINE_F2, PsyQ.LINE_F3>(ref p);
 
 			cmd.Verts.Add(new(_p.Vert3, c, new(0, 0), -1, 0));
 
@@ -470,7 +470,7 @@ partial class Renderer {
 		}
 
 		if (count > 2) {
-			ref var _p = ref Unsafe.As<Game.Render.LINE_F2, Game.Render.LINE_F4>(ref p);
+			ref var _p = ref Unsafe.As<PsyQ.LINE_F2, PsyQ.LINE_F4>(ref p);
 
 			cmd.Verts.Add(new(_p.Vert4, c, new(0, 0), -1, 0));
 
@@ -478,15 +478,15 @@ partial class Renderer {
 		}
 	}
 
-	public void Process_LINE_G(ref Game.Render.LINE_G2 p, int count) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_LINE_G(ref PsyQ.LINE_G2 p, int count) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+		Maths.Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
 
 		var vcount = (uint)cmd.Verts.Count;
 
@@ -496,8 +496,8 @@ partial class Renderer {
 		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
 
 		if (count > 1) {
-			ref var _p = ref Unsafe.As<Game.Render.LINE_G2, Game.Render.LINE_G3>(ref p);
-			Vec4f c3 = new(_p.Colour3.X / 255f, _p.Colour3.Y / 255f, _p.Colour3.Z / 255f, alpha);
+			ref var _p = ref Unsafe.As<PsyQ.LINE_G2, PsyQ.LINE_G3>(ref p);
+			Maths.Vec4f c3 = new(_p.Colour3.X / 255f, _p.Colour3.Y / 255f, _p.Colour3.Z / 255f, alpha);
 
 			cmd.Verts.Add(new(_p.Vert3, c3, new(0, 0), -1, 0));
 
@@ -505,8 +505,8 @@ partial class Renderer {
 		}
 
 		if (count > 2) {
-			ref var _p = ref Unsafe.As<Game.Render.LINE_G2, Game.Render.LINE_G4>(ref p);
-			Vec4f c4 = new(_p.Colour4.X / 255f, _p.Colour4.Y / 255f, _p.Colour4.Z / 255f, alpha);
+			ref var _p = ref Unsafe.As<PsyQ.LINE_G2, PsyQ.LINE_G4>(ref p);
+			Maths.Vec4f c4 = new(_p.Colour4.X / 255f, _p.Colour4.Y / 255f, _p.Colour4.Z / 255f, alpha);
 
 			cmd.Verts.Add(new(_p.Vert4, c4, new(0, 0), -1, 0));
 
@@ -514,14 +514,14 @@ partial class Renderer {
 		}
 	}
 
-	public void Process_TILE(ref Game.Render.TILE p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_TILE(ref PsyQ.TILE p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		DrawCommand cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		float x = p.Vert1.X;
 		float y = p.Vert1.Y;
@@ -551,8 +551,8 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_SPRT(ref Game.Render.SPRT p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_SPRT(ref PsyQ.SPRT p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		int tx = p.Uv1.X;
 		int ty = p.Uv1.Y;
@@ -587,7 +587,7 @@ partial class Renderer {
 		} else
 			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		float x = p.Vert1.X;
 		float y = p.Vert1.Y;
@@ -634,14 +634,14 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_TILE_1(ref Game.Render.TILE_1 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_TILE_1(ref PsyQ.TILE_1 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		DrawCommand cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		float x = p.Vert1.X;
 		float y = p.Vert1.Y;
@@ -660,8 +660,8 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_TextGlyph(ref Game.Render.Prim_TextGlyph p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_PC_GLYPH(ref PsyQ.PC_GLYPH p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		var glyphMgr = GlyphManager.Instance;
 		var glyphUv = glyphMgr.GetGlyphUv(p.CharCode);
@@ -680,7 +680,7 @@ partial class Renderer {
 
 		var pC = cpuTPages[clutX] | (cpuTPages[clutX + 1] << 8);
 
-		Vec4f c = new(
+		Maths.Vec4f c = new(
 			(pC & 31) / 31f * (p.Colour1.X / 128f),
 			((pC >> 5) & 31) / 31f * (p.Colour1.Y / 128f),
 			((pC >> 10) & 31) / 31f * (p.Colour1.Z / 128f),
@@ -709,14 +709,14 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 3); cmd.Indices.Add(count);
 	}
 
-	public void Process_TILE_8(ref Game.Render.TILE_8 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_TILE_8(ref PsyQ.TILE_8 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		DrawCommand cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		float x = p.Vert1.X;
 		float y = p.Vert1.Y;
@@ -735,8 +735,8 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_SPRT_8(ref Game.Render.SPRT_8 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_SPRT_8(ref PsyQ.SPRT_8 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		int tx = p.Uv1.X;
 		int ty = p.Uv1.Y;
@@ -769,7 +769,7 @@ partial class Renderer {
 		} else
 			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		float x = p.Vert1.X;
 		float y = p.Vert1.Y;
@@ -816,14 +816,14 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_TILE_16(ref Game.Render.TILE_16 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_TILE_16(ref PsyQ.TILE_16 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
 		DrawCommand cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, env.TextureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		float x = p.Vert1.X;
 		float y = p.Vert1.Y;
@@ -842,8 +842,8 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_SPRT_16(ref Game.Render.SPRT_16 p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_SPRT_16(ref PsyQ.SPRT_16 p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		int tx = p.Uv1.X;
 		int ty = p.Uv1.Y;
@@ -876,7 +876,7 @@ partial class Renderer {
 		} else
 			cmd = CreateOrGetDrawCommand(DrawCommandType.Psx, -1, blendEnabled, blendMode, textureWindow);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		float x = p.Vert1.X;
 		float y = p.Vert1.Y;
@@ -923,15 +923,15 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void ProcessPrim_Sprite(ref Game.Render.Prim_Sprite p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_PC_SPRITE(ref PsyQ.PC_SPRITE p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		GetBlendAndAlpha(ref p, p.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
-		Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
 
 		for (int i = p.BlockIndex; i < p.BlockIndex + p.BlockCount; i++) {
-			ref var block = ref Game.Render.TextureBlockInfos[i];
+			ref var block = ref BoF3.Render.TextureBlockInfos[i];
 
 			int tx = block.Tx;
 			int ty = block.Ty;
@@ -1014,7 +1014,7 @@ partial class Renderer {
 		}
 	}
 
-	public void ProcessPrim_MOVEIMAGE_2(ref Game.Render.MOVEIMAGE_2 p) {
+	public void Process_PC_MOVEIMAGE(ref PsyQ.PC_MOVEIMAGE p) {
 		int w = p.SrcRect.W;
 		int h = p.SrcRect.H;
 
@@ -1066,8 +1066,8 @@ partial class Renderer {
 		}
 	}
 
-	public void ProcessPrim_GlTextureFrame(ref Game.Render.Prim_GlTextureFrame p) {
-		ref var env = ref Game.Render.DrawEnv;
+	public void Process_GL_TEXTUREFRAME(ref PsyQ.GL_TEXTUREFRAME p) {
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.ReplacedTexture, (int)p.TextureId, true, 0, env.TextureWindow);
 
@@ -1076,7 +1076,7 @@ partial class Renderer {
 		var x2 = x1 + p.Size.X;
 		var y2 = y1 + p.Size.Y;
 
-		Vec4f colour = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, 1f);
+		Maths.Vec4f colour = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, 1f);
 
 		var tx1 = p.SrcRect.X;
 		var tx2 = p.SrcRect.Z;

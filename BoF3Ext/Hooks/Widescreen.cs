@@ -8,11 +8,11 @@ namespace BoF3Ext.Hooks;
 static class Widescreen {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawOverworldRegionPanel_Area016Hook(short x, short y) {
-		if ((Game.World.FieldRenderFlags & 0x1B) == 0)
+		if ((BoF3.World.FieldRenderFlags & 0x1B) == 0)
 			return;
 
-		Game.Render.DrawOverworldUiTextureFrame(x, y, 4);
-		Game.Render.DrawOverworldUiTextureFrame((short)(x + 128), y, 5);
+		BoF3.Render.DrawOverworldUiTextureFrame(x, y, 4);
+		BoF3.Render.DrawOverworldUiTextureFrame((short)(x + 128), y, 5);
 
 		TextManager.Instance.TryGetDialogue(16, 4, out var text);
 
@@ -23,7 +23,7 @@ static class Widescreen {
 		x += 64;
 		x -= (short)Math.Round(text.Length * GlyphManager.Instance.ScaledGlyphAdvance / 2.0f);
 
-		Game.Render.DrawStringNormal(x, (short)(y + 3), 0, 0xFF, text.GameString);
+		BoF3.Render.DrawStringNormal(x, (short)(y + 3), 0, 0xFF, text.GameString);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -31,26 +31,26 @@ static class Widescreen {
 		if (frameIndex == 10)		// 10 = Demo logo
 			x += (short)ConfigManager.Instance.HalfRenderWidthDiff;
 
-		return Game.Render.OriginalDrawTitleDemoTextureFrame(x, y, frameIndex, drawIndex, translucent);
+		return BoF3.Render.OriginalDrawTitleDemoTextureFrame(x, y, frameIndex, drawIndex, translucent);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawTapestryHook() {
-		if (Game.Intro.TapestryState == 0)
+		if (BoF3.Intro.TapestryState == 0)
 			return;
 
-		var scroll = (short)(Game.Intro.TapestryScroll + 2);
-		Game.Intro.TapestryScroll = scroll;
+		var scroll = (short)(BoF3.Intro.TapestryScroll + 2);
+		BoF3.Intro.TapestryScroll = scroll;
 
-		var fade = (int)Game.Intro.TapestryFade;
+		var fade = (int)BoF3.Intro.TapestryFade;
 		var fadeStep = Math.Clamp(4 - scroll / 640, 0, 4);
 
-		switch (Game.Intro.TapestryState) {
+		switch (BoF3.Intro.TapestryState) {
 			case 1:
 				fade = Math.Min(128, fade + fadeStep);
 
 				if (fade == 128)
-					Game.Intro.TapestryState = 2;
+					BoF3.Intro.TapestryState = 2;
 
 				break;
 
@@ -58,7 +58,7 @@ static class Widescreen {
 				fade = Math.Max(0, fade - fadeStep);
 
 				if (fade == 0)
-					Game.Intro.TapestryState = 0;
+					BoF3.Intro.TapestryState = 0;
 
 				break;
 
@@ -68,9 +68,9 @@ static class Widescreen {
 				break;
 		}
 
-		Game.Intro.TapestryFade = (byte)fade;
+		BoF3.Intro.TapestryFade = (byte)fade;
 
-		if (Game.Intro.TapestryState == 0)
+		if (BoF3.Intro.TapestryState == 0)
 			return;
 
 		for (var section = 0; section < 4; section++)
@@ -79,34 +79,32 @@ static class Widescreen {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawDialoguePageIndicatorHook(short x, short y) {
-		Game.Gui.OriginalDrawDialoguePageIndicator(x, (short)(y + 2));
+		BoF3.Gui.OriginalDrawDialoguePageIndicator(x, (short)(y + 2));
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe void DrawSkyHook(Game.Render.SkyRenderCommand* command) {
-		if (Game.Terrain.BackgroundDrawFlags == 0)
+	static unsafe void DrawSkyHook(BoF3.Render.SkyRenderCommand* command) {
+		if (BoF3.Terrain.BackgroundDrawFlags == 0)
 			return;
 
-		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.DR_MODETWIN>();
-		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 1, 149, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushPrim(7, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
+		RendererHelpers.SetMode(7, false, true, 149);
 
-		var colours = Game.Render.UseAlternateColours ? command->AlternateColours : command->Colours;
+		var colours = BoF3.Render.UseAlternateColours ? command->AlternateColours : command->Colours;
 
-		Vec3b cStart = new(
+		Maths.Vec3b cStart = new(
 			(byte)((colours & 31) * 8),
 			(byte)(((colours >> 5) & 31) * 8),
 			(byte)(((colours >> 10) & 31) * 8)
 		);
 
-		Vec3b cEnd = new(
+		Maths.Vec3b cEnd = new(
 			(byte)(((colours >> 16) & 31) * 8),
 			(byte)(((colours >> 21) & 31) * 8),
 			(byte)(((colours >> 26) & 31) * 8)
 		);
 
-		ref var prim = ref RendererHelpers.GetPrim<Game.Render.POLY_G4>();
-		prim.Value = (int)Game.Render.PrimType.Poly_G4 << 2;
+		ref var prim = ref RendererHelpers.GetPrim<PsyQ.POLY_G4>();
+		prim.Value = (int)PsyQ.PrimType.Poly_G4 << 2;
 		prim.Vert1 = new(0, 0, 0.01f);
 		prim.Vert2 = new(320, 0, 0.01f);
 		prim.Vert3 = new(0, 240, 0.01f);
@@ -114,12 +112,12 @@ static class Widescreen {
 		prim.Colour1 = prim.Colour2 = cStart;
 		prim.Colour3 = prim.Colour4 = cEnd;
 
-		Game.Render.PushPrim(7, (byte)Game.Render.POLY_G4.UnmanagedSize);
+		BoF3.Render.PushPrim(7, (byte)PsyQ.POLY_G4.UnmanagedSize);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawSelectedFrameOutlineHook(short x, short y, ushort width, ushort height, int pulse, int colour) {
-		ref var window = ref Game.Gui.CurrentWindow;
+		ref var window = ref BoF3.Gui.CurrentWindow;
 
 		if (!Unsafe.IsNullRef(ref window) && window.Type == 6 && window.State == 11) {
 			var col = window.StateParamsU8[3] & 1;
@@ -137,27 +135,27 @@ static class Widescreen {
 		width += (ushort)Math.Round(scale / 2.0f);
 		height += (ushort)Math.Round(scale);
 
-		Game.Gui.OriginalDrawSelectedFrameOutline(x, y, width, height, pulse, colour);
+		BoF3.Gui.OriginalDrawSelectedFrameOutline(x, y, width, height, pulse, colour);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawStartMenuItemHook(short y, byte index, bool greyed) {
 		var x = (320 - 254) / 2;
-		var whiteness = Game.Gui.StartMenuItemWhiteness[index];
+		var whiteness = BoF3.Gui.StartMenuItemWhiteness[index];
 
 		if (greyed) {
 			var c = (byte)(whiteness * 2);
 
 			RendererHelpers.Draw_SPRT(
 				x, y, 254, 32, 0, index * 32,
-				Game.Render.GetTPage(0, 2, 896, 0), Game.Render.CreatePaletteIndex(0, 491),
+				BoF3.Render.GetTPage(0, 2, 896, 0), BoF3.Render.CreatePaletteIndex(0, 491),
 				new(c, c, c), true
 			);
 		}
 
 		RendererHelpers.Draw_SPRT(
 			x, y, 254, 32, 0, index * 32,
-			Game.Render.GetTPage(0, 1, 896, 0), Game.Render.CreatePaletteIndex(32, 483),
+			BoF3.Render.GetTPage(0, 1, 896, 0), BoF3.Render.CreatePaletteIndex(32, 483),
 			new(whiteness, whiteness, whiteness), greyed
 		);
 	}
@@ -165,29 +163,26 @@ static class Widescreen {
 
 	static unsafe void DrawTapestrySection(int section, short scroll, byte fade) {
 		var texturePageX = 320 + section * 128;
-		var tpage = Game.Render.GetTPage(1, 0, texturePageX, 0);
+		var tpage = BoF3.Render.GetTPage(1, 0, texturePageX, 0);
 
-		ref var drawPrim = ref RendererHelpers.GetPrim<Game.Render.DR_MODETWIN>();
-
-		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushPrim(2, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
+		RendererHelpers.SetMode(2, false, false, tpage);
 
 		var x = (short)(320 - scroll + 255 * section);
 		var textureIndex = (byte)(11 + section);
-		var pPrim = Game.Render.DrawTitleDemoTextureFrame(x, 24, textureIndex, 2, 0);
+		var pPrim = BoF3.Render.DrawTitleDemoTextureFrame(x, 24, textureIndex, 2, 0);
 
-		ref var prim = ref Unsafe.AsRef<Game.Render.SPRT>((void*)pPrim);
+		ref var prim = ref Unsafe.AsRef<PsyQ.SPRT>((void*)pPrim);
 		prim.Colour1 = new(fade, fade, fade);
 	}
 
 
 	public static unsafe void Enable() {
-		Game.Gui.HookDrawOverworldRegionPanel(&DrawOverworldRegionPanel_Area016Hook);
-		Game.Render.HookDrawTitleDemoTextureFrame(&DrawTitleDemoTextureFrameHook);
-		Game.Intro.HookDrawTapestry(&DrawTapestryHook);
-		Game.Gui.HookDrawDialoguePageIndicator(&DrawDialoguePageIndicatorHook);
-		Game.Render.HookDrawSky(&DrawSkyHook);
-		Game.Gui.HookDrawSelectedFrameOutline(&DrawSelectedFrameOutlineHook);
-		Game.Gui.HookDrawStartMenuItem(&DrawStartMenuItemHook);
+		BoF3.Gui.HookDrawOverworldRegionPanel(&DrawOverworldRegionPanel_Area016Hook);
+		BoF3.Render.HookDrawTitleDemoTextureFrame(&DrawTitleDemoTextureFrameHook);
+		BoF3.Intro.HookDrawTapestry(&DrawTapestryHook);
+		BoF3.Gui.HookDrawDialoguePageIndicator(&DrawDialoguePageIndicatorHook);
+		BoF3.Render.HookDrawSky(&DrawSkyHook);
+		BoF3.Gui.HookDrawSelectedFrameOutline(&DrawSelectedFrameOutlineHook);
+		BoF3.Gui.HookDrawStartMenuItem(&DrawStartMenuItemHook);
 	}
 }

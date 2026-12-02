@@ -2,13 +2,13 @@ using System.Runtime.CompilerServices;
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static unsafe partial class Terrain {
+public static unsafe partial class Terrain {
 	[InlineArray(2)]
 	public struct TerrainPrim {
-		public Render.POLY_FT4 Value;
+		public PsyQ.POLY_FT4 Value;
 	}
 
 	public struct TerrainCell {
@@ -153,7 +153,7 @@ static unsafe partial class Terrain {
 	public static partial byte AreaFlags { get; set; }
 
 	[GameVariable(0x905D88)]
-	public static partial ref Render.SVECTOR PreviousCameraRotation { get; }
+	public static partial ref PsyQ.SVECTOR PreviousCameraRotation { get; }
 
 	[GameVariable(0x905D94)]
 	public static partial byte* WalkMap { get; set; }
@@ -165,7 +165,7 @@ static unsafe partial class Terrain {
 	public static partial int CameraX { get; set; }
 
 	[GameVariable(0x929EC8)]
-	public static partial ref Render.SVECTOR CameraRotation { get; }
+	public static partial ref PsyQ.SVECTOR CameraRotation { get; }
 
 	[GameVariable(0x929ED8)]
 	public static partial byte BackgroundDrawFlags { get; set; }

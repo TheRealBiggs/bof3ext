@@ -2,9 +2,9 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-using unsafe GetWhelpBreathSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, BoF3Ext.GameString, nuint, nint>;
+using unsafe GetWhelpBreathSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, BoF3.GameString, nuint, nint>;
 using unsafe GetBattleLearnedSkillNameFixSig = delegate* unmanaged[Cdecl]<void>;
-using unsafe PrintLevelUpSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, nint, BoF3Ext.GameString, int>;
+using unsafe PrintLevelUpSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, nint, BoF3.GameString, int>;
 
 namespace BoF3Ext.Patches;
 
@@ -12,19 +12,19 @@ namespace BoF3Ext.Patches;
 static class Text {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void GetBattleLearnedSkillNameFix() {
-		var enemyId = Game.Battle.CurrentAttackerIndex - 3;
-		var id = Game.Battle.EnemyBattleDatas[enemyId].SkillId;
+		var enemyId = BoF3.Battle.CurrentAttackerIndex - 3;
+		var id = BoF3.Battle.EnemyBattleDatas[enemyId].SkillId;
 
 		TextManager.Instance.TryGetSkillName(id, out var name);
 
-		Span<byte> buffer = Game.Text.TextParameterBuffers[1];
+		Span<byte> buffer = BoF3.Text.TextParameterBuffers[1];
 		Span<byte> nameSpan = new(name.GameString.Pointer, name.ByteCount + 1);
 
 		nameSpan.CopyTo(buffer);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe nint GetWhelpBreathSkillNameFix(nint buffer, GameString name, nuint _) {
+	static unsafe nint GetWhelpBreathSkillNameFix(nint buffer, BoF3.GameString name, nuint _) {
 		TextManager.Instance.TryGetSkillName(120, out var newName);
 
 		Span<byte> bufferSpan = new((void*)buffer, 32);
@@ -36,9 +36,9 @@ static class Text {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe int PrintLevelUpSkillNameFix(nint buffer, nint format, GameString name) {
-		var id = (uint)name.Pointer - (uint)Unsafe.AsPointer(ref Game.Skill.SkillDatas[0]);
-		id /= (uint)Unsafe.SizeOf<Game.Skill.SkillData>();
+	static unsafe int PrintLevelUpSkillNameFix(nint buffer, nint format, BoF3.GameString name) {
+		var id = (uint)name.Pointer - (uint)Unsafe.AsPointer(ref BoF3.Skill.SkillDatas[0]);
+		id /= (uint)Unsafe.SizeOf<BoF3.Skill.SkillData>();
 
 		TextManager.Instance.TryGetSkillName(id, out var newName);
 
@@ -69,7 +69,7 @@ static class Text {
 
 		// Set default character names
 		// TODO: Read these from txt files?
-		var characters = Game.World.DefaultCharacterDatas;
+		var characters = BoF3.World.DefaultCharacterDatas;
 
 		"Ryu\0"u8.CopyTo(characters[0].Name);
 		"Nina\0"u8.CopyTo(characters[1].Name);
@@ -83,7 +83,7 @@ static class Text {
 			new Span<byte>(whelpName.GameString.Pointer, whelpName.ByteCount + 1).CopyTo(characters[7].Name);
 
 		// Fix item count format string
-		Game.Text.ItemCountFormat[0] = (byte)'x'; // *%2d -> x%2d
+		BoF3.Text.ItemCountFormat[0] = (byte)'x'; // *%2d -> x%2d
 
 		var textMgr = TextManager.Instance;
 
@@ -92,9 +92,9 @@ static class Text {
 			if (!textMgr.TryGetCategoryText(i, out var text))
 				break;
 
-			Game.Text.InventoryCategoryTexts[(int)i] = text.GameString;
-			Game.Text.EquipmentCategoryTexts[(int)i] = text.GameString;
-			Game.Text.BattleInventoryCategoryTexts[(int)i] = text.GameString;
+			BoF3.Text.InventoryCategoryTexts[(int)i] = text.GameString;
+			BoF3.Text.EquipmentCategoryTexts[(int)i] = text.GameString;
+			BoF3.Text.BattleInventoryCategoryTexts[(int)i] = text.GameString;
 		}
 
 		// Skill category texts
@@ -102,8 +102,8 @@ static class Text {
 			if (!textMgr.TryGetCategoryText(5 + i, out var text))
 				break;
 
-			Game.Text.BattleSkillCategoryTexts[(int)i] = text.GameString;
-			Game.Text.SkillCategoryTexts[(int)i] = text.GameString;
+			BoF3.Text.BattleSkillCategoryTexts[(int)i] = text.GameString;
+			BoF3.Text.SkillCategoryTexts[(int)i] = text.GameString;
 		}
 
 		// Translate battle action texts because the game is stupid and reads it multiple ways
@@ -111,20 +111,20 @@ static class Text {
 			if (!textMgr.TryGetBattleActionText(i, out var text))
 				break;
 
-			Game.Text.BattleActionTexts[(int)i] = text.GameString;
+			BoF3.Text.BattleActionTexts[(int)i] = text.GameString;
 		}
 
 		// Remove text from empty save slots that was added for the PC port
-		Game.Text.EmptySaveSlotText[0] = 0;   // Set first char as null-terminator
+		BoF3.Text.EmptySaveSlotText[0] = 0;   // Set first char as null-terminator
 
-		Game.Text.ZennyGlyph = TextManager.EncodeCharacter('ƶ');
+		BoF3.Text.ZennyGlyph = TextManager.EncodeCharacter('ƶ');
 
 		// Master window category text
 		if (textMgr.TryGetMasterText(out var masterText))
-			new Span<byte>(masterText.GameString.Pointer, masterText.ByteCount + 1).CopyTo(Game.Text.MasterTitleText);
+			new Span<byte>(masterText.GameString.Pointer, masterText.ByteCount + 1).CopyTo(BoF3.Text.MasterTitleText);
 
 		// Skill note window text
-		var skillNoteSortTexts = Game.Text.SkillNoteSortTexts;
+		var skillNoteSortTexts = BoF3.Text.SkillNoteSortTexts;
 
 		for (uint i = 0; i < 4; i++) {
 			if (!textMgr.TryGetSkillNoteText(i, out var text))
@@ -134,10 +134,10 @@ static class Text {
 		}
 
 		if (textMgr.TryGetSkillNoteText(4, out var inkText))
-			new Span<byte>(inkText.GameString.Pointer, inkText.ByteCount + 1).CopyTo(Game.Text.InkText);
+			new Span<byte>(inkText.GameString.Pointer, inkText.ByteCount + 1).CopyTo(BoF3.Text.InkText);
 
 		// Button glyphs
-		var buttonGlyphs = Game.Text.ButtonGlyphTexts;
+		var buttonGlyphs = BoF3.Text.ButtonGlyphTexts;
 		Unsafe.WriteUnaligned(ref buttonGlyphs[2][0], TextManager.EncodeCharacter('△'));
 		Unsafe.WriteUnaligned(ref buttonGlyphs[0][0], TextManager.EncodeCharacter('◯'));
 		Unsafe.WriteUnaligned(ref buttonGlyphs[1][0], TextManager.EncodeCharacter('☓'));
@@ -147,9 +147,9 @@ static class Text {
 
 		// Shortened stat names
 		for (int i = 0; i < 4; i++) {
-			ref var name = ref Game.Text.ShortStatTexts[i];
+			ref var name = ref BoF3.Text.ShortStatTexts[i];
 
-			textMgr.TryGetShortStatName((Game.World.StatId)i, out var newName);
+			textMgr.TryGetShortStatName((BoF3.World.StatId)i, out var newName);
 
 			new Span<byte>(newName.GameString.Pointer, newName.ByteCount + 1).CopyTo(name);
 		}

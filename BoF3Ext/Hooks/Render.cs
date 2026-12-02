@@ -11,23 +11,23 @@ static class Render {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawCurrentActorSpriteHook() {
-		ref var actor = ref Game.World.CurrentActor;
+		ref var actor = ref BoF3.World.CurrentActor;
 
 		if ((nint)Unsafe.AsPointer(ref actor) != Hooks.Overworld.LocationPanelActor
 			|| actor.Byte_7 != 1
 			|| actor.State <= 1) {
-			Game.Render.OriginalDrawCurrentActorSprite();
+			BoF3.Render.OriginalDrawCurrentActorSprite();
 
 			return;
 		}
 
-		var areaId = Game.World.CurrentAreaId;
+		var areaId = BoF3.World.CurrentAreaId;
 		var locationId = actor.Dword_18;
 		var key = ((uint)areaId << 8) | locationId;
 
 		if (!TextManager.Instance.TryGetLocationName(key, out var name)) {
 			Console.WriteLine($"{areaId}, {locationId}");
-			Game.Render.OriginalDrawCurrentActorSprite();
+			BoF3.Render.OriginalDrawCurrentActorSprite();
 
 			return;
 		}
@@ -87,10 +87,10 @@ static class Render {
 			if (charCode == ' ')
 				continue;
 
-			ref var prim = ref RendererHelpers.GetPrim<Game.Render.Prim_TextGlyph>();
+			ref var prim = ref RendererHelpers.GetPrim<PsyQ.PC_GLYPH>();
 			prim.CharCode = charCode;
 
-			Game.Render.DrawGlyph(
+			BoF3.Render.DrawGlyph(
 				(short)Math.Round(x + i * advance * scale),
 				(short)y,
 				(short)(10 * scale),
@@ -104,7 +104,7 @@ static class Render {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadImageHook(nint rect, nint data) {
-		ref var _rect = ref Unsafe.AsRef<Game.Render.PSX_RECT>((void*)rect);
+		ref var _rect = ref Unsafe.AsRef<PsyQ.RECT>((void*)rect);
 		Span<byte> _data = new((void*)data, _rect.W * _rect.H * sizeof(ushort));
 
 		if (_rect.X is 768 or 800 && _rect.Y is 256 or 288 && _rect.W == 32 && _rect.H == 32) {
@@ -133,7 +133,7 @@ static class Render {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe nint DrawStringNormalHook(short x, short y, Game.Render.TextColour colour, byte len, GameString text) {
+	static unsafe nint DrawStringNormalHook(short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text) {
 		var address = (nuint)text.Pointer;
 
 		if (address > 0x803580 && address <= 0x803580 + 0xFFFF) {
@@ -144,7 +144,7 @@ static class Render {
 				if (0x803580U + offsets[i] != address)
 					continue;
 
-				if (TextManager.Instance.TryGetDialogue(Game.World.CurrentAreaId, (uint)i, out var replacement))
+				if (TextManager.Instance.TryGetDialogue(BoF3.World.CurrentAreaId, (uint)i, out var replacement))
 					text = replacement.GameString;
 
 				break;
@@ -157,26 +157,26 @@ static class Render {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawStringSmallHook(short x, short y, Game.Render.TextColour colour, byte len, GameString text) {
+	static nint DrawStringSmallHook(short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text) {
 		y -= 2;
 
 		return RendererHelpers.DrawString(ref x, ref y, x, colour, len, text, 10, 10, 9);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static void DrawStringLargeHook(short x, short y, Game.Render.TextColour colour, GameString text) {
+	static void DrawStringLargeHook(short x, short y, BoF3.Render.TextColour colour, BoF3.GameString text) {
 		y--;
 
 		RendererHelpers.DrawString(ref x, ref y, x, colour, Int32.MaxValue, text, 16, 16, 12);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static void DrawStringNumFontHook(short x, short y, Game.Render.TextColour colour, GameString text) {
-		Game.Render.DrawStringSmall(x, (short)(y + 2), colour, 0xFF, text);
+	static void DrawStringNumFontHook(short x, short y, BoF3.Render.TextColour colour, BoF3.GameString text) {
+		BoF3.Render.DrawStringSmall(x, (short)(y + 2), colour, 0xFF, text);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe void DrawNumTinyHook(short x, short y, Game.Render.TextColour colour, ushort value) {
+	static unsafe void DrawNumTinyHook(short x, short y, BoF3.Render.TextColour colour, ushort value) {
 		Span<char> digits = stackalloc char[5];
 		var digitCount = 0;
 
@@ -198,7 +198,7 @@ static class Render {
 
 		buffer[length] = 0;
 
-		GameString text = new(buffer);
+		BoF3.GameString text = new(buffer);
 		y -= 2;
 
 		RendererHelpers.DrawString(ref x, ref y, x, colour, length, text, 8, 8, 9);
@@ -209,13 +209,13 @@ static class Render {
 		using var stream = typeof(Render).Assembly.GetManifestResourceStream("BoF3Ext.res.compass.bin")!;
 		stream.ReadExactly(compassTexture);
 
-		Game.Render.HookDrawCurrentActorSprite(&DrawCurrentActorSpriteHook);
-		Game.Render.HookLoadImage(&LoadImageHook);
-		Game.Render.HookLoadImage2(&LoadImageHook);
-		Game.Render.HookDrawStringNormal(&DrawStringNormalHook);
-		Game.Render.HookDrawStringSmall(&DrawStringSmallHook);
-		Game.Render.HookDrawStringLarge(&DrawStringLargeHook);
-		Game.Render.HookDrawStringNumFont(&DrawStringNumFontHook);
-		Game.Render.HookDrawNumTiny(&DrawNumTinyHook);
+		BoF3.Render.HookDrawCurrentActorSprite(&DrawCurrentActorSpriteHook);
+		BoF3.Render.HookLoadImage(&LoadImageHook);
+		BoF3.Render.HookLoadImage2(&LoadImageHook);
+		BoF3.Render.HookDrawStringNormal(&DrawStringNormalHook);
+		BoF3.Render.HookDrawStringSmall(&DrawStringSmallHook);
+		BoF3.Render.HookDrawStringLarge(&DrawStringLargeHook);
+		BoF3.Render.HookDrawStringNumFont(&DrawStringNumFontHook);
+		BoF3.Render.HookDrawNumTiny(&DrawNumTinyHook);
 	}
 }

@@ -1,10 +1,10 @@
 ﻿
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Item {
+public static partial class Item {
 	public enum ItemType : byte {
 		Item,
 		Weapon,

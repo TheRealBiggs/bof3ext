@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x86</Platforms>
+    <PlatformTarget>x86</PlatformTarget>
+    <RuntimeIdentifier>win-x86</RuntimeIdentifier>
+    <IsAotCompatible>true</IsAotCompatible>
+    <OutputType>Library</OutputType>
+    <RootNamespace>BoF3</RootNamespace>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <NoWarn>1701;1702;0649;0169</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BoF3Ext.Generators\BoF3Ext.Generators.csproj" OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="true" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <DirectPInvoke Include="minhook" />
+
+    <NativeLibrary Include="$(MSBuildThisFileDirectory)..\lib\minhook.x86.lib" />
+  </ItemGroup>
+</Project>

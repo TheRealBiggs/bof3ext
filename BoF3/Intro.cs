@@ -1,10 +1,10 @@
 ﻿
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Intro {
+public static partial class Intro {
 	[GameFunction(0x462600, hookable: true)]
 	public static partial void DrawTapestry();
 

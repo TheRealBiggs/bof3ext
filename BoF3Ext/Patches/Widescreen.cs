@@ -2,7 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-using unsafe DrawDemoTextSig = delegate* unmanaged[Cdecl]<short, short, uint, byte, BoF3Ext.GameString, nint>;
+using unsafe DrawDemoTextSig = delegate* unmanaged[Cdecl]<short, short, uint, byte, BoF3.GameString, nint>;
 
 namespace BoF3Ext.Patches;
 
@@ -26,7 +26,7 @@ static class Widescreen {
 
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe nint DrawDemoText(short x, short y, uint paletteIndex, byte len, GameString text) {
+	static unsafe nint DrawDemoText(short x, short y, uint paletteIndex, byte len, BoF3.GameString text) {
 		var address = (nuint)text.Pointer;
 
 		if (address > 0x803580 && address <= 0x803580 + 0xFFFF) {
@@ -37,7 +37,7 @@ static class Widescreen {
 				if (0x803580U + offsets[i] != address)
 					continue;
 
-				var areaId = Game.World.CurrentAreaId;
+				var areaId = BoF3.World.CurrentAreaId;
 
 				if (TextManager.Instance.TryGetDialogue(areaId, (uint)i, out var replacement))
 					text = replacement.GameString;
@@ -75,7 +75,7 @@ static class Widescreen {
 
 		x = (short)Math.Round((width - maxColumns * advance) * 0.5f);
 
-		return Game.Render.DrawStringNormal(x, y, (Game.Render.TextColour)paletteIndex, len, text);
+		return BoF3.Render.DrawStringNormal(x, y, (BoF3.Render.TextColour)paletteIndex, len, text);
 	}
 
 

@@ -2,10 +2,10 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Gui {
+public static partial class Gui {
 	public enum HpApBarType : byte {
 		Ap,
 		Hp,
@@ -51,7 +51,7 @@ static partial class Gui {
 
 
 	[GameVariable(0x64E2C8, arrayLength: 7)]
-	public static partial Span<Vec4s> BattleCommandTextPanelRects { get; set; }
+	public static partial Span<Maths.Vec4s> BattleCommandTextPanelRects { get; set; }
 
 	[GameVariable(0x656A34, arrayLength: 4)]
 	public static partial Span<(ushort x, ushort y)> EnemyBattlePanelPositions { get; set; }

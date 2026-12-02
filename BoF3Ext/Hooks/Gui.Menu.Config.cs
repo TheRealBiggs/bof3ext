@@ -11,8 +11,8 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawConfigCategoryHook(short x, short y, byte index, byte rowExpand) {
-		Game.Gui.DrawWindowBackground(
-			x, (short)(y - rowExpand), 249, (ushort)(2 * rowExpand + 11), 0, Game.World.PersistentStateData.WindowColour
+		BoF3.Gui.DrawWindowBackground(
+			x, (short)(y - rowExpand), 249, (ushort)(2 * rowExpand + 11), 0, BoF3.World.PersistentStateData.WindowColour
 		);
 
 		var _x = x + 56;
@@ -24,13 +24,13 @@ static partial class Gui {
 
 		if (rowExpand == 3) {
 			_x -= (short)(advance * text.Length);
-			Game.Render.DrawStringNormal((short)_x, (short)(y - 1), 0, (byte)text.Length, text.GameString);
+			BoF3.Render.DrawStringNormal((short)_x, (short)(y - 1), 0, (byte)text.Length, text.GameString);
 
-			if (Game.Gui.ConfigMenuState != 1)
-				Game.Gui.OriginalDrawCursor((short)(x + 4), y);
+			if (BoF3.Gui.ConfigMenuState != 1)
+				BoF3.Gui.OriginalDrawCursor((short)(x + 4), y);
 		} else {
 			_x -= (short)(advance * (10f / 12f) * text.Length);
-			Game.Render.DrawStringSmall((short)_x, (short)(y + 3), 0, (byte)text.Length, text.GameString);
+			BoF3.Render.DrawStringSmall((short)_x, (short)(y + 3), 0, (byte)text.Length, text.GameString);
 		}
 
 		RendererHelpers.Draw_TILE(x + 116, y - rowExpand + 2, 1, 2 * rowExpand + 7, new(128, 128, 128), false);
@@ -46,8 +46,8 @@ static partial class Gui {
 			13, 85
 		];
 
-		var startIndex = Game.Gui.ConfigValueStartIndices[index];
-		var count = Game.Gui.ConfigValueCounts[index];
+		var startIndex = BoF3.Gui.ConfigValueStartIndices[index];
+		var count = BoF3.Gui.ConfigValueCounts[index];
 
 		for (var i = 0; i < count; i++) {
 			var _x = x + 116 + xOffsets[startIndex + i];
@@ -65,8 +65,8 @@ static partial class Gui {
 						_x -= (short)(advance * text.Length);
 				}
 
-				Game.Render.DrawStringNormal(
-					(short)_x, (short)(y - 1), (Game.Render.TextColour)colour, (byte)text.Length, text.GameString
+				BoF3.Render.DrawStringNormal(
+					(short)_x, (short)(y - 1), (BoF3.Render.TextColour)colour, (byte)text.Length, text.GameString
 				);
 			} else {
 				if (index < 3) {
@@ -76,8 +76,8 @@ static partial class Gui {
 						_x -= (short)(advance * (10f / 12f) * text.Length);
 				}
 
-				Game.Render.DrawStringSmall(
-					(short)_x, (short)(y + 3), (Game.Render.TextColour)colour, (byte)text.Length, text.GameString
+				BoF3.Render.DrawStringSmall(
+					(short)_x, (short)(y + 3), (BoF3.Render.TextColour)colour, (byte)text.Length, text.GameString
 				);
 			}
 		}
@@ -94,13 +94,13 @@ static partial class Gui {
 			4	// Change
 		];
 
-		ReadOnlySpan<Game.Input.Buttons> BUTTONS = [
-			Game.Input.Buttons.Circle,
-			Game.Input.Buttons.Cross,
-			Game.Input.Buttons.Triangle,
-			Game.Input.Buttons.Square,
-			Game.Input.Buttons.L1,
-			Game.Input.Buttons.R1
+		ReadOnlySpan<BoF3.Input.Buttons> BUTTONS = [
+			BoF3.Input.Buttons.Circle,
+			BoF3.Input.Buttons.Cross,
+			BoF3.Input.Buttons.Triangle,
+			BoF3.Input.Buttons.Square,
+			BoF3.Input.Buttons.L1,
+			BoF3.Input.Buttons.R1
 		];
 
 		ReadOnlySpan<byte> COLOURS = [
@@ -119,7 +119,7 @@ static partial class Gui {
 			15
 		);
 
-		var paletteIdx = Game.World.PersistentStateData.WindowColour;
+		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
 		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
 
 		var rowX = x + 5;
@@ -130,7 +130,7 @@ static partial class Gui {
 		for (var i = 0; i < 6; i++) {
 			var rowY = (short)(y + 6 + i * 18);
 
-			Game.Gui.DrawWindowBackground(
+			BoF3.Gui.DrawWindowBackground(
 				(short)(rowX - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ),
 				rowY,
 				104 + CONFIG_CONTROLLER_TEXT_WIDTH_ADJ,
@@ -146,26 +146,26 @@ static partial class Gui {
 
 			var textY = (short)(rowY + 1);
 
-			Game.Render.DrawStringNormal(textX, textY, 0, 0xFF, text.GameString);
+			BoF3.Render.DrawStringNormal(textX, textY, 0, 0xFF, text.GameString);
 
-			Vec3b colour = new(128, 128, 128);
+			Maths.Vec3b colour = new(128, 128, 128);
 
 			RendererHelpers.Draw_TILE(rowX + 63, rowY + 2, 1, 12, colour, false);
 			RendererHelpers.Draw_TILE(rowX + 83, rowY + 2, 1, 12, colour, false);
 
-			var button = Game.Input.CurrentButtonMappings[ACTIONS[i]];
+			var button = BoF3.Input.CurrentButtonMappings[ACTIONS[i]];
 
 			for (int j = 0; j < 6; j++) {
 				if ((int)(button & BUTTONS[j]) == 0)
 					continue;
 
-				ref var keyTextArray = ref Game.Text.ConfigControllerKeyTexts[5 - j];
-				GameString keyText = new((byte*)Unsafe.AsPointer(ref keyTextArray[0]));
+				ref var keyTextArray = ref BoF3.Text.ConfigControllerKeyTexts[5 - j];
+				BoF3.GameString keyText = new((byte*)Unsafe.AsPointer(ref keyTextArray[0]));
 
-				var btnText = Game.Text.ConfigControllerButtonTexts[j];
+				var btnText = BoF3.Text.ConfigControllerButtonTexts[j];
 
-				Game.Render.DrawStringNormal((short)(bindingX - 14), textY, 0, 3, keyText);
-				Game.Render.DrawStringNormal((short)(bindingX + 3), textY, (Game.Render.TextColour)COLOURS[j], 3, btnText);
+				BoF3.Render.DrawStringNormal((short)(bindingX - 14), textY, 0, 3, keyText);
+				BoF3.Render.DrawStringNormal((short)(bindingX + 3), textY, (BoF3.Render.TextColour)COLOURS[j], 3, btnText);
 
 				break;
 			}
@@ -174,8 +174,8 @@ static partial class Gui {
 
 
 	static unsafe void EnableConfigMenuGuiHooks() {
-		Game.Gui.HookDrawConfigCategory(&DrawConfigCategoryHook);
-		Game.Gui.HookDrawConfigValues(&DrawConfigValuesHook);
-		Game.Gui.HookDrawConfigControllerWindow(&DrawConfigControllerWindowHook);
+		BoF3.Gui.HookDrawConfigCategory(&DrawConfigCategoryHook);
+		BoF3.Gui.HookDrawConfigValues(&DrawConfigValuesHook);
+		BoF3.Gui.HookDrawConfigControllerWindow(&DrawConfigControllerWindowHook);
 	}
 }

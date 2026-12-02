@@ -10,13 +10,13 @@ class ConfigManager : Singleton<ConfigManager> {
 		public record struct DebugConfig(bool EnableConsole, bool DumpTextures);
 
 
-		public Size Window { get; set; } = new(640, 480);
+		public Maths.Size Window { get; set; } = new(640, 480);
 		public float Scale { get; set; } = 2f;
 		public DebugConfig Debug { get; set; } = new(false, false);
 	}
 
 
-	public Size WindowSize {
+	public Maths.Size WindowSize {
 		get => config.Window;
 		set => config.Window = value;
 	}
@@ -86,7 +86,7 @@ class ConfigManager : Singleton<ConfigManager> {
 	}
 
 
-	static Size ReadWindow(ref Utf8JsonReader reader) {
+	static Maths.Size ReadWindow(ref Utf8JsonReader reader) {
 		int width = 0, height = 0;
 
 		while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName) {

@@ -3,6 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14.0</LangVersion>
     <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Platforms>x86</Platforms>
     <PlatformTarget>x86</PlatformTarget>
@@ -12,7 +13,6 @@
     <NativeLib>Shared</NativeLib>
     <OutputType>Library</OutputType>
     <RootNamespace>BoF3Ext</RootNamespace>
-    <Nullable>enable</Nullable>
     <PublishDir>$(MSBuildThisFileDirectory)..\build\$(Configuration)\</PublishDir>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
     <DisableRuntimeMarshalling>true</DisableRuntimeMarshalling>
@@ -50,20 +50,15 @@
     <DirectPInvoke Include="freetype" />
     <DirectPInvoke Include="stb_image" />
     <DirectPInvoke Include="stb_image_write" />
-    
+
     <NativeLibrary Include="$(MSBuildThisFileDirectory)..\lib\minhook.x86.lib" />
     <NativeLibrary Include="$(MSBuildThisFileDirectory)..\lib\freetype.x86.lib" />
     <NativeLibrary Include="$(MSBuildThisFileDirectory)..\lib\stb_image.x86.lib" />
     <NativeLibrary Include="$(MSBuildThisFileDirectory)..\lib\stb_image_write.x86.lib" />
   </ItemGroup>
-  
-  <ItemGroup>
-    <ProjectReference Include="..\BoF3Ext.Generators\BoF3Ext.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" Private="false" />
-  </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="PublishAotCompressed" Version="1.0.5" PrivateAssets="all"
-                      Condition="'$(Configuration)' == 'Release'" />
+    <PackageReference Include="PublishAotCompressed" Version="1.0.5" PrivateAssets="all" Condition="'$(Configuration)' == 'Release'" />
     <PackageReference Include="Silk.NET.Core" Version="2.23.0" ExcludeAssets="all" />
     <PackageReference Include="Silk.NET.Input.Common" Version="2.23.0" ExcludeAssets="all" />
     <PackageReference Include="Silk.NET.Windowing.Common" Version="2.23.0" ExcludeAssets="all" />
@@ -72,13 +67,15 @@
     <PackageReference Include="Silk.NET.OpenGL" Version="2.23.0" />
     <PackageReference Include="Silk.NET.Windowing.Glfw" Version="2.23.0" />
   </ItemGroup>
+
   <ItemGroup>
-    <SilkProject Include="..\modules\silk.net\src\Core\Silk.NET.Core\Silk.NET.Core.csproj"
-                 Framework="net6.0" Overrides="Silk.NET.Core" />
-    <SilkProject Include="..\modules\silk.net\src\Windowing\Silk.NET.Windowing.Common\Silk.NET.Windowing.Common.csproj"
-                 Framework="netstandard2.1" Overrides="Silk.NET.Platforms" />
-    <SilkProject Include="..\modules\silk.net\src\Input\Silk.NET.Input.Common\Silk.NET.Input.Common.csproj"
-                 Framework="net6.0" Overrides="Silk.NET.Platforms" />
+    <ProjectReference Include="..\BoF3\BoF3.csproj" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <SilkProject Include="..\modules\silk.net\src\Core\Silk.NET.Core\Silk.NET.Core.csproj" Framework="net6.0" Overrides="Silk.NET.Core" />
+    <SilkProject Include="..\modules\silk.net\src\Windowing\Silk.NET.Windowing.Common\Silk.NET.Windowing.Common.csproj" Framework="netstandard2.1" Overrides="Silk.NET.Platforms" />
+    <SilkProject Include="..\modules\silk.net\src\Input\Silk.NET.Input.Common\Silk.NET.Input.Common.csproj" Framework="net6.0" Overrides="Silk.NET.Platforms" />
     <Reference Include="Silk.NET.Core">
       <HintPath>..\modules\silk.net\src\Core\Silk.NET.Core\bin\$(Configuration)\net6.0\Silk.NET.Core.dll</HintPath>
     </Reference>
@@ -90,13 +87,8 @@
     </Reference>
   </ItemGroup>
 
-  <Target Name="BuildSilkProjects" BeforeTargets="ResolveAssemblyReferences"
-          Condition="'$(DesignTimeBuild)' != 'true' and '$(NoBuild)' != 'true'">
-    <MSBuild Projects="@(SilkProject)" Targets="Restore;Build"
-             Properties="Configuration=$(Configuration);Platform=AnyCPU;
-                         TargetFramework=%(SilkProject.Framework);TargetFrameworks=%(SilkProject.Framework);
-                         DirectoryBuildTargetsPath=$(MSBuildThisFileDirectory)..\deps\%(SilkProject.Overrides)\%(SilkProject.Overrides).targets;
-                         NuGetPackageRoot=$(NuGetPackageRoot);SilkSourceLinkExempt=true;SilkPublicApiExempt=true;BuildProjectReferences=false" />
+  <Target Name="BuildSilkProjects" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true' and '$(NoBuild)' != 'true'">
+    <MSBuild Projects="@(SilkProject)" Targets="Restore;Build" Properties="Configuration=$(Configuration);Platform=AnyCPU;&#xD;&#xA;                         TargetFramework=%(SilkProject.Framework);TargetFrameworks=%(SilkProject.Framework);&#xD;&#xA;                         DirectoryBuildTargetsPath=$(MSBuildThisFileDirectory)..\deps\%(SilkProject.Overrides)\%(SilkProject.Overrides).targets;&#xD;&#xA;                         NuGetPackageRoot=$(NuGetPackageRoot);SilkSourceLinkExempt=true;SilkPublicApiExempt=true;BuildProjectReferences=false" />
   </Target>
 
 </Project>

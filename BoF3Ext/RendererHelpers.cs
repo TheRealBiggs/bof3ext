@@ -6,23 +6,20 @@ namespace BoF3Ext;
 
 static class RendererHelpers {
 	public static ref T GetPrim<T>() where T : unmanaged
-		=> ref Unsafe.As<Game.Render.PrimBase, T>(ref Game.Render.Prims);
+		=> ref Unsafe.As<PsyQ.PRIM, T>(ref BoF3.Render.Prims);
 
 	public static void AdvancePrims<T>() where T : unmanaged
-		=> Game.Render.PrimsPointer += Unsafe.SizeOf<T>();
+		=> BoF3.Render.PrimsPointer += Unsafe.SizeOf<T>();
 
 	public static void SetDrawEnv(byte tp, byte abr, int tx, int ty) {
-		ref var prim = ref GetPrim<Game.Render.DR_MODETWIN>();
+		var tpage = BoF3.Render.GetTPage(tp, abr, tx, ty);
 
-		var tpage = Game.Render.GetTPage(tp, abr, tx, ty);
-		Game.Render.Init_DR_MODETWIN(ref prim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-
-		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
+		SetMode(1, false, false, tpage);
 	}
 
-	public static void Draw_TILE(int x, int y, int width, int height, Vec3b colour, bool blend) {
-		ref var prim = ref GetPrim<Game.Render.TILE>();
-		prim.Value = (int)Game.Render.PrimType.Tile << 2;
+	public static void Draw_TILE(int x, int y, int width, int height, Maths.Vec3b colour, bool blend) {
+		ref var prim = ref GetPrim<PsyQ.TILE>();
+		prim.Value = (int)PsyQ.PrimType.Tile << 2;
 
 		prim.Colour1 = colour;
 		prim.Vert1 = new(x, y, 0.01f);
@@ -31,18 +28,16 @@ static class RendererHelpers {
 		if (blend)
 			prim.Value |= 1 << 1;
 
-		Game.Render.PushPrim(1, (byte)Game.Render.TILE.UnmanagedSize);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.TILE.UnmanagedSize);
 	}
 
 	public static void Draw_SPRT(
-		int x, int y, int width, int height, int tx, int ty, ushort tpage, ushort palette, Vec3b colour, bool blend
+		int x, int y, int width, int height, int tx, int ty, ushort tpage, ushort palette, Maths.Vec3b colour, bool blend
 	) {
-		ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
-		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref Unsafe.NullRef<Game.Render.PSX_RECT>());
-		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
+		SetMode(1, false, false, tpage);
 
-		ref var prim = ref GetPrim<Game.Render.SPRT>();
-		prim.Value = (int)Game.Render.PrimType.Sprt << 2;
+		ref var prim = ref GetPrim<PsyQ.SPRT>();
+		prim.Value = (int)PsyQ.PrimType.Sprt << 2;
 
 		prim.Palette = palette;
 		prim.Colour1 = colour;
@@ -53,12 +48,12 @@ static class RendererHelpers {
 		if (blend)
 			prim.Value |= 1 << 1;
 
-		Game.Render.PushPrim(1, (byte)Game.Render.SPRT.UnmanagedSize);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.SPRT.UnmanagedSize);
 	}
 
-	public static void Draw_POLY_F4(Vec2i v1, Vec2i v2, Vec2i v3, Vec2i v4, Vec3b colour, bool blend) {
-		ref var prim = ref GetPrim<Game.Render.POLY_F4>();
-		prim.Value = (int)Game.Render.PrimType.Poly_F4 << 2;
+	public static void Draw_POLY_F4(Maths.Vec2i v1, Maths.Vec2i v2, Maths.Vec2i v3, Maths.Vec2i v4, Maths.Vec3b colour, bool blend) {
+		ref var prim = ref GetPrim<PsyQ.POLY_F4>();
+		prim.Value = (int)PsyQ.PrimType.Poly_F4 << 2;
 
 		prim.Colour1 = colour;
 		prim.Vert1 = new(v1.X, v1.Y, 0.01f);
@@ -69,17 +64,17 @@ static class RendererHelpers {
 		if (blend)
 			prim.Value |= 1 << 1;
 
-		Game.Render.PushPrim(1, (byte)Game.Render.POLY_F4.UnmanagedSize);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.POLY_F4.UnmanagedSize);
 	}
 
-	public static void DRAW_POLY_FT4(
-		Vec2i v1, Vec2i v2, Vec2i v3, Vec2i v4,
-		Vec2b uv1, Vec2b uv2, Vec2b uv3, Vec2b uv4,
+	public static void Draw_POLY_FT4(
+		Maths.Vec2i v1, Maths.Vec2i v2, Maths.Vec2i v3, Maths.Vec2i v4,
+		Maths.Vec2b uv1, Maths.Vec2b uv2, Maths.Vec2b uv3, Maths.Vec2b uv4,
 		ushort tpage, ushort palette,
-		Vec3b colour, bool blend
+		Maths.Vec3b colour, bool blend
 	) {
-		ref var prim = ref GetPrim<Game.Render.POLY_FT4>();
-		prim.Value = (int)Game.Render.PrimType.Poly_FT4 << 2;
+		ref var prim = ref GetPrim<PsyQ.POLY_FT4>();
+		prim.Value = (int)PsyQ.PrimType.Poly_FT4 << 2;
 
 		prim.Palette = palette;
 		prim.TPage = tpage;
@@ -96,10 +91,10 @@ static class RendererHelpers {
 		if (blend)
 			prim.Value |= 1 << 1;
 
-		Game.Render.PushPrim(1, (byte)Game.Render.POLY_FT4.UnmanagedSize);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.POLY_FT4.UnmanagedSize);
 	}
 
-	public static void DrawBorderedPanel(int x, int y, int width, int height, Vec3b colour, bool blend = true) {
+	public static void DrawBorderedPanel(int x, int y, int width, int height, Maths.Vec3b colour, bool blend = true) {
 		SetDrawEnv(0, 0, 960, 0);
 
 		// Background
@@ -140,10 +135,10 @@ static class RendererHelpers {
 
 		Draw_TILE(x, y, width + 1, height + 1, new(0, 0, 0), true);
 
-		SetWindowTextureWindow(0, 240, 16, 16, 15);
+		SetTextureWindow(0, 240, 16, 16, 15);
 
-		ref var prim = ref GetPrim<Game.Render.POLY_GT4>();
-		prim.Value = (byte)(((int)Game.Render.PrimType.Poly_GT4 << 2) | 2);
+		ref var prim = ref GetPrim<PsyQ.POLY_GT4>();
+		prim.Value = ((int)PsyQ.PrimType.Poly_GT4 << 2) | 2;
 
 		prim.Colour1 = new(255, 255, 255);
 		prim.Colour2 = prim.Colour3 = prim.Colour4 = prim.Colour1;
@@ -158,14 +153,14 @@ static class RendererHelpers {
 		prim.Uv3 = new(0, (byte)height);
 		prim.Uv4 = new((byte)width, (byte)height);
 
-		var paletteIdx = Game.World.PersistentStateData.WindowColour;
+		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
 
 		prim.Palette = (ushort)((481 << 6) | ((16 + paletteIdx * 32) >> 4));
-		prim.TPage = Game.Render.GetTPage(0, 0, 960, 0);
+		prim.TPage = BoF3.Render.GetTPage(0, 0, 960, 0);
 
-		Game.Render.PushPrim(1, (byte)Game.Render.POLY_GT4.UnmanagedSize);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.POLY_GT4.UnmanagedSize);
 
-		SetWindowTextureWindow(0, 0, 256, 256, 5);
+		SetTextureWindow(0, 0, 256, 256, 5);
 	}
 
 	public static void DrawDialogueBorder(int x, int y, int width, int height) {
@@ -197,21 +192,35 @@ static class RendererHelpers {
 		}
 	}
 
-	public static void SetWindowTextureWindow(short x, short y, short width, short height, ushort tpage) {
-		ref var rect = ref GetPrim<Game.Render.PSX_RECT>();
+	public static void SetTextureWindow(short x, short y, short width, short height, ushort tpage) {
+		ref var rect = ref GetPrim<PsyQ.RECT>();
 		rect = new(x, y, width, height);
 
-		AdvancePrims<Game.Render.PSX_RECT>();
+		AdvancePrims<PsyQ.RECT>();
 
-		ref var prim = ref GetPrim<Game.Render.DR_MODETWIN>();
+		ref var prim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
 
-		Game.Render.Init_DR_MODETWIN(ref prim, 0, 0, tpage, ref rect);
-		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
+		BoF3.Render.Init_DR_MODETWIN(ref prim, 0, 0, tpage, ref rect);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.PC_DR_MODETWIN.UnmanagedSize);
 	}
 
-	public static void DrawTextureFrame(uint textureId, Vec4f srcRect, int x, int y, int width, int height) {
-		ref var prim = ref GetPrim<Game.Render.Prim_GlTextureFrame>();
-		prim.Value = (int)Game.Render.PrimType.GlTextureFrame << 2;
+	public static void SetMode(int otIdx, bool allowDraw, bool enableDither, ushort tpage) {
+		ref var prim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
+
+		BoF3.Render.Init_DR_MODETWIN(
+			ref prim,
+			allowDraw ? 1 : 0,
+			enableDither ? 1 : 0,
+			tpage,
+			ref Unsafe.NullRef<PsyQ.RECT>()
+		);
+
+		BoF3.Render.PushPrim((byte)otIdx, (byte)PsyQ.PC_DR_MODETWIN.UnmanagedSize);
+	}
+
+	public static void DrawTextureFrame(uint textureId, Maths.Vec4f srcRect, int x, int y, int width, int height) {
+		ref var prim = ref GetPrim<PsyQ.GL_TEXTUREFRAME>();
+		prim.Value = (int)PsyQ.PrimType.Gl_TextureFrame << 2;
 		prim.Colour1 = new(128, 128, 128);
 
 		prim.Vert1 = new(x, y, 0.01f);
@@ -219,21 +228,21 @@ static class RendererHelpers {
 		prim.TextureId = textureId;
 		prim.SrcRect = srcRect;
 
-		Game.Render.PushPrim(1, (byte)Game.Render.Prim_GlTextureFrame.UnmanagedSize);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.GL_TEXTUREFRAME.UnmanagedSize);
 	}
 
 	public static void DrawConfigBackgroundWindow(int x, int y, int columns, int rows) {
-		ref var rect = ref GetPrim<Game.Render.PSX_RECT>();
+		ref var rect = ref GetPrim<PsyQ.RECT>();
 		rect = new(0, 0, 256, 256);
 
-		AdvancePrims<Game.Render.PSX_RECT>();
+		AdvancePrims<PsyQ.RECT>();
 
-		var tpage = Game.Render.GetTPage(0, 0, 832, 256);
+		var tpage = BoF3.Render.GetTPage(0, 0, 832, 256);
 
-		ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
+		ref var drawPrim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
 
-		Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rect);
-		Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
+		BoF3.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rect);
+		BoF3.Render.PushPrim(1, (byte)PsyQ.PC_DR_MODETWIN.UnmanagedSize);
 
 		var x1 = (short)x;
 		var y1 = (short)y;
@@ -241,23 +250,23 @@ static class RendererHelpers {
 		var y2 = (short)(y + 8 * rows - 16);
 
 		// Top-left
-		Game.Gui.DrawUiPart(x1, y1, 35, 1);
+		BoF3.Gui.DrawUiPart(x1, y1, 35, 1);
 
 		// Top-right
-		Game.Gui.DrawUiPart(x2, y1, 38, 1);
+		BoF3.Gui.DrawUiPart(x2, y1, 38, 1);
 
 		// Bottom-left
-		Game.Gui.DrawUiPart(x1, y2, 39, 1);
+		BoF3.Gui.DrawUiPart(x1, y2, 39, 1);
 
 		// Bottom-right
-		Game.Gui.DrawUiPart(x2, y2, 41, 1);
+		BoF3.Gui.DrawUiPart(x2, y2, 41, 1);
 
-		Vec3b colour = new(128, 128, 128);
-		var palette = Game.Render.CreatePaletteIndex(176, 481);
+		Maths.Vec3b colour = new(128, 128, 128);
+		var palette = BoF3.Render.CreatePaletteIndex(176, 481);
 
 
 		static void DrawRepeating(
-			Game.Render.PSX_RECT rect,
+			PsyQ.RECT rect,
 			int x,
 			int y,
 			int width,
@@ -265,21 +274,21 @@ static class RendererHelpers {
 			int tx,
 			int ty,
 			ushort tpage,
-			Vec3b colour,
+			Maths.Vec3b colour,
 			ushort palette
 		) {
-			ref var rectPrim = ref GetPrim<Game.Render.PSX_RECT>();
+			ref var rectPrim = ref GetPrim<PsyQ.RECT>();
 			rectPrim = rect;
 
-			AdvancePrims<Game.Render.PSX_RECT>();
+			AdvancePrims<PsyQ.RECT>();
 
-			ref var drawPrim = ref GetPrim<Game.Render.DR_MODETWIN>();
+			ref var drawPrim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
 
-			Game.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rectPrim);
-			Game.Render.PushPrim(1, (byte)Game.Render.DR_MODETWIN.UnmanagedSize);
+			BoF3.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rectPrim);
+			BoF3.Render.PushPrim(1, (byte)PsyQ.PC_DR_MODETWIN.UnmanagedSize);
 
-			ref var prim = ref GetPrim<Game.Render.SPRT>();
-			Game.Render.Init_SPRT(ref prim);
+			ref var prim = ref GetPrim<PsyQ.SPRT>();
+			BoF3.Render.Init_SPRT(ref prim);
 
 			prim.Vert1.X = x;
 			prim.Vert1.Y = y;
@@ -288,7 +297,7 @@ static class RendererHelpers {
 			prim.Colour1 = colour;
 			prim.Palette = palette;
 
-			Game.Render.PushPrim(1, (byte)Game.Render.SPRT.UnmanagedSize);
+			BoF3.Render.PushPrim(1, (byte)PsyQ.SPRT.UnmanagedSize);
 		}
 
 
@@ -313,7 +322,7 @@ static class RendererHelpers {
 
 	public static unsafe nint DrawString(
 		ref short x, ref short y, short startX,
-		Game.Render.TextColour colour, int len, GameString text,
+		BoF3.Render.TextColour colour, int len, BoF3.GameString text,
 		short glyphWidth, short glyphHeight, int lineHeight
 	) {
 		var p = text.Pointer;
@@ -321,7 +330,7 @@ static class RendererHelpers {
 		if (Unsafe.ReadUnaligned<uint>(p) == 0x600DBEEFu)
 			p = (byte*)Unsafe.ReadUnaligned<nuint>(p + 4);
 
-		var prevColour = (Game.Render.TextColour)0;
+		var prevColour = (BoF3.Render.TextColour)0;
 		var advance = (int)Math.Round(
 			GlyphManager.Instance.ScaledGlyphAdvance * glyphWidth / 12.0
 		);
@@ -340,7 +349,7 @@ static class RendererHelpers {
 
 				case 5: {
 					prevColour = colour;
-					colour = (Game.Render.TextColour)(*p++);
+					colour = (BoF3.Render.TextColour)(*p++);
 
 					continue;
 				}
@@ -352,8 +361,8 @@ static class RendererHelpers {
 				}
 
 				case 7: {
-					ref var buffer = ref Game.Text.TextParameterBuffers[*p++];
-					GameString parameter = new((byte*)Unsafe.AsPointer(ref buffer[0]));
+					ref var buffer = ref BoF3.Text.TextParameterBuffers[*p++];
+					BoF3.GameString parameter = new((byte*)Unsafe.AsPointer(ref buffer[0]));
 
 					DrawString(ref x, ref y, startX, colour, 32, parameter, glyphWidth, glyphHeight, lineHeight);
 
@@ -365,10 +374,10 @@ static class RendererHelpers {
 				charCode = (ushort)(((charCode & 0x7F) << 8) | *p++);
 
 			if (charCode != ' ') {
-				ref var prim = ref RendererHelpers.GetPrim<Game.Render.Prim_TextGlyph>();
+				ref var prim = ref GetPrim<PsyQ.PC_GLYPH>();
 				prim.CharCode = charCode;
 
-				Game.Render.DrawGlyph(x, y, glyphWidth, glyphHeight, 0, 0, (ushort)(((byte)colour & 0xF) | 0x7800));
+				BoF3.Render.DrawGlyph(x, y, glyphWidth, glyphHeight, 0, 0, (ushort)(((byte)colour & 0xF) | 0x7800));
 			}
 
 			x = (short)(x + advance);
@@ -378,7 +387,7 @@ static class RendererHelpers {
 	}
 
 	public static void DrawString(
-		short x, short y, Game.Render.TextColour colour, int len, GameString text, short glyphWidth, short glyphHeight
+		short x, short y, BoF3.Render.TextColour colour, int len, BoF3.GameString text, short glyphWidth, short glyphHeight
 	) {
 		DrawString(ref x, ref y, x, colour, len, text, glyphWidth, glyphHeight, 0);
 	}

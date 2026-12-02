@@ -2,9 +2,9 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-using unsafe DrawCenteredTextSig = delegate* unmanaged[Cdecl]<short, short, uint, byte, BoF3Ext.GameString, nint>;
+using unsafe DrawCenteredTextSig = delegate* unmanaged[Cdecl]<short, short, uint, byte, BoF3.GameString, nint>;
 using unsafe DrawConfigBackgroundWindowSig = delegate* unmanaged[Cdecl]<short, short, byte, byte, void>;
-using unsafe DrawFormationNameFixSig = delegate* unmanaged[Cdecl]<short, short, byte, byte, BoF3Ext.GameString, nint>;
+using unsafe DrawFormationNameFixSig = delegate* unmanaged[Cdecl]<short, short, byte, byte, BoF3.GameString, nint>;
 using unsafe RefreshSaveEntriesFixSig = delegate* unmanaged[Cdecl]<void>;
 
 namespace BoF3Ext.Patches;
@@ -16,51 +16,51 @@ static partial class Gui {
 		=> RendererHelpers.DrawConfigBackgroundWindow(x, y, columns, rows);
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawFormationNameFix(short x, short y, byte paletteIndex, byte len, GameString text) {
-		var index = Game.Gui.CurrentWindow.StateParamsU8[2];
+	static nint DrawFormationNameFix(short x, short y, byte paletteIndex, byte len, BoF3.GameString text) {
+		var index = BoF3.Gui.CurrentWindow.StateParamsU8[2];
 
 		if (TextManager.Instance.TryGetFormationName(index, out var name))
 			text = name.GameString;
 
-		var textLen = Game.Text.GetStringLength(text);
+		var textLen = BoF3.Text.GetStringLength(text);
 		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance * 10 / 12.0);
 
 		x += 16;
 		x -= (short)Math.Round(textLen * advance * 0.5f);
 
-		return Game.Render.DrawStringSmall(x, (short)(y + 1), (Game.Render.TextColour)paletteIndex, len, text);
+		return BoF3.Render.DrawStringSmall(x, (short)(y + 1), (BoF3.Render.TextColour)paletteIndex, len, text);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawCenteredText(short x, short y, uint paletteIndex, byte len, GameString text)
+	static nint DrawCenteredText(short x, short y, uint paletteIndex, byte len, BoF3.GameString text)
 		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, 0);
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawCenteredText_Sub2(short x, short y, uint paletteIndex, byte len, GameString text)
+	static nint DrawCenteredText_Sub2(short x, short y, uint paletteIndex, byte len, BoF3.GameString text)
 		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, -2);
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void RefreshSaveEntriesFix() {
-		Game.World.GetSaveFileCount();
-		Game.Gui.RefreshSaveEntries();
+		BoF3.World.GetSaveFileCount();
+		BoF3.Gui.RefreshSaveEntries();
 	}
 
 
-	static nint DrawCenteredTextFix(short x, short y, uint paletteIndex, byte len, GameString text, short offset) {
-		var textLen = Game.Text.GetStringLength(text);
+	static nint DrawCenteredTextFix(short x, short y, uint paletteIndex, byte len, BoF3.GameString text, short offset) {
+		var textLen = BoF3.Text.GetStringLength(text);
 		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
 
 		x += (short)(textLen * 6);
 		x -= (short)Math.Round(textLen * advance * 0.5f);
 		x += offset;
 
-		return Game.Render.DrawStringNormal(x, y, (Game.Render.TextColour)paletteIndex, len, text);
+		return BoF3.Render.DrawStringNormal(x, y, (BoF3.Render.TextColour)paletteIndex, len, text);
 	}
 
 
 	static unsafe void ApplyMenuGuiPatches() {
 		// Increase width of status window selection outline
-		Game.Gui.MenuOutlineSizes[0].X = 288;
+		BoF3.Gui.MenuOutlineSizes[0].X = 288;
 
 		// Fix missing config background
 		ProtectedMemory.WriteCall(0x461778, (DrawConfigBackgroundWindowSig)(&DrawConfigBackgroundWindow));

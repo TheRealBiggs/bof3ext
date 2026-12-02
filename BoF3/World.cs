@@ -2,10 +2,10 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class World {
+public static partial class World {
 	public enum MasterId {
 		Bunyan,
 		Mygas,
@@ -94,7 +94,7 @@ static partial class World {
 		public ushort FrameIndex;
 		public ushort FrameValue;
 		public byte BlendMode;
-		public Vec3b Colour;
+		public Maths.Vec3b Colour;
 		public int CameraDepth;
 		public uint ResourceId;
 		public uint SavedTextureVOffset;

@@ -8,12 +8,12 @@ namespace BoF3Ext.Hooks;
 static class Battle {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void StartUseSkillHook() {
-		Game.Battle.OriginalStartUseSkill();
+		BoF3.Battle.OriginalStartUseSkill();
 
-		if (Game.Battle.CurrentActionId != 151) {
-			TextManager.Instance.TryGetSkillName(Game.Battle.CurrentActionId, out var name);
+		if (BoF3.Battle.CurrentActionId != 151) {
+			TextManager.Instance.TryGetSkillName(BoF3.Battle.CurrentActionId, out var name);
 
-			Span<byte> buffer = Game.Text.TextParameterBuffers[14];
+			Span<byte> buffer = BoF3.Text.TextParameterBuffers[14];
 			Span<byte> nameSpan = new(name.GameString.Pointer, name.ByteCount + 1);
 
 			nameSpan.CopyTo(buffer);
@@ -22,10 +22,10 @@ static class Battle {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadEnemyBattleDataHook(byte slot, byte index) {
-		ref var enemy = ref Game.Battle.EnemyBattleDatas[slot];
-		var areaId = Game.World.CurrentAreaId;
+		ref var enemy = ref BoF3.Battle.EnemyBattleDatas[slot];
+		var areaId = BoF3.World.CurrentAreaId;
 
-		Game.Battle.OriginalLoadEnemyBattleData(slot, index);
+		BoF3.Battle.OriginalLoadEnemyBattleData(slot, index);
 
 		if (TextManager.Instance.TryGetEnemyName(areaId, index, out var name)) {
 			Unsafe.WriteUnaligned(ref enemy.Name[0], 0x600DBEEFu);
@@ -35,7 +35,7 @@ static class Battle {
 
 
 	public static unsafe void Enable() {
-		Game.Battle.HookStartUseSkill(&StartUseSkillHook);
-		Game.Battle.HookLoadEnemyBattleData(&LoadEnemyBattleDataHook);
+		BoF3.Battle.HookStartUseSkill(&StartUseSkillHook);
+		BoF3.Battle.HookLoadEnemyBattleData(&LoadEnemyBattleDataHook);
 	}
 }

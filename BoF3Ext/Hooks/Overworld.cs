@@ -10,13 +10,13 @@ static class Overworld {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void UpdateLocationPanelHook() {
-		LocationPanelActor = (nint)Unsafe.AsPointer(ref Game.World.CurrentActor);
+		LocationPanelActor = (nint)Unsafe.AsPointer(ref BoF3.World.CurrentActor);
 
-		Game.Overworld.OriginalUpdateLocationPanel();
+		BoF3.Overworld.OriginalUpdateLocationPanel();
 	}
 
 
 	public static unsafe void Enable() {
-		Game.Overworld.HookUpdateLocationPanel(&UpdateLocationPanelHook);
+		BoF3.Overworld.HookUpdateLocationPanel(&UpdateLocationPanelHook);
 	}
 }

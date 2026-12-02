@@ -24,7 +24,7 @@ static class Window {
 	static bool rendering = false;
 	static int messageTimer = 0;
 	static unsafe byte* messageBuffer = null;
-	static Game.Render.TextColour messageColour;
+	static BoF3.Render.TextColour messageColour;
 
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -100,32 +100,32 @@ static class Window {
 			return;
 		}
 
-		Game.Render.InitGeom();
-		Game.Render.SetGeomOffset(160, 120);
-		Game.Render.SetGeomScreen(1000);
+		BoF3.Render.InitGeom();
+		BoF3.Render.SetGeomOffset(160, 120);
+		BoF3.Render.SetGeomScreen(1000);
 
-		Game.Audio.InitialiseAudio(window.Native!.Win32!.Value.Hwnd);
+		BoF3.Audio.InitialiseAudio(window.Native!.Win32!.Value.Hwnd);
 
-		var envs = Game.Render.Envs;
+		var envs = BoF3.Render.Envs;
 
 		SetDefDrawEnv(ref envs[0].Draw, 0, 0, 320, 240);
 		SetDefDrawEnv(ref envs[1].Draw, 0, 240, 320, 240);
 
-		Game.Render.ClearOTagR((nint)Unsafe.AsPointer(ref envs[0].OrderingTable), 8);
+		BoF3.Render.ClearOTagR((nint)Unsafe.AsPointer(ref envs[0].OrderingTable), 8);
 		envs[0].Draw.IsBg = true;
 		envs[0].Draw.R = envs[0].Draw.G = envs[0].Draw.B = 0;
 
-		Game.Render.ClearOTagR((nint)Unsafe.AsPointer(ref envs[1].OrderingTable), 8);
+		BoF3.Render.ClearOTagR((nint)Unsafe.AsPointer(ref envs[1].OrderingTable), 8);
 		envs[1].Draw.IsBg = true;
 		envs[1].Draw.R = envs[1].Draw.G = envs[1].Draw.B = 0;
 
-		Game.Render.CurrentEnvIndex = 0;
-		Game.Render.CurrentEnvPointer = (nint)Unsafe.AsPointer(ref envs[0]);
+		BoF3.Render.CurrentEnvIndex = 0;
+		BoF3.Render.CurrentEnvPointer = (nint)Unsafe.AsPointer(ref envs[0]);
 
-		Game.Render.ResetPrimBuffers();
+		BoF3.Render.ResetPrimBuffers();
 
-		Game.World.InitialiseModeStack();
-		Game.World.SetGameMode(0, Game.World.GAMEMODE_FIRST);
+		BoF3.World.InitialiseModeStack();
+		BoF3.World.SetGameMode(0, BoF3.World.GAMEMODE_FIRST);
 	}
 
 	static unsafe void OnRender(double delta) {
@@ -140,12 +140,12 @@ static class Window {
 
 		renderer.Begin();
 		{
-			ref var env = ref Game.Render.CurrentEnv;
+			ref var env = ref BoF3.Render.CurrentEnv;
 
 			PutDrawEnv(ref env.Draw);
 
-			Game.Render.LoadPalettes();
-			Game.Render.LoadTextures();
+			BoF3.Render.LoadPalettes();
+			BoF3.Render.LoadTextures();
 
 			DrawOTag(ref env.OrderingTable[7]);
 		}
@@ -153,27 +153,27 @@ static class Window {
 
 		window.GLContext!.SwapBuffers();
 
-		Game.Audio.UpdateAudio();
+		BoF3.Audio.UpdateAudio();
 
-		Game.Render.CurrentEnvIndex ^= 1;
+		BoF3.Render.CurrentEnvIndex ^= 1;
 
-		ref var nextEnv = ref Game.Render.Envs[Game.Render.CurrentEnvIndex];
+		ref var nextEnv = ref BoF3.Render.Envs[BoF3.Render.CurrentEnvIndex];
 
-		Game.Render.CurrentEnvPointer = (nint)Unsafe.AsPointer(ref nextEnv);
+		BoF3.Render.CurrentEnvPointer = (nint)Unsafe.AsPointer(ref nextEnv);
 
-		Game.Render.ClearOTagR((nint)Unsafe.AsPointer(ref nextEnv.OrderingTable), 8);
-		Game.Render.ResetPrimBuffers();
-		Game.Render.TextureBlockInfoCount = 0;
+		BoF3.Render.ClearOTagR((nint)Unsafe.AsPointer(ref nextEnv.OrderingTable), 8);
+		BoF3.Render.ResetPrimBuffers();
+		BoF3.Render.TextureBlockInfoCount = 0;
 
-		Game.World.UpdateScheduler();
+		BoF3.World.UpdateScheduler();
 
 		if (messageTimer > 0) {
-			Game.Render.DrawStringSmall(
+			BoF3.Render.DrawStringSmall(
 				(short)(4 - ConfigManager.Instance.HalfRenderWidthDiff),
 				4,
 				messageColour,
 				255,
-				new GameString(messageBuffer)
+				new BoF3.GameString(messageBuffer)
 			);
 
 			messageTimer--;
@@ -182,9 +182,9 @@ static class Window {
 			messageBuffer = null;
 		}
 
-		Game.Render.LinkPrimBuffers();
+		BoF3.Render.LinkPrimBuffers();
 
-		Game.World.FrameCount++;
+		BoF3.World.FrameCount++;
 
 		rendering = false;
 	}
@@ -199,7 +199,7 @@ static class Window {
 
 		Patches.Widescreen.Update();
 
-		Game.Render.TerrainRefreshCounter = 3;
+		BoF3.Render.TerrainRefreshCounter = 3;
 
 		Renderer.Instance.SetViewport(0, 0, size.X, size.Y);
 	}
@@ -243,7 +243,7 @@ static class Window {
 
 			TextureImage.WritePng(filename, size.X, size.Y, pixels);
 
-			DisplayTimedMessage($"Screenshot saved as {filename}", 30 * 5, Game.Render.TextColour.ChartreuseYellow);
+			DisplayTimedMessage($"Screenshot saved as {filename}", 30 * 5, BoF3.Render.TextColour.ChartreuseYellow);
 		} else if (key == Key.ShiftLeft)
 			window.FramesPerSecond = 90;
 	}
@@ -254,7 +254,7 @@ static class Window {
 	}
 
 
-	static void SetDefDrawEnv(ref Game.Render.DRAWENV draw, short x, short y, short width, short height) {
+	static void SetDefDrawEnv(ref PsyQ.DRAWENV draw, short x, short y, short width, short height) {
 		draw.Clip.X = x;
 		draw.Clip.Y = y;
 		draw.Clip.W = width;
@@ -270,19 +270,19 @@ static class Window {
 	}
 
 	static void UpdateInput() {
-		var mappings = Game.Input.CurrentButtonMappings;
-		mappings[(int)Game.Input.ButtonMappingId.Confirm] = mappings[(int)Game.Input.ButtonMappingId.Speak];
-		mappings[(int)Game.Input.ButtonMappingId.Cancel] = mappings[(int)Game.Input.ButtonMappingId.Action];
+		var mappings = BoF3.Input.CurrentButtonMappings;
+		mappings[(int)BoF3.Input.ButtonMappingId.Confirm] = mappings[(int)BoF3.Input.ButtonMappingId.Speak];
+		mappings[(int)BoF3.Input.ButtonMappingId.Cancel] = mappings[(int)BoF3.Input.ButtonMappingId.Action];
 
 		var inputMgr = InputManager.Instance;
 		inputMgr.Update();
 
-		Game.Input.HeldButtons = inputMgr.HeldButtons;
-		Game.Input.PressedButtons = inputMgr.PressedButtons;
+		BoF3.Input.HeldButtons = inputMgr.HeldButtons;
+		BoF3.Input.PressedButtons = inputMgr.PressedButtons;
 	}
 
-	static void PutDrawEnv(ref Game.Render.DRAWENV draw) {
-		ref var currentDraw = ref Game.Render.DrawEnv;
+	static void PutDrawEnv(ref PsyQ.DRAWENV draw) {
+		ref var currentDraw = ref BoF3.Render.DrawEnv;
 
 		if (currentDraw.R != draw.R || currentDraw.G != draw.G || currentDraw.B != draw.B)
 			gl!.ClearColor(draw.R / 255.0f, draw.G / 255.0f, draw.B / 255.0f, 1);
@@ -291,7 +291,7 @@ static class Window {
 	}
 
 	static unsafe void DrawOTag(ref nint orderingTable) {
-		ref var env = ref Game.Render.DrawEnv;
+		ref var env = ref BoF3.Render.DrawEnv;
 
 		if (!env.Dfe)
 			return;
@@ -305,108 +305,108 @@ static class Window {
 			if (!terrain && ((nuint)address & 0xFF000000) != 0) {
 				address = (nint)((nuint)address & 0xFFFFFF);
 			} else if ((nuint)address < 0x9037C0 || (nuint)address >= 0x903800) {
-				ref var prim = ref Unsafe.AsRef<Game.Render.PrimBase>((void*)address);
-				var command = (Game.Render.PrimType)(prim.Value >> 2);
+				ref var prim = ref Unsafe.AsRef<PsyQ.PRIM>((void*)address);
+				var command = (PsyQ.PrimType)(prim.Value >> 2);
 
 				switch (command) {
-					case Game.Render.PrimType.Poly_F3:
-						renderer.Process_POLY_F3(ref prim.As<Game.Render.POLY_F3>());
+					case PsyQ.PrimType.Poly_F3:
+						renderer.Process_POLY_F3(ref prim.As<PsyQ.POLY_F3>());
 						break;
 
-					case Game.Render.PrimType.Poly_FT3:
-						renderer.Process_POLY_FT3(ref prim.As<Game.Render.POLY_FT3>());
+					case PsyQ.PrimType.Poly_FT3:
+						renderer.Process_POLY_FT3(ref prim.As<PsyQ.POLY_FT3>());
 						break;
 
-					case Game.Render.PrimType.Poly_F4:
-						renderer.Process_POLY_F4(ref prim.As<Game.Render.POLY_F4>());
+					case PsyQ.PrimType.Poly_F4:
+						renderer.Process_POLY_F4(ref prim.As<PsyQ.POLY_F4>());
 						break;
 
-					case Game.Render.PrimType.Poly_FT4:
-						renderer.Process_POLY_FT4(ref prim.As<Game.Render.POLY_FT4>());
+					case PsyQ.PrimType.Poly_FT4:
+						renderer.Process_POLY_FT4(ref prim.As<PsyQ.POLY_FT4>());
 						break;
 
-					case Game.Render.PrimType.Poly_G3:
-						renderer.Process_POLY_G3(ref prim.As<Game.Render.POLY_G3>());
+					case PsyQ.PrimType.Poly_G3:
+						renderer.Process_POLY_G3(ref prim.As<PsyQ.POLY_G3>());
 						break;
 
-					case Game.Render.PrimType.Poly_GT3:
-						renderer.Process_POLY_GT3(ref prim.As<Game.Render.POLY_GT3>());
+					case PsyQ.PrimType.Poly_GT3:
+						renderer.Process_POLY_GT3(ref prim.As<PsyQ.POLY_GT3>());
 						break;
 
-					case Game.Render.PrimType.Poly_G4:
-						renderer.Process_POLY_G4(ref prim.As<Game.Render.POLY_G4>());
+					case PsyQ.PrimType.Poly_G4:
+						renderer.Process_POLY_G4(ref prim.As<PsyQ.POLY_G4>());
 						break;
 
-					case Game.Render.PrimType.Poly_GT4:
-						renderer.Process_POLY_GT4(ref prim.As<Game.Render.POLY_GT4>());
+					case PsyQ.PrimType.Poly_GT4:
+						renderer.Process_POLY_GT4(ref prim.As<PsyQ.POLY_GT4>());
 						break;
 
-					case Game.Render.PrimType.Line_F2:
-						renderer.Process_LINE_F(ref prim.As<Game.Render.LINE_F2>(), 1);
+					case PsyQ.PrimType.Line_F2:
+						renderer.Process_LINE_F(ref prim.As<PsyQ.LINE_F2>(), 1);
 						break;
 
-					case Game.Render.PrimType.Line_F3:
-						renderer.Process_LINE_F(ref prim.As<Game.Render.LINE_F2>(), 2);
+					case PsyQ.PrimType.Line_F3:
+						renderer.Process_LINE_F(ref prim.As<PsyQ.LINE_F2>(), 2);
 						break;
 
-					case Game.Render.PrimType.Line_F4:
-						renderer.Process_LINE_F(ref prim.As<Game.Render.LINE_F2>(), 3);
+					case PsyQ.PrimType.Line_F4:
+						renderer.Process_LINE_F(ref prim.As<PsyQ.LINE_F2>(), 3);
 						break;
 
-					case Game.Render.PrimType.Line_G2:
-						renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 1);
+					case PsyQ.PrimType.Line_G2:
+						renderer.Process_LINE_G(ref prim.As<PsyQ.LINE_G2>(), 1);
 						break;
 
-					case Game.Render.PrimType.Line_G3:
-						renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 2);
+					case PsyQ.PrimType.Line_G3:
+						renderer.Process_LINE_G(ref prim.As<PsyQ.LINE_G2>(), 2);
 						break;
 
-					case Game.Render.PrimType.Line_G4:
-						renderer.Process_LINE_G(ref prim.As<Game.Render.LINE_G2>(), 3);
+					case PsyQ.PrimType.Line_G4:
+						renderer.Process_LINE_G(ref prim.As<PsyQ.LINE_G2>(), 3);
 						break;
 
-					case Game.Render.PrimType.Tile:
-						renderer.Process_TILE(ref prim.As<Game.Render.TILE>());
+					case PsyQ.PrimType.Tile:
+						renderer.Process_TILE(ref prim.As<PsyQ.TILE>());
 						break;
 
-					case Game.Render.PrimType.Sprt:
-						renderer.Process_SPRT(ref prim.As<Game.Render.SPRT>());
+					case PsyQ.PrimType.Sprt:
+						renderer.Process_SPRT(ref prim.As<PsyQ.SPRT>());
 						break;
 
-					case Game.Render.PrimType.Tile_1:
-						renderer.Process_TILE_1(ref prim.As<Game.Render.TILE_1>());
+					case PsyQ.PrimType.Tile_1:
+						renderer.Process_TILE_1(ref prim.As<PsyQ.TILE_1>());
 						break;
 
-					case Game.Render.PrimType.TextGlyph:
-						renderer.ProcessPrim_TextGlyph(ref prim.As<Game.Render.Prim_TextGlyph>());
+					case PsyQ.PrimType.Pc_Glyph:
+						renderer.Process_PC_GLYPH(ref prim.As<PsyQ.PC_GLYPH>());
 						break;
 
-					case Game.Render.PrimType.Tile_8:
-						renderer.Process_TILE_8(ref prim.As<Game.Render.TILE_8>());
+					case PsyQ.PrimType.Tile_8:
+						renderer.Process_TILE_8(ref prim.As<PsyQ.TILE_8>());
 						break;
 
-					case Game.Render.PrimType.Sprt_8:
-						renderer.Process_SPRT_8(ref prim.As<Game.Render.SPRT_8>());
+					case PsyQ.PrimType.Sprt_8:
+						renderer.Process_SPRT_8(ref prim.As<PsyQ.SPRT_8>());
 						break;
 
-					case Game.Render.PrimType.Tile_16:
-						renderer.Process_TILE_16(ref prim.As<Game.Render.TILE_16>());
+					case PsyQ.PrimType.Tile_16:
+						renderer.Process_TILE_16(ref prim.As<PsyQ.TILE_16>());
 						break;
 
-					case Game.Render.PrimType.Sprt_16:
-						renderer.Process_SPRT_16(ref prim.As<Game.Render.SPRT_16>());
+					case PsyQ.PrimType.Sprt_16:
+						renderer.Process_SPRT_16(ref prim.As<PsyQ.SPRT_16>());
 						break;
 
-					case Game.Render.PrimType.Sprite:
-						renderer.ProcessPrim_Sprite(ref prim.As<Game.Render.Prim_Sprite>());
+					case PsyQ.PrimType.Pc_Sprite:
+						renderer.Process_PC_SPRITE(ref prim.As<PsyQ.PC_SPRITE>());
 						break;
 
-					case Game.Render.PrimType.Dr_ModeTWin_1:
-					case Game.Render.PrimType.Dr_ModeTWin_2: {
-						ref var p = ref prim.As<Game.Render.DR_MODETWIN>();
+					case PsyQ.PrimType.Pc_Dr_ModeTWin_1:
+					case PsyQ.PrimType.Pc_Dr_ModeTWin_2: {
+						ref var p = ref prim.As<PsyQ.PC_DR_MODETWIN>();
 
-						env.Dfe = (p.Flags & Game.Render.SetDrawEnvFlags.AllowDraw) != 0;
-						env.Dtd = (p.Flags & Game.Render.SetDrawEnvFlags.EnableDither) != 0;
+						env.Dfe = (p.Flags & PsyQ.SetDrawEnvFlags.AllowDraw) != 0;
+						env.Dtd = (p.Flags & PsyQ.SetDrawEnvFlags.EnableDither) != 0;
 						env.TPage = p.TPage;
 
 						if (p.rect != null)
@@ -415,24 +415,20 @@ static class Window {
 						break;
 					}
 
-					case Game.Render.PrimType.MoveImage_2:
-						renderer.ProcessPrim_MOVEIMAGE_2(ref prim.As<Game.Render.MOVEIMAGE_2>());
+					case PsyQ.PrimType.Pc_MoveImage:
+						renderer.Process_PC_MOVEIMAGE(ref prim.As<PsyQ.PC_MOVEIMAGE>());
 						break;
 
-					case Game.Render.PrimType.Dr_TWin_2: {
-						ref var p = ref prim.As<Game.Render.DR_MODETWIN>();
+					case PsyQ.PrimType.Pc_Dr_TWin: {
+						ref var p = ref prim.As<PsyQ.PC_DR_MODETWIN>();
 
 						env.TextureWindow = *p.rect;
 
 						break;
 					}
 
-					case Game.Render.PrimType.EnableTextureAlpha:
-						// This doesn't seem to be used at all
-						break;
-
-					case Game.Render.PrimType.GlTextureFrame:
-						renderer.ProcessPrim_GlTextureFrame(ref prim.As<Game.Render.Prim_GlTextureFrame>());
+					case PsyQ.PrimType.Gl_TextureFrame:
+						renderer.Process_GL_TEXTUREFRAME(ref prim.As<PsyQ.GL_TEXTUREFRAME>());
 						break;
 
 					default:
@@ -454,7 +450,7 @@ static class Window {
 		}
 	}
 
-	static unsafe void DisplayTimedMessage(string message, int frameCount, Game.Render.TextColour colour = Game.Render.TextColour.White) {
+	static unsafe void DisplayTimedMessage(string message, int frameCount, BoF3.Render.TextColour colour = BoF3.Render.TextColour.White) {
 		if (messageBuffer != null) {
 			NativeMemory.Free(messageBuffer);
 			messageBuffer = null;
@@ -470,6 +466,6 @@ static class Window {
 
 
 	public static unsafe void Enable() {
-		Game.Window.HookWinMain(&WinMainHook);
+		BoF3.Window.HookWinMain(&WinMainHook);
 	}
 }

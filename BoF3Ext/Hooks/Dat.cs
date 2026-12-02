@@ -10,24 +10,24 @@ static class Dat {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadDatFileHook(int id) {
-		Console.WriteLine($"LoadDatFile: {id} - {Game.Dat.FileNames[id]}");
+		Console.WriteLine($"LoadDatFile: {id} - {BoF3.Dat.FileNames[id]}");
 
 		if (id == 2 || (id >= 210 && id <= 251) || id == 549)
 			LastLoadedDatFileId = id;
 
-		Game.Dat.OriginalLoadDatFile(id);
+		BoF3.Dat.OriginalLoadDatFile(id);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadDatFile2Hook(int id) {
-		Console.WriteLine($"LoadDatFile2: {id} - {Game.Dat.FileNames[id]}");
+		Console.WriteLine($"LoadDatFile2: {id} - {BoF3.Dat.FileNames[id]}");
 
-		Game.Dat.OriginalLoadDatFile2(id);
+		BoF3.Dat.OriginalLoadDatFile2(id);
 	}
 
 
 	public static unsafe void Enable() {
-		Game.Dat.HookLoadDatFile(&LoadDatFileHook);
-		Game.Dat.HookLoadDatFile2(&LoadDatFile2Hook);
+		BoF3.Dat.HookLoadDatFile(&LoadDatFileHook);
+		BoF3.Dat.HookLoadDatFile2(&LoadDatFile2Hook);
 	}
 }

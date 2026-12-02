@@ -17,10 +17,10 @@ enum DrawCommandType {
 	Text
 }
 
-struct Vert(Vec3f position, Vec4f colour, Vec2f uv, int tPage = 0, int palette = 0) {
-	public Vec3f Position = position;
-	public Vec4f Colour = colour;
-	public Vec2f Uv = uv;
+struct Vert(Maths.Vec3f position, Maths.Vec4f colour, Maths.Vec2f uv, int tPage = 0, int palette = 0) {
+	public Maths.Vec3f Position = position;
+	public Maths.Vec4f Colour = colour;
+	public Maths.Vec2f Uv = uv;
 	public int TPage = tPage;
 	public int Palette = palette;
 }
@@ -28,7 +28,7 @@ struct Vert(Vec3f position, Vec4f colour, Vec2f uv, int tPage = 0, int palette =
 class DrawCommand {
 	public DrawCommandType Type;
 	public uint TextureId;
-	public Game.Render.PSX_RECT TextureWindow;
+	public PsyQ.RECT TextureWindow;
 	public bool BlendEnabled;
 	public bool Dither;
 	public int BlendMode;
@@ -38,7 +38,7 @@ class DrawCommand {
 
 
 unsafe partial class Renderer : Singleton<Renderer> {
-	public static readonly Vec4b White = new(255, 255, 255, 255);
+	public static readonly Maths.Vec4b White = new(255, 255, 255, 255);
 
 
 	public uint LocationNameBgTextureId => locationNameBgTextureId;
@@ -249,7 +249,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		gl.BindBuffer(BufferTargetARB.UniformBuffer, 0);
 	}
 
-	public void LoadTexturePageData(ref Game.Render.PSX_RECT rect, ref Span<byte> data) {
+	public void LoadTexturePageData(ref PsyQ.RECT rect, ref Span<byte> data) {
 		if (rect.X + rect.W > 1024
 			|| rect.Y + rect.H > 512)
 			return;
@@ -545,10 +545,10 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	}
 
 	DrawCommand CreateOrGetDrawCommand(
-		DrawCommandType type, int textureId, bool blendEnabled, int blendMode, Game.Render.PSX_RECT textureWindow
+		DrawCommandType type, int textureId, bool blendEnabled, int blendMode, PsyQ.RECT textureWindow
 	) {
 		DrawCommand cmd;
-		var dither = Game.Render.DrawEnv.Dtd;
+		var dither = BoF3.Render.DrawEnv.Dtd;
 
 		if (commandQueue.Count > 0) {
 			var lastCmd = commandQueue[^1];
@@ -578,7 +578,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 		cmd.Type = type;
 		cmd.TextureId = (uint)textureId;
-		cmd.TextureWindow = Game.Render.DrawEnv.TextureWindow;
+		cmd.TextureWindow = BoF3.Render.DrawEnv.TextureWindow;
 		cmd.BlendEnabled = blendEnabled;
 		cmd.Dither = dither;
 		cmd.BlendMode = blendMode;
@@ -616,7 +616,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	}
 
 	static void GetBlendAndAlpha<T>(ref T p, ushort tpage, out bool enabled, out int mode, out float alpha) {
-		ref var prim = ref Unsafe.As<T, Game.Render.PrimBase>(ref p);
+		ref var prim = ref Unsafe.As<T, PsyQ.PRIM>(ref p);
 
 		enabled = prim.Abe;
 		mode = enabled ? (tpage >> 5) & 3 : -1;

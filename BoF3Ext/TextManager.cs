@@ -9,7 +9,7 @@ namespace BoF3Ext;
 
 
 class TextManager : Singleton<TextManager> {
-	public record class TextEntry(GameString GameString, int Length, int ByteCount);
+	public record class TextEntry(BoF3.GameString GameString, int Length, int ByteCount);
 
 
 	public int CompassTextMaxLength => compassTextMaxLength;
@@ -180,10 +180,10 @@ class TextManager : Singleton<TextManager> {
 	public bool TryGetBattleActionText(uint index, out TextEntry text)
 		=> TryGetSimpleReplacementText(battleActions, index, out text);
 
-	public bool TryGetStatName(Game.World.StatId id, out TextEntry text)
+	public bool TryGetStatName(BoF3.World.StatId id, out TextEntry text)
 		=> TryGetSimpleReplacementText(statNames, (uint)id, out text);
 
-	public bool TryGetShortStatName(Game.World.StatId id, out TextEntry text)
+	public bool TryGetShortStatName(BoF3.World.StatId id, out TextEntry text)
 		=> TryGetSimpleReplacementText(shortStatNames, (uint)id, out text);
 
 	public bool TryGetSkillNoteText(uint id, out TextEntry text)
@@ -499,7 +499,7 @@ class TextManager : Singleton<TextManager> {
 		=> arg2 & 0x3FFF;
 
 	static string GeneralTextFilepathFunc(uint arg1, uint arg2) {
-		var datName = Game.Dat.FileNames[(int)arg1].ToString();
+		var datName = BoF3.Dat.FileNames[(int)arg1].ToString();
 		datName = datName[..^4];
 
 		return $"NewData/Text/text_general_{datName}_{arg2 >> 14}.txt";

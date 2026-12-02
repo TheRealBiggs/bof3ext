@@ -2,10 +2,10 @@ using System;
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Input {
+public static partial class Input {
 	[Flags]
 	public enum Buttons : ushort {
 		L2 = 1 << 0,

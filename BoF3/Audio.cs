@@ -1,9 +1,9 @@
 ﻿using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Audio {
+public static partial class Audio {
 	// TODO: Remove this once we replace audio stuff
 
 	[GameFunction(0x587C70)]

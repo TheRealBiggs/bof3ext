@@ -1,7 +1,7 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext;
+namespace Maths;
 
 
 [AdditionOperator] [ZeroProperty] public partial record struct Size(int Width, int Height);

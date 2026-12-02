@@ -9,7 +9,7 @@ namespace BoF3Ext.Hooks;
 static class World {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static int GetSaveFileCountHook() {
-		var entries = Game.World.SaveFileEntries;
+		var entries = BoF3.World.SaveFileEntries;
 		entries.Clear();
 		var count = 0;
 
@@ -30,8 +30,8 @@ static class World {
 
 	public static unsafe void Enable() {
 		Directory.CreateDirectory("Saves");
-		"Saves/%02X.dat\0"u8.CopyTo(Game.World.SaveFileNameFormat);
+		"Saves/%02X.dat\0"u8.CopyTo(BoF3.World.SaveFileNameFormat);
 
-		Game.World.HookGetSaveFileCount(&GetSaveFileCountHook);
+		BoF3.World.HookGetSaveFileCount(&GetSaveFileCountHook);
 	}
 }

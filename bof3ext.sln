@@ -19,6 +19,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StbImage", "deps\StbImage\S
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StbImageWrite", "deps\StbImageWrite\StbImageWrite.vcxproj", "{8134CF12-7864-4B26-B9EA-4CD1D9293589}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BoF3", "BoF3\BoF3.csproj", "{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x86 = Debug|x86
@@ -49,6 +51,10 @@ Global
 		{8134CF12-7864-4B26-B9EA-4CD1D9293589}.Debug|x86.Build.0 = Release|Win32
 		{8134CF12-7864-4B26-B9EA-4CD1D9293589}.Release|x86.ActiveCfg = Release|Win32
 		{8134CF12-7864-4B26-B9EA-4CD1D9293589}.Release|x86.Build.0 = Release|Win32
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Debug|x86.Build.0 = Debug|Any CPU
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Release|x86.ActiveCfg = Release|Any CPU
+		{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

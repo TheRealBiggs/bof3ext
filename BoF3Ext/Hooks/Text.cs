@@ -9,33 +9,33 @@ static class Text {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadTextParameter_BattleActionHook(byte index, bool isCharacterName) {
 		if (!TextManager.Instance.TryGetBattleActionText(index, out var text)) {
-			Game.Text.OriginalLoadTextParameter_BattleAction(index, isCharacterName);
+			BoF3.Text.OriginalLoadTextParameter_BattleAction(index, isCharacterName);
 
 			return;
 		}
 
-		Span<byte> buffer = Game.Text.TextParameterBuffers[15];
+		Span<byte> buffer = BoF3.Text.TextParameterBuffers[15];
 		ReadOnlySpan<byte> source = new(text.GameString.Pointer, text.ByteCount + 1);
 
 		source.CopyTo(buffer);
 
-		Game.Gui.BattleTextPanelDatas[0].IsCharacterName = isCharacterName;
+		BoF3.Gui.BattleTextPanelDatas[0].IsCharacterName = isCharacterName;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadTextParameter_EnemyNameHook(byte index) {
-		var id = Game.Battle.EnemyBattleDatas[index - 3].EnemyId;
+		var id = BoF3.Battle.EnemyBattleDatas[index - 3].EnemyId;
 
-		TextManager.Instance.TryGetEnemyName(Game.World.CurrentAreaId, id, out var name);
+		TextManager.Instance.TryGetEnemyName(BoF3.World.CurrentAreaId, id, out var name);
 
-		Span<byte> buffer = Game.Text.TextParameterBuffers[0];
+		Span<byte> buffer = BoF3.Text.TextParameterBuffers[0];
 		Span<byte> nameSpan = new(name.GameString.Pointer, name.ByteCount + 1);
 
 		nameSpan.CopyTo(buffer);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe GameString GetTextHook(ushort index) {
+	static unsafe BoF3.GameString GetTextHook(ushort index) {
 		var textMgr = TextManager.Instance;
 
 		if (textMgr.TryGetGeneralText((uint)Hooks.Dat.LastLoadedDatFileId, index, out var text))
@@ -43,24 +43,24 @@ static class Text {
 
 		Console.WriteLine($"Untranslated general text: file '{Hooks.Dat.LastLoadedDatFileId}', index {index & 0x3FFF}");
 
-		return Game.Text.OriginalGetText(index);
+		return BoF3.Text.OriginalGetText(index);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadDialogueHook(ushort index) {
 		var textMgr = TextManager.Instance;
 		 
-		var areaId = Game.World.CurrentAreaId;
+		var areaId = BoF3.World.CurrentAreaId;
 
 		if (textMgr.TryGetDialogue(areaId, index, out var text)) {
-			Game.Text.DialoguePage = text.GameString;
-			Game.Text.DialogueCursor = text.GameString;
+			BoF3.Text.DialoguePage = text.GameString;
+			BoF3.Text.DialogueCursor = text.GameString;
 
-			Game.Text.InitialiseDialogue();
+			BoF3.Text.InitialiseDialogue();
 
-			Game.Text.DialogueIndex = index;
+			BoF3.Text.DialogueIndex = index;
 		} else
-			Game.Text.OriginalLoadDialogue(index);
+			BoF3.Text.OriginalLoadDialogue(index);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -92,25 +92,25 @@ static class Text {
 		}
 
 		if (name != null) {
-			Span<byte> buffer = Game.Text.TextParameterBuffers[0];
+			Span<byte> buffer = BoF3.Text.TextParameterBuffers[0];
 			Span<byte> nameSpan = new(name.GameString.Pointer, name.ByteCount + 1);
 
 			nameSpan.CopyTo(buffer);
 		}
 		else
-			Game.Text.OriginalLoadItemName(index, type);
+			BoF3.Text.OriginalLoadItemName(index, type);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe byte GetStringLengthHook(GameString text) {
+	static unsafe byte GetStringLengthHook(BoF3.GameString text) {
 		if (Unsafe.ReadUnaligned<uint>(text.Pointer) == 0x600DBEEFu)
 			text = new((byte*)Unsafe.ReadUnaligned<nuint>(text.Pointer + 4));
 
-		return Game.Text.OriginalGetStringLength(text);
+		return BoF3.Text.OriginalGetStringLength(text);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe GameString GetItemNameHook(byte type, byte index) {
+	static unsafe BoF3.GameString GetItemNameHook(byte type, byte index) {
 		var textMgr = TextManager.Instance;
 
 		switch (type) {
@@ -145,19 +145,19 @@ static class Text {
 
 		// TODO: Add key item names
 
-		return Game.Text.OriginalGetItemName(type, index);
+		return BoF3.Text.OriginalGetItemName(type, index);
 	}
 
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe void LoadTextParameterHook(byte index, byte length, GameString text) {
-		var skills = Game.Skill.SkillDatas;
+	static unsafe void LoadTextParameterHook(byte index, byte length, BoF3.GameString text) {
+		var skills = BoF3.Skill.SkillDatas;
 		var start = (nuint)Unsafe.AsPointer(ref skills[0]);
 		var end = (nuint)Unsafe.AsPointer(ref skills[^1]);
 		var address = (nuint)text.Pointer;
 
 		if (address >= start && address <= end) {
-			var id = (uint)((address - start) / (nuint)Unsafe.SizeOf<Game.Skill.SkillData>());
+			var id = (uint)((address - start) / (nuint)Unsafe.SizeOf<BoF3.Skill.SkillData>());
 
 			if (TextManager.Instance.TryGetSkillName(id, out var name)) {
 				text = name.GameString;
@@ -165,18 +165,18 @@ static class Text {
 			}
 		}
 
-		Game.Text.OriginalLoadTextParameter(index, length, text);
+		BoF3.Text.OriginalLoadTextParameter(index, length, text);
 	}
 
 
 	public static unsafe void Enable() {
-		Game.Text.HookLoadTextParameter_BattleAction(&LoadTextParameter_BattleActionHook);
-		Game.Text.HookLoadTextParameter_EnemyName(&LoadTextParameter_EnemyNameHook);
-		Game.Text.HookGetText(&GetTextHook);
-		Game.Text.HookLoadDialogue(&LoadDialogueHook);
-		Game.Text.HookLoadItemName(&LoadItemNameHook);
-		Game.Text.HookGetStringLength(&GetStringLengthHook);
-		Game.Text.HookGetItemName(&GetItemNameHook);
-		Game.Text.HookLoadTextParameter(&LoadTextParameterHook);
+		BoF3.Text.HookLoadTextParameter_BattleAction(&LoadTextParameter_BattleActionHook);
+		BoF3.Text.HookLoadTextParameter_EnemyName(&LoadTextParameter_EnemyNameHook);
+		BoF3.Text.HookGetText(&GetTextHook);
+		BoF3.Text.HookLoadDialogue(&LoadDialogueHook);
+		BoF3.Text.HookLoadItemName(&LoadItemNameHook);
+		BoF3.Text.HookGetStringLength(&GetStringLengthHook);
+		BoF3.Text.HookGetItemName(&GetItemNameHook);
+		BoF3.Text.HookLoadTextParameter(&LoadTextParameterHook);
 	}
 }

@@ -12,16 +12,16 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 	public const int TERRAIN_CACHE_ROWS = 56;
 
 
-	public Span<Game.Terrain.TerrainPrim> TerrainPrims => terrainPrims;
-	public Span<Game.Terrain.TerrainCell> TerrainCells => terrainCells;
+	public Span<BoF3.Terrain.TerrainPrim> TerrainPrims => terrainPrims;
+	public Span<BoF3.Terrain.TerrainCell> TerrainCells => terrainCells;
 	public Span<ushort> TerrainObjectCells => terrainObjectCells;
 	public Span<ushort> TerrainFreeSlots => terrainFreeSlots;
 
 
-	readonly Game.Terrain.TerrainPrim[] terrainPrims =
-		GC.AllocateArray<Game.Terrain.TerrainPrim>(TERRAIN_SLOT_COUNT, pinned: true);
-	readonly Game.Terrain.TerrainCell[] terrainCells =
-		GC.AllocateArray<Game.Terrain.TerrainCell>(TERRAIN_CACHE_COLUMNS * TERRAIN_CACHE_ROWS, pinned: true);
+	readonly BoF3.Terrain.TerrainPrim[] terrainPrims =
+		GC.AllocateArray<BoF3.Terrain.TerrainPrim>(TERRAIN_SLOT_COUNT, pinned: true);
+	readonly BoF3.Terrain.TerrainCell[] terrainCells =
+		GC.AllocateArray<BoF3.Terrain.TerrainCell>(TERRAIN_CACHE_COLUMNS * TERRAIN_CACHE_ROWS, pinned: true);
 	readonly ushort[] terrainObjectCells =
 		GC.AllocateArray<ushort>(TERRAIN_CACHE_COLUMNS * TERRAIN_CACHE_ROWS, pinned: true);
 	readonly ushort[] terrainFreeSlots = GC.AllocateArray<ushort>(TERRAIN_SLOT_COUNT, pinned: true);
@@ -42,15 +42,15 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 		if ((uint)row >= TERRAIN_CACHE_ROWS || (uint)col >= TERRAIN_CACHE_COLUMNS * 2)
 			return false;
 
-		row = (row + Game.Terrain.CacheRow + 1) % TERRAIN_CACHE_ROWS;
-		col = (col / 2 + Game.Terrain.CacheColumn + 1) % TERRAIN_CACHE_COLUMNS;
+		row = (row + BoF3.Terrain.CacheRow + 1) % TERRAIN_CACHE_ROWS;
+		col = (col / 2 + BoF3.Terrain.CacheColumn + 1) % TERRAIN_CACHE_COLUMNS;
 		index = row * TERRAIN_CACHE_COLUMNS + col;
 
 		return true;
 	}
 
 	public int GetTerrainSlot(int x, int y) {
-		return TryGetCacheIndex(x - Game.Terrain.CacheOriginX, y - Game.Terrain.CacheOriginY, out var index)
+		return TryGetCacheIndex(x - BoF3.Terrain.CacheOriginX, y - BoF3.Terrain.CacheOriginY, out var index)
 			? terrainCells[index].SlotAndFlags & 0xFFF
 			: 0;
 	}
@@ -61,15 +61,15 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 		if (offset == 0)
 			return [];
 
-		ref var header = ref Game.Terrain.Header;
+		ref var header = ref BoF3.Terrain.Header;
 		var commands = (uint*)Unsafe.AsPointer(ref header) + header.TerrainObjectsOffset + offset;
 
 		return new(commands, (int)(commands[-1] >> 16) - 1);
 	}
 
 	public Span<uint> GetTerrainObjectCommands(short x, short y) {
-		var relativeX = (short)(x - Game.Terrain.CacheOriginX);
-		var relativeY = (short)(y - Game.Terrain.CacheOriginY);
+		var relativeX = (short)(x - BoF3.Terrain.CacheOriginX);
+		var relativeY = (short)(y - BoF3.Terrain.CacheOriginY);
 
 		return TryGetCacheIndex(relativeX, relativeY, out var index)
 			? GetTerrainObjectCommands(index)
@@ -77,14 +77,14 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 	}
 
 	public int FreeTerrainSlot(short slot) {
-		var index = (ushort)((Game.Terrain.FreeSlotIndex - 1) & (TERRAIN_SLOT_COUNT - 1));
-		Game.Terrain.FreeSlotIndex = index;
+		var index = (ushort)((BoF3.Terrain.FreeSlotIndex - 1) & (TERRAIN_SLOT_COUNT - 1));
+		BoF3.Terrain.FreeSlotIndex = index;
 		terrainFreeSlots[index] = (ushort)slot;
 
 		return index;
 	}
 
-	public short ReleaseTerrainCell(ref Game.Terrain.TerrainCell cell) {
+	public short ReleaseTerrainCell(ref BoF3.Terrain.TerrainCell cell) {
 		var slot = cell.SlotAndFlags & 0xFFF;
 
 		if (slot == 0)
@@ -94,7 +94,7 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 		cell.SlotAndFlags = 0;
 
 		ref var prim = ref terrainPrims[slot][1];
-		ref var data = ref Unsafe.As<Game.Render.POLY_FT4, byte>(ref prim);
+		ref var data = ref Unsafe.As<PsyQ.POLY_FT4, byte>(ref prim);
 		ref var first = ref Unsafe.As<byte, ushort>(ref Unsafe.Add(ref data, 54));
 		ref var second = ref Unsafe.As<byte, ushort>(ref Unsafe.Add(ref data, 70));
 
@@ -118,7 +118,7 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 			for (var frame = 0; frame < 2; frame++) {
 				ref var prim = ref terrainPrims[slot][frame];
 
-				prim.Value = ((byte)Game.Render.PrimType.Poly_FT4 << 2);
+				prim.Value = ((byte)PsyQ.PrimType.Poly_FT4 << 2);
 				prim.Vert1.Z = prim.Vert2.Z = prim.Vert3.Z = prim.Vert4.Z = 0.01f;
 
 				ResetTerrainPrimMetadata(ref prim);
@@ -134,8 +134,8 @@ unsafe class TerrainManager : Singleton<TerrainManager> {
 	}
 
 
-	static void ResetTerrainPrimMetadata(ref Game.Render.POLY_FT4 prim) {
-		ref var data = ref Unsafe.As<Game.Render.POLY_FT4, byte>(ref prim);
+	static void ResetTerrainPrimMetadata(ref PsyQ.POLY_FT4 prim) {
+		ref var data = ref Unsafe.As<PsyQ.POLY_FT4, byte>(ref prim);
 
 		Unsafe.WriteUnaligned(ref Unsafe.Add(ref data, 54), (ushort)0);
 		Unsafe.WriteUnaligned(ref Unsafe.Add(ref data, 70), (ushort)0);

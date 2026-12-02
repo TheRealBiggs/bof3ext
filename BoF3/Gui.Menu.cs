@@ -2,10 +2,10 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Gui {
+public static partial class Gui {
 	public struct MenuTabGroup {
 		public byte Count;
 		public Array4<byte> Tabs;
@@ -141,7 +141,7 @@ static partial class Gui {
 	public static partial Span<MenuTabGroup> MenuTabGroups { get; set; }
 
 	[GameVariable(0x66B090, arrayLength: 4)]
-	public static partial Span<Vec2s> MenuOutlineSizes { get; set; }
+	public static partial Span<Maths.Vec2s> MenuOutlineSizes { get; set; }
 
 	[GameVariable(0x8034D0)]
 	public static partial uint FirstVisibleSaveIndex { get; set; }

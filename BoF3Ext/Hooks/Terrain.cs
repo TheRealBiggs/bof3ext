@@ -7,14 +7,14 @@ namespace BoF3Ext.Hooks;
 static unsafe partial class Terrain {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static ushort AllocateTerrainSlotHook() {
-		var index = Game.Terrain.FreeSlotIndex;
+		var index = BoF3.Terrain.FreeSlotIndex;
 
 		if (index == 0)
 			return 0;
 
 		var slot = TerrainManager.Instance.TerrainFreeSlots[index];
 
-		Game.Terrain.FreeSlotIndex = (ushort)((index + 1) & (TerrainManager.TERRAIN_SLOT_COUNT - 1));
+		BoF3.Terrain.FreeSlotIndex = (ushort)((index + 1) & (TerrainManager.TERRAIN_SLOT_COUNT - 1));
 
 		return slot;
 	}
@@ -25,9 +25,9 @@ static unsafe partial class Terrain {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static int ScrollTerrainColumnsBackHook() {
-		var cacheColumn = Game.Terrain.CacheColumn;
+		var cacheColumn = BoF3.Terrain.CacheColumn;
 
-		var row = (int)Game.Terrain.CacheRow;
+		var row = (int)BoF3.Terrain.CacheRow;
 		var result = 0;
 
 		for (var i = 0; i < TerrainManager.TERRAIN_CACHE_ROWS; i++) {
@@ -40,20 +40,20 @@ static unsafe partial class Terrain {
 			result = PopulateTerrainCell(i, -1, ref cell);
 		}
 
-		Game.Terrain.CacheColumn = (short)WrapTerrainCacheIndex(cacheColumn - 1, TerrainManager.TERRAIN_CACHE_COLUMNS);
+		BoF3.Terrain.CacheColumn = (short)WrapTerrainCacheIndex(cacheColumn - 1, TerrainManager.TERRAIN_CACHE_COLUMNS);
 
-		Game.Terrain.CacheOriginX--;
-		Game.Terrain.CacheOriginY++;
+		BoF3.Terrain.CacheOriginX--;
+		BoF3.Terrain.CacheOriginY++;
 
 		return result;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static int ScrollTerrainColumnsForwardHook() {
-		var cacheColumn = Game.Terrain.CacheColumn;
+		var cacheColumn = BoF3.Terrain.CacheColumn;
 
 		var col = WrapTerrainCacheIndex(cacheColumn + 1, TerrainManager.TERRAIN_CACHE_COLUMNS);
-		var row = (int)Game.Terrain.CacheRow;
+		var row = (int)BoF3.Terrain.CacheRow;
 		var result = 0;
 
 		for (var i = 0; i < TerrainManager.TERRAIN_CACHE_ROWS; i++) {
@@ -65,19 +65,19 @@ static unsafe partial class Terrain {
 			result = PopulateTerrainCell(i, (int)TerrainManager.TERRAIN_CACHE_COLUMNS, ref cell);
 		}
 
-		Game.Terrain.CacheOriginX++;
-		Game.Terrain.CacheOriginY--;
+		BoF3.Terrain.CacheOriginX++;
+		BoF3.Terrain.CacheOriginY--;
 
-		Game.Terrain.CacheColumn = (short)col;
+		BoF3.Terrain.CacheColumn = (short)col;
 
 		return result;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static int RefreshTerrainCacheHook() {
-		var cacheColumn = Game.Terrain.CacheColumn;
+		var cacheColumn = BoF3.Terrain.CacheColumn;
 
-		var row = (int)Game.Terrain.CacheRow;
+		var row = (int)BoF3.Terrain.CacheRow;
 
 		for (var i = 0; i < TerrainManager.TERRAIN_CACHE_ROWS; i++) {
 			row = WrapTerrainCacheIndex(row + 1, TerrainManager.TERRAIN_CACHE_ROWS);
@@ -96,14 +96,14 @@ static unsafe partial class Terrain {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static int InitialiseTerrainHook() {
-		var cameraX = Game.Terrain.CameraX;
-		var cameraY = Game.Terrain.CameraY;
-		ref var header = ref Game.Terrain.Header;
-		ref var rotation = ref Game.Terrain.CameraRotation;
+		var cameraX = BoF3.Terrain.CameraX;
+		var cameraY = BoF3.Terrain.CameraY;
+		ref var header = ref BoF3.Terrain.Header;
+		ref var rotation = ref BoF3.Terrain.CameraRotation;
 
-		Game.Render.SetGeomScreen(1000);
-		Game.Render.SetGeomOffset(160, 120);
-		Game.Terrain.SetTerrainBackgroundColour(120, 120, 120);
+		BoF3.Render.SetGeomScreen(1000);
+		BoF3.Render.SetGeomOffset(160, 120);
+		BoF3.Terrain.SetTerrainBackgroundColour(120, 120, 120);
 
 		var manager = TerrainManager.Instance;
 		var prims = manager.TerrainPrims;
@@ -113,10 +113,10 @@ static unsafe partial class Terrain {
 		rotation.Vx = -682;
 		rotation.Vy = 0;
 		rotation.Vz = 512;
-		Game.Terrain.PreviousCameraRotation = rotation;
+		BoF3.Terrain.PreviousCameraRotation = rotation;
 
-		Game.Terrain.PositionX = 0x7FFF - (cameraX >> 8);
-		Game.Terrain.PositionY = 0x8000 - (cameraY >> 8);
+		BoF3.Terrain.PositionX = 0x7FFF - (cameraX >> 8);
+		BoF3.Terrain.PositionY = 0x8000 - (cameraY >> 8);
 
 		for (var frame = 0; frame < 2; frame++) {
 			ref var prim = ref prims[0][frame];
@@ -127,77 +127,77 @@ static unsafe partial class Terrain {
 			prim.Vert4.X = prim.Vert4.Y = 0f;
 		}
 
-		Game.Terrain.CameraDepthOffset = 0;
-		Game.Terrain.CameraTranslationOffsetY = 0;
-		Game.Terrain.CameraTranslationOffsetX = 0;
+		BoF3.Terrain.CameraDepthOffset = 0;
+		BoF3.Terrain.CameraTranslationOffsetY = 0;
+		BoF3.Terrain.CameraTranslationOffsetX = 0;
 
 		SetTerrainCacheOrigin();
 
 		short height = 0;
 
-		if ((Game.Terrain.AreaFlags & 8) == 0)
-			height = Game.Terrain.GetTerrainHeight(cameraX, cameraY);
+		if ((BoF3.Terrain.AreaFlags & 8) == 0)
+			height = BoF3.Terrain.GetTerrainHeight(cameraX, cameraY);
 
-		Game.Terrain.PositionZ = height;
+		BoF3.Terrain.PositionZ = height;
 
-		Game.Terrain.BackgroundDrawFlags = (byte)(Game.Terrain.AreaFlags << 7);
-		Game.Terrain.TerrainSortEntryCount = 0;
+		BoF3.Terrain.BackgroundDrawFlags = (byte)(BoF3.Terrain.AreaFlags << 7);
+		BoF3.Terrain.TerrainSortEntryCount = 0;
 
 		var rowOffset = header.TerrainRowOffset;
 
-		Game.Terrain.RowOffset = rowOffset != 0 ? rowOffset : (short)(-2 * height);
-		Game.Terrain.ColumnOffset = 0;
+		BoF3.Terrain.RowOffset = rowOffset != 0 ? rowOffset : (short)(-2 * height);
+		BoF3.Terrain.ColumnOffset = 0;
 
-		Game.Terrain.CameraPanStep = 0;
-		Game.Terrain.CameraHeightDelta = 0;
-		Game.Terrain.ApplyHeightAdjustments = false;
-		Game.Terrain.WalkMap = (byte*)Unsafe.AsPointer(ref header) + 4 * header.WalkMapOffset;
+		BoF3.Terrain.CameraPanStep = 0;
+		BoF3.Terrain.CameraHeightDelta = 0;
+		BoF3.Terrain.ApplyHeightAdjustments = false;
+		BoF3.Terrain.WalkMap = (byte*)Unsafe.AsPointer(ref header) + 4 * header.WalkMapOffset;
 		*(byte*)0x905E20 = 0;
-		Game.Render.TerrainRefreshCounter = 3;
+		BoF3.Render.TerrainRefreshCounter = 3;
 
 		ResetTerrainCache();
 
-		Game.Terrain.UpdateTerrainTextureMap();
-		Game.Terrain.InitialiseTerrainObjects();
+		BoF3.Terrain.UpdateTerrainTextureMap();
+		BoF3.Terrain.InitialiseTerrainObjects();
 
 		return PopulateTerrainObjects();
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static int ResetTerrainHook() {
-		ref var header = ref Game.Terrain.Header;
+		ref var header = ref BoF3.Terrain.Header;
 
 		TerrainManager.Instance.ResetTerrainSlotMetadata();
 
-		Game.Terrain.PositionX = 0x7FFF - (Game.Terrain.CameraX >> 8);
-		Game.Terrain.PositionY = 0x8000 - (Game.Terrain.CameraY >> 8);
-		Game.Terrain.TerrainSortEntryCount = 0;
+		BoF3.Terrain.PositionX = 0x7FFF - (BoF3.Terrain.CameraX >> 8);
+		BoF3.Terrain.PositionY = 0x8000 - (BoF3.Terrain.CameraY >> 8);
+		BoF3.Terrain.TerrainSortEntryCount = 0;
 		SetTerrainCacheOrigin();
 
 		var initialRowOffset = header.TerrainRowOffset;
 
-		Game.Terrain.RowOffset = initialRowOffset != 0 ? initialRowOffset : (short)(-2 * Game.Terrain.PositionZ);
-		Game.Terrain.ColumnOffset = (short)0;
+		BoF3.Terrain.RowOffset = initialRowOffset != 0 ? initialRowOffset : (short)(-2 * BoF3.Terrain.PositionZ);
+		BoF3.Terrain.ColumnOffset = (short)0;
 
-		while (Game.Terrain.RowOffset >= 512) {
+		while (BoF3.Terrain.RowOffset >= 512) {
 			ScrollTerrainRowsForward();
-			Game.Terrain.RowOffset -= 512;
+			BoF3.Terrain.RowOffset -= 512;
 		}
 
-		while (Game.Terrain.RowOffset <= -512) {
+		while (BoF3.Terrain.RowOffset <= -512) {
 			ScrollTerrainRowsBack();
-			Game.Terrain.RowOffset += 512;
+			BoF3.Terrain.RowOffset += 512;
 		}
 
-		Game.Terrain.CameraPanStep = 0;
-		Game.Terrain.CameraHeightDelta = 0;
-		Game.Terrain.ApplyHeightAdjustments = false;
-		Game.Render.TerrainRefreshCounter = 3;
+		BoF3.Terrain.CameraPanStep = 0;
+		BoF3.Terrain.CameraHeightDelta = 0;
+		BoF3.Terrain.ApplyHeightAdjustments = false;
+		BoF3.Render.TerrainRefreshCounter = 3;
 
 		ResetTerrainCache();
-		Game.Terrain.UpdateTerrainTextureMap();
+		BoF3.Terrain.UpdateTerrainTextureMap();
 
-		return Game.Terrain.InitialiseTerrainObjects();
+		return BoF3.Terrain.InitialiseTerrainObjects();
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -215,7 +215,7 @@ static unsafe partial class Terrain {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static short ReleaseTerrainCellHook(nint cell)
-		=> TerrainManager.Instance.ReleaseTerrainCell(ref Unsafe.AsRef<Game.Terrain.TerrainCell>((void*)cell));
+		=> TerrainManager.Instance.ReleaseTerrainCell(ref Unsafe.AsRef<BoF3.Terrain.TerrainCell>((void*)cell));
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static int GetTerrainSlotHook(int x, int y)
@@ -226,7 +226,7 @@ static unsafe partial class Terrain {
 		var manager = TerrainManager.Instance;
 		var slot = manager.GetTerrainSlot(x, y);
 
-		return slot == 0 ? 0 : (nint)Unsafe.AsPointer(ref manager.TerrainPrims[slot][Game.Render.CurrentEnvIndex]);
+		return slot == 0 ? 0 : (nint)Unsafe.AsPointer(ref manager.TerrainPrims[slot][BoF3.Render.CurrentEnvIndex]);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -234,12 +234,12 @@ static unsafe partial class Terrain {
 		var slot = TerrainManager.Instance.GetTerrainSlot(x, y);
 
 		if (slot != 0)
-			Game.Terrain.ApplyTerrainOverlay((int)(*(uint*)command >> 24) - 16, slot);
+			BoF3.Terrain.ApplyTerrainOverlay((int)(*(uint*)command >> 24) - 16, slot);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static byte GetTerrainObjectConditionHook(short x, short y) {
-		ref var header = ref Game.Terrain.Header;
+		ref var header = ref BoF3.Terrain.Header;
 		var commands = TerrainManager.Instance.GetTerrainObjectCommands(x, y);
 
 		for (var i = 0; i < commands.Length; i += (byte)(commands[i] >> 16)) {
@@ -264,13 +264,13 @@ static unsafe partial class Terrain {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static short ClearTerrainCellHook(short x, short y) {
-		ref var header = ref Game.Terrain.Header;
+		ref var header = ref BoF3.Terrain.Header;
 		var manager = TerrainManager.Instance;
 
-		Game.Terrain.WalkMap[x + y * header.Width] = 0;
+		BoF3.Terrain.WalkMap[x + y * header.Width] = 0;
 
-		var relativeX = (short)(x + 1 - Game.Terrain.CacheOriginX);
-		var relativeY = (short)(y - Game.Terrain.CacheOriginY);
+		var relativeX = (short)(x + 1 - BoF3.Terrain.CacheOriginX);
+		var relativeY = (short)(y - BoF3.Terrain.CacheOriginY);
 
 		if (!manager.TryGetCacheIndex(relativeX, relativeY, out var index))
 			return (short)((uint)(relativeX + relativeY) >= TerrainManager.TERRAIN_CACHE_ROWS ? 1 : relativeX - relativeY);
@@ -295,7 +295,7 @@ static unsafe partial class Terrain {
 
 
 	static byte SetTerrainObjectCondition(short x, short y, bool enabled) {
-		ref var header = ref Game.Terrain.Header;
+		ref var header = ref BoF3.Terrain.Header;
 		var commands = TerrainManager.Instance.GetTerrainObjectCommands(x, y);
 		byte result = 0;
 
@@ -322,14 +322,14 @@ static unsafe partial class Terrain {
 		return index < 0 ? index + size : index;
 	}
 
-	static ref Game.Terrain.TerrainCell GetTerrainCell(int row, int column)
+	static ref BoF3.Terrain.TerrainCell GetTerrainCell(int row, int column)
 		=> ref TerrainManager.Instance.TerrainCells[row * TerrainManager.TERRAIN_CACHE_COLUMNS + column];
 
 	static void SetTerrainCacheOrigin() {
 		var offset = (TerrainManager.TERRAIN_CACHE_COLUMNS - 28) / 2;
 
-		Game.Terrain.CacheOriginX = (short)((Game.Terrain.CameraX >> 16) - 24 - offset);
-		Game.Terrain.CacheOriginY = (short)((Game.Terrain.CameraY >> 16) + 3 + offset);
+		BoF3.Terrain.CacheOriginX = (short)((BoF3.Terrain.CameraX >> 16) - 24 - offset);
+		BoF3.Terrain.CacheOriginY = (short)((BoF3.Terrain.CameraY >> 16) + 3 + offset);
 	}
 
 	static void ResetTerrainCache() {
@@ -347,16 +347,16 @@ static unsafe partial class Terrain {
 		for (var i = 0; i < TerrainManager.TERRAIN_SLOT_COUNT; i++)
 			freeSlots[i] = (ushort)i;
 
-		Game.Terrain.FreeSlotIndex = 1;
-		Game.Terrain.CacheColumn = TerrainManager.TERRAIN_CACHE_COLUMNS - 1;
-		Game.Terrain.CacheRow = TerrainManager.TERRAIN_CACHE_ROWS - 1;
+		BoF3.Terrain.FreeSlotIndex = 1;
+		BoF3.Terrain.CacheColumn = TerrainManager.TERRAIN_CACHE_COLUMNS - 1;
+		BoF3.Terrain.CacheRow = TerrainManager.TERRAIN_CACHE_ROWS - 1;
 	}
 
-	static int PopulateTerrainCell(int row, int column, ref Game.Terrain.TerrainCell cell) {
-		ref var header = ref Game.Terrain.Header;
+	static int PopulateTerrainCell(int row, int column, ref BoF3.Terrain.TerrainCell cell) {
+		ref var header = ref BoF3.Terrain.Header;
 
-		var x = (row + 1) / 2 + column + Game.Terrain.CacheOriginX;
-		var y = row / 2 - column + Game.Terrain.CacheOriginY;
+		var x = (row + 1) / 2 + column + BoF3.Terrain.CacheOriginX;
+		var y = row / 2 - column + BoF3.Terrain.CacheOriginY;
 		var width = header.Width;
 		var height = header.Height;
 		var tileMapOffset = header.TileMapOffset;
@@ -376,7 +376,7 @@ static unsafe partial class Terrain {
 	}
 
 	static int ScrollTerrainRowsBack() {
-		var cacheColumn = Game.Terrain.CacheColumn;
+		var cacheColumn = BoF3.Terrain.CacheColumn;
 
 		for (var i = 0; i < 2; i++) {
 			var col = (int)cacheColumn;
@@ -384,29 +384,29 @@ static unsafe partial class Terrain {
 			for (var j = 0; j < TerrainManager.TERRAIN_CACHE_COLUMNS; j++) {
 				col = WrapTerrainCacheIndex(col + 1, TerrainManager.TERRAIN_CACHE_COLUMNS);
 
-				ref var cell = ref GetTerrainCell(Game.Terrain.CacheRow, col);
+				ref var cell = ref GetTerrainCell(BoF3.Terrain.CacheRow, col);
 
 				TerrainManager.Instance.ReleaseTerrainCell(ref cell);
 				PopulateTerrainCell((i == 0 ? 1 : 0) - 3, j, ref cell);
 			}
 
-			Game.Terrain.CacheRow = (short)WrapTerrainCacheIndex(
-				Game.Terrain.CacheRow - 1,
+			BoF3.Terrain.CacheRow = (short)WrapTerrainCacheIndex(
+				BoF3.Terrain.CacheRow - 1,
 				TerrainManager.TERRAIN_CACHE_ROWS
 			);
 		}
 
-		Game.Terrain.CacheOriginX--;
-		Game.Terrain.CacheOriginY--;
+		BoF3.Terrain.CacheOriginX--;
+		BoF3.Terrain.CacheOriginY--;
 
 		return 2;
 	}
 
 	static short ScrollTerrainRowsForward() {
-		var cacheColumn = Game.Terrain.CacheColumn;
+		var cacheColumn = BoF3.Terrain.CacheColumn;
 
 		for (var i = 0; i < 2; i++) {
-			var row = WrapTerrainCacheIndex(Game.Terrain.CacheRow + 1, TerrainManager.TERRAIN_CACHE_ROWS);
+			var row = WrapTerrainCacheIndex(BoF3.Terrain.CacheRow + 1, TerrainManager.TERRAIN_CACHE_ROWS);
 			var col = (int)cacheColumn;
 
 			for (var j = 0; j < TerrainManager.TERRAIN_CACHE_COLUMNS; j++) {
@@ -418,21 +418,21 @@ static unsafe partial class Terrain {
 				PopulateTerrainCell(i + (int)TerrainManager.TERRAIN_CACHE_ROWS, j, ref cell);
 			}
 
-			Game.Terrain.CacheRow = (short)row;
+			BoF3.Terrain.CacheRow = (short)row;
 		}
 
-		Game.Terrain.CacheOriginX++;
-		Game.Terrain.CacheOriginY++;
+		BoF3.Terrain.CacheOriginX++;
+		BoF3.Terrain.CacheOriginY++;
 
-		return Game.Terrain.CacheRow;
+		return BoF3.Terrain.CacheRow;
 	}
 
 	static int PopulateTerrainObjects() {
-		ref var header = ref Game.Terrain.Header;
-		var originX = Game.Terrain.CacheOriginX;
-		var originY = Game.Terrain.CacheOriginY;
-		var cacheRow = Game.Terrain.CacheRow;
-		var cacheColumn = Game.Terrain.CacheColumn;
+		ref var header = ref BoF3.Terrain.Header;
+		var originX = BoF3.Terrain.CacheOriginX;
+		var originY = BoF3.Terrain.CacheOriginY;
+		var cacheRow = BoF3.Terrain.CacheRow;
+		var cacheColumn = BoF3.Terrain.CacheColumn;
 
 		var terrainObjectCells = TerrainManager.Instance.TerrainObjectCells;
 
@@ -462,23 +462,23 @@ static unsafe partial class Terrain {
 
 
 	public static void Enable() {
-		Game.Terrain.HookReleaseTerrainCell(&ReleaseTerrainCellHook);
-		Game.Terrain.HookGetTerrainSlot(&GetTerrainSlotHook);
-		Game.Terrain.HookGetTerrainPrim(&GetTerrainPrimHook);
-		Game.Terrain.HookApplyTerrainOverlayAtCell(&ApplyTerrainOverlayAtCellHook);
-		Game.Terrain.HookGetTerrainObjectCondition(&GetTerrainObjectConditionHook);
-		Game.Terrain.HookSetTerrainObjectCondition(&SetTerrainObjectConditionHook);
-		Game.Terrain.HookClearTerrainObjectCondition(&ClearTerrainObjectConditionHook);
-		Game.Terrain.HookClearTerrainCell(&ClearTerrainCellHook);
-		Game.Terrain.HookAllocateTerrainSlot(&AllocateTerrainSlotHook);
-		Game.Terrain.HookFreeTerrainSlot(&FreeTerrainSlotHook);
-		Game.Terrain.HookScrollTerrainColumnsBack(&ScrollTerrainColumnsBackHook);
-		Game.Terrain.HookScrollTerrainColumnsForward(&ScrollTerrainColumnsForwardHook);
-		Game.Terrain.HookScrollTerrainRowsBack(&ScrollTerrainRowsBackHook);
-		Game.Terrain.HookScrollTerrainRowsForward(&ScrollTerrainRowsForwardHook);
-		Game.Terrain.HookPopulateTerrainObjects(&PopulateTerrainObjectsHook);
-		Game.Terrain.HookRefreshTerrainCache(&RefreshTerrainCacheHook);
-		Game.Terrain.HookInitialiseTerrain(&InitialiseTerrainHook);
-		Game.Terrain.HookResetTerrain(&ResetTerrainHook);
+		BoF3.Terrain.HookReleaseTerrainCell(&ReleaseTerrainCellHook);
+		BoF3.Terrain.HookGetTerrainSlot(&GetTerrainSlotHook);
+		BoF3.Terrain.HookGetTerrainPrim(&GetTerrainPrimHook);
+		BoF3.Terrain.HookApplyTerrainOverlayAtCell(&ApplyTerrainOverlayAtCellHook);
+		BoF3.Terrain.HookGetTerrainObjectCondition(&GetTerrainObjectConditionHook);
+		BoF3.Terrain.HookSetTerrainObjectCondition(&SetTerrainObjectConditionHook);
+		BoF3.Terrain.HookClearTerrainObjectCondition(&ClearTerrainObjectConditionHook);
+		BoF3.Terrain.HookClearTerrainCell(&ClearTerrainCellHook);
+		BoF3.Terrain.HookAllocateTerrainSlot(&AllocateTerrainSlotHook);
+		BoF3.Terrain.HookFreeTerrainSlot(&FreeTerrainSlotHook);
+		BoF3.Terrain.HookScrollTerrainColumnsBack(&ScrollTerrainColumnsBackHook);
+		BoF3.Terrain.HookScrollTerrainColumnsForward(&ScrollTerrainColumnsForwardHook);
+		BoF3.Terrain.HookScrollTerrainRowsBack(&ScrollTerrainRowsBackHook);
+		BoF3.Terrain.HookScrollTerrainRowsForward(&ScrollTerrainRowsForwardHook);
+		BoF3.Terrain.HookPopulateTerrainObjects(&PopulateTerrainObjectsHook);
+		BoF3.Terrain.HookRefreshTerrainCache(&RefreshTerrainCacheHook);
+		BoF3.Terrain.HookInitialiseTerrain(&InitialiseTerrainHook);
+		BoF3.Terrain.HookResetTerrain(&ResetTerrainHook);
 	}
 }

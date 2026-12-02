@@ -2,10 +2,10 @@ using System;
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Text {
+public static partial class Text {
 	[GameFunction(0x44A8E0, hookable: true)]
 	public static partial void LoadTextParameter_BattleAction(byte index, bool isCharacterName);
 

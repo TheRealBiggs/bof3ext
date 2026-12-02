@@ -2,10 +2,10 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Gui {
+public static partial class Gui {
 	public struct UiPart {
 		public sbyte X;
 		public sbyte Y;

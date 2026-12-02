@@ -2,10 +2,10 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Battle {
+public static partial class Battle {
 	public struct StatModifiers {
 		public byte Power;
 		public byte Defence;

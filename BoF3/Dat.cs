@@ -2,10 +2,10 @@
 
 using BoF3Ext.Generators;
 
-namespace BoF3Ext.Game;
+namespace BoF3;
 
 
-static partial class Dat {
+public static partial class Dat {
 	public struct EnemyLootInfo {
 		public byte ItemId;
 		public byte ItemType;

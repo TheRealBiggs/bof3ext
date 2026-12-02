@@ -18,7 +18,7 @@ class InputManager : Singleton<InputManager> {
 	}
 
 	public record struct Binding(
-		Game.Input.Buttons Button,
+		BoF3.Input.Buttons Button,
 		Key Key = Key.Unknown,
 		ButtonName GamepadButton = ButtonName.Unknown,
 		Axis GamepadAxis = Axis.None,
@@ -27,9 +27,9 @@ class InputManager : Singleton<InputManager> {
 	);
 
 
-	public Game.Input.Buttons HeldButtons => heldButtons;
-	public Game.Input.Buttons PressedButtons => pressedButtons;
-	public Game.Input.Buttons ReleasedButtons => releasedButtons;
+	public BoF3.Input.Buttons HeldButtons => heldButtons;
+	public BoF3.Input.Buttons PressedButtons => pressedButtons;
+	public BoF3.Input.Buttons ReleasedButtons => releasedButtons;
 	public ReadOnlySpan<Binding> Bindings => bindings;
 
 
@@ -37,35 +37,35 @@ class InputManager : Singleton<InputManager> {
 	IGamepad? gamepad;
 	bool focused = true;
 
-	Game.Input.Buttons heldButtons;
-	Game.Input.Buttons pressedButtons;
-	Game.Input.Buttons releasedButtons;
+	BoF3.Input.Buttons heldButtons;
+	BoF3.Input.Buttons pressedButtons;
+	BoF3.Input.Buttons releasedButtons;
 
 	Binding[] bindings = [
-		new(Game.Input.Buttons.DPadUp, Key.Up, ButtonName.DPadUp, Axis.LeftStickY, -1f),
-		new(Game.Input.Buttons.DPadRight, Key.Right, ButtonName.DPadRight, Axis.LeftStickX, 1f),
-		new(Game.Input.Buttons.DPadDown, Key.Down, ButtonName.DPadDown, Axis.LeftStickY, 1f),
-		new(Game.Input.Buttons.DPadLeft, Key.Left, ButtonName.DPadLeft, Axis.LeftStickX, -1f),
+		new(BoF3.Input.Buttons.DPadUp, Key.Up, ButtonName.DPadUp, Axis.LeftStickY, -1f),
+		new(BoF3.Input.Buttons.DPadRight, Key.Right, ButtonName.DPadRight, Axis.LeftStickX, 1f),
+		new(BoF3.Input.Buttons.DPadDown, Key.Down, ButtonName.DPadDown, Axis.LeftStickY, 1f),
+		new(BoF3.Input.Buttons.DPadLeft, Key.Left, ButtonName.DPadLeft, Axis.LeftStickX, -1f),
 
-		new(Game.Input.Buttons.Cross, Key.X, ButtonName.A),
-		new(Game.Input.Buttons.Circle, Key.C, ButtonName.B),
-		new(Game.Input.Buttons.Triangle, Key.S, ButtonName.Y),
-		new(Game.Input.Buttons.Square, Key.Z, ButtonName.X),
+		new(BoF3.Input.Buttons.Cross, Key.X, ButtonName.A),
+		new(BoF3.Input.Buttons.Circle, Key.C, ButtonName.B),
+		new(BoF3.Input.Buttons.Triangle, Key.S, ButtonName.Y),
+		new(BoF3.Input.Buttons.Square, Key.Z, ButtonName.X),
 
-		new(Game.Input.Buttons.L1, Key.A, ButtonName.LeftBumper),
-		new(Game.Input.Buttons.R1, Key.D, ButtonName.RightBumper),
-		new(Game.Input.Buttons.L2, Key.Q, ButtonName.Unknown, Axis.LeftTrigger, 1f, 0f),
-		new(Game.Input.Buttons.R2, Key.E, ButtonName.Unknown, Axis.RightTrigger, 1f, 0f),
+		new(BoF3.Input.Buttons.L1, Key.A, ButtonName.LeftBumper),
+		new(BoF3.Input.Buttons.R1, Key.D, ButtonName.RightBumper),
+		new(BoF3.Input.Buttons.L2, Key.Q, ButtonName.Unknown, Axis.LeftTrigger, 1f, 0f),
+		new(BoF3.Input.Buttons.R2, Key.E, ButtonName.Unknown, Axis.RightTrigger, 1f, 0f),
 
-		new(Game.Input.Buttons.Select, Key.Space, ButtonName.Back),
-		new(Game.Input.Buttons.Start, Key.Enter, ButtonName.Start),
+		new(BoF3.Input.Buttons.Select, Key.Space, ButtonName.Back),
+		new(BoF3.Input.Buttons.Start, Key.Enter, ButtonName.Start),
 
-		new(Game.Input.Buttons.L3, Key.Unknown, ButtonName.LeftStick),
-		new(Game.Input.Buttons.R3, Key.Unknown, ButtonName.RightStick),
+		new(BoF3.Input.Buttons.L3, Key.Unknown, ButtonName.LeftStick),
+		new(BoF3.Input.Buttons.R3, Key.Unknown, ButtonName.RightStick),
 
 		// Additional keyboard bindings
-		new(Game.Input.Buttons.Triangle, Key.Escape),
-		new(Game.Input.Buttons.Circle, Key.ShiftRight)
+		new(BoF3.Input.Buttons.Triangle, Key.Escape),
+		new(BoF3.Input.Buttons.Circle, Key.ShiftRight)
 	];
 
 
@@ -120,7 +120,7 @@ class InputManager : Singleton<InputManager> {
 		return null;
 	}
 
-	Game.Input.Buttons ReadButtons() {
+	BoF3.Input.Buttons ReadButtons() {
 		if (input == null || !focused)
 			return 0;
 
@@ -138,7 +138,7 @@ class InputManager : Singleton<InputManager> {
 			break;
 		}
 
-		Game.Input.Buttons buttons = 0;
+		BoF3.Input.Buttons buttons = 0;
 
 		foreach (var binding in bindings) {
 			var held = binding.Key != Key.Unknown

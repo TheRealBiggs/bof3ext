@@ -29,9 +29,9 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 	uint atlasTexId;
 	int cellWidth;
 	int cellHeight;
-	readonly Dictionary<ushort, Vec4f> glyphMap = [];
+	readonly Dictionary<ushort, Maths.Vec4f> glyphMap = [];
 	uint glyphAdvance;
-	Vec4f zero = new();
+	Maths.Vec4f zero = new();
 
 
 	public bool Initialise() {
@@ -216,8 +216,8 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 		return true;
 	}
 
-	public Vec4f GetGlyphUv(ushort charCode) {
-		if (glyphMap.TryGetValue(charCode, out Vec4f value))
+	public Maths.Vec4f GetGlyphUv(ushort charCode) {
+		if (glyphMap.TryGetValue(charCode, out Maths.Vec4f value))
 			return value;
 
 		return zero;
