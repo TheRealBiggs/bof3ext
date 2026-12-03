@@ -424,15 +424,11 @@ class TextManager : Singleton<TextManager> {
 							break;
 						}
 
-						case "UNK5F":
-							stream.WriteByte(0x5F);
-							break;
-
 						default:
 							if (tag.StartsWith("SYM")) {
 								var val = Byte.Parse(tag[3..], System.Globalization.NumberStyles.HexNumber);
 
-								stream.WriteByte(val);
+								stream.WriteByte((byte)(val - 0x64));
 							} else
 								throw new InvalidDataException($"Unknown tag '{tag}'");
 

@@ -100,6 +100,9 @@ public static partial class Text {
 	[GameVariable(0x7DEE50, isPointer: true)]
 	public static partial GameString DialogueCursor { set; }
 
+	[GameVariable(0x7DEE5C)]
+	public static partial short DialogueDrawX { get; set; }
+
 	[GameVariable(0x7DEE60)]
 	public static partial short DialogueTextX { get; set; }
 

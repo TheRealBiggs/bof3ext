@@ -29,24 +29,12 @@ static partial class Gui {
 			|| (BoF3.World.FieldStateFlags & 0x4000) != 0;
 		var mappings = BoF3.Input.CurrentButtonMappings;
 
-
-		static (ushort glyph, BoF3.Render.TextColour colour) GetButton(BoF3.Input.Buttons button)
-			=> button switch {
-				BoF3.Input.Buttons.Circle => (TextManager.EncodeCharacter('◯'), BoF3.Render.TextColour.LightRed),
-				BoF3.Input.Buttons.Cross => (TextManager.EncodeCharacter('☓'), BoF3.Render.TextColour.PeriwinkleBlue),
-				BoF3.Input.Buttons.Square => (TextManager.EncodeCharacter('⬜'), BoF3.Render.TextColour.Pink),
-				BoF3.Input.Buttons.Triangle => (TextManager.EncodeCharacter('△'), BoF3.Render.TextColour.Green),
-				BoF3.Input.Buttons.L1 => (TextManager.EncodeCharacter('⮪'), BoF3.Render.TextColour.White),
-				BoF3.Input.Buttons.R1 => (TextManager.EncodeCharacter('⮫'), BoF3.Render.TextColour.White),
-				BoF3.Input.Buttons.Start => (TextManager.EncodeCharacter('▭'), BoF3.Render.TextColour.White),
-				_ => ('?', BoF3.Render.TextColour.White)
-			};
-
 		static unsafe void DrawAction(bool disabled, BoF3.Input.Buttons btn, uint textId, int x, int y) {
 			btn &= ~(BoF3.Input.Buttons.L2 | BoF3.Input.Buttons.R2);
-			var (glyph, colour) = GetButton(btn);
+			var (glyphChar, colour) = RendererHelpers.GetButton(btn);
+			var glyph = TextManager.EncodeCharacter(glyphChar);
 
-			ushort* glyphBuf = stackalloc ushort[1];
+			ushort * glyphBuf = stackalloc ushort[1];
 			glyphBuf[0] = glyph;
 
 			RendererHelpers.DrawString(

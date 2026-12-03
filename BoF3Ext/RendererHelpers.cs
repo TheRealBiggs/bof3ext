@@ -368,6 +368,34 @@ static class RendererHelpers {
 
 					continue;
 				}
+
+				case 0x1C:
+				case 0x1D:
+				case 0x1E:
+				case 0x1F: {
+					Span<BoF3.Input.ButtonMappingId> ACTIONS = [
+						BoF3.Input.ButtonMappingId.Move,
+						BoF3.Input.ButtonMappingId.Confirm,
+						BoF3.Input.ButtonMappingId.Action,
+						BoF3.Input.ButtonMappingId.Menu
+					];
+
+					var btn = BoF3.Input.CurrentButtonMappings[(int)ACTIONS[charCode - 0x1C]];
+					btn &= ~(BoF3.Input.Buttons.L2 | BoF3.Input.Buttons.R2);
+
+					var (btnGlyph, btnColour) = GetButton(btn);
+
+					ref var prim = ref GetPrim<PsyQ.PC_GLYPH>();
+					prim.CharCode = btnGlyph;
+
+					BoF3.Render.DrawGlyph(
+						x, y, glyphWidth, glyphHeight, 0, 0, (ushort)(((byte)btnColour & 0xF) | 0x7800)
+					);
+
+					x = (short)(x + advance);
+
+					continue;
+				}
 			}
 
 			if ((charCode & 0x80) != 0)
@@ -376,8 +404,7 @@ static class RendererHelpers {
 			if (charCode == '‡') {
 				x += 4;
 				RendererHelpers.DrawTextureFrame(Renderer.Instance.ExTextureId, new(0, 0, 1, 1), x, y, 12, 12);
-			}
-			else if (charCode != ' ') {
+			} else if (charCode != ' ') {
 				ref var prim = ref GetPrim<PsyQ.PC_GLYPH>();
 				prim.CharCode = charCode;
 
@@ -395,4 +422,16 @@ static class RendererHelpers {
 	) {
 		DrawString(ref x, ref y, x, colour, len, text, glyphWidth, glyphHeight, 0);
 	}
+
+	public static (char glyph, BoF3.Render.TextColour colour)GetButton(BoF3.Input.Buttons button)
+		=> button switch {
+			BoF3.Input.Buttons.Circle => ('◯', BoF3.Render.TextColour.LightRed),
+			BoF3.Input.Buttons.Cross => ('☓', BoF3.Render.TextColour.PeriwinkleBlue),
+			BoF3.Input.Buttons.Square => ('⬜', BoF3.Render.TextColour.Pink),
+			BoF3.Input.Buttons.Triangle => ('△', BoF3.Render.TextColour.Green),
+			BoF3.Input.Buttons.L1 => ('⮪', BoF3.Render.TextColour.White),
+			BoF3.Input.Buttons.R1 => ('⮫', BoF3.Render.TextColour.White),
+			BoF3.Input.Buttons.Start => ('▭', BoF3.Render.TextColour.White),
+			_ => ('?', BoF3.Render.TextColour.White)
+		};
 }

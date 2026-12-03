@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 
 using unsafe GetWhelpBreathSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, BoF3.GameString, nuint, nint>;
 using unsafe GetBattleLearnedSkillNameFixSig = delegate* unmanaged[Cdecl]<void>;
+using unsafe DialogueDrawButtonGlyphFixSig =
+	delegate* unmanaged[Cdecl]<short, short, BoF3.Render.TextColour, byte, BoF3.GameString, nint>;
 using unsafe PrintLevelUpSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, nint, BoF3.GameString, int>;
 
 namespace BoF3Ext.Patches;
@@ -36,6 +38,18 @@ static class Text {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe nint DialogueDrawButtonGlyphFix(
+		short x, short y, BoF3.Render.TextColour colour, byte length, BoF3.GameString text
+	) {
+		var result = BoF3.Render.DrawStringNormal(x, y, colour, length, text);
+
+		if (*text.Pointer is >= 0x1C and <= 0x1F)
+			BoF3.Text.DialogueDrawX += (short)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
+
+		return result;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe int PrintLevelUpSkillNameFix(nint buffer, nint format, BoF3.GameString name) {
 		var id = (uint)name.Pointer - (uint)Unsafe.AsPointer(ref BoF3.Skill.SkillDatas[0]);
 		id /= (uint)Unsafe.SizeOf<BoF3.Skill.SkillData>();
@@ -54,6 +68,7 @@ static class Text {
 	public static unsafe void Apply() {
 		ProtectedMemory.WriteCall(0x42FED7, (GetBattleLearnedSkillNameFixSig)(&GetBattleLearnedSkillNameFix), 73);
 		ProtectedMemory.WriteCall(0x438CE6, (GetWhelpBreathSkillNameFixSig)(&GetWhelpBreathSkillNameFix));
+		ProtectedMemory.WriteCall(0x497A22, (DialogueDrawButtonGlyphFixSig)(&DialogueDrawButtonGlyphFix));
 		ProtectedMemory.WriteCall(0x598246, (PrintLevelUpSkillNameFixSig)(&PrintLevelUpSkillNameFix));
 		ProtectedMemory.WriteCall(0x5982A9, (PrintLevelUpSkillNameFixSig)(&PrintLevelUpSkillNameFix));
 
