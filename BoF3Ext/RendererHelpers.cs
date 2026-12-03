@@ -373,7 +373,11 @@ static class RendererHelpers {
 			if ((charCode & 0x80) != 0)
 				charCode = (ushort)(((charCode & 0x7F) << 8) | *p++);
 
-			if (charCode != ' ') {
+			if (charCode == '‡') {
+				x += 4;
+				RendererHelpers.DrawTextureFrame(Renderer.Instance.ExTextureId, new(0, 0, 1, 1), x, y, 12, 12);
+			}
+			else if (charCode != ' ') {
 				ref var prim = ref GetPrim<PsyQ.PC_GLYPH>();
 				prim.CharCode = charCode;
 

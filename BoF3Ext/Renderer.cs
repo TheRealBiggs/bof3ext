@@ -41,6 +41,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	public static readonly Maths.Vec4b White = new(255, 255, 255, 255);
 
 
+	public uint ExTextureId => exTextureId;
 	public uint LocationNameBgTextureId => locationNameBgTextureId;
 	public uint DialogueBorderTextureId => dialogueBorderTextureId;
 
@@ -55,7 +56,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	ShaderProgram basicShader = null!, psxShader = null!, replacedTextureShader = null!, textShader = null!;
 	uint fbo, rto, vao, vbo, ebo;
 	uint uboProj, uboScaleAndOffset, ssboTPages;
-	uint locationNameBgTextureId, dialogueBorderTextureId, ditherTextureId;
+	uint exTextureId, locationNameBgTextureId, dialogueBorderTextureId, ditherTextureId;
 	GL gl = null!;
 
 
@@ -74,6 +75,12 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		uboProj = gl.GenBuffer();
 		uboScaleAndOffset = gl.GenBuffer();
 		ssboTPages = gl.GenBuffer();
+
+		if (!LoadTexture("ex.png", out exTextureId))
+			return false;
+
+		if (!LoadTexture("location_name_bg.png", out locationNameBgTextureId))
+			return false;
 
 		if (!LoadTexture("location_name_bg.png", out locationNameBgTextureId))
 			return false;
