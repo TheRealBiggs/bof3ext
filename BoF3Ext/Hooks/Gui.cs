@@ -85,7 +85,7 @@ static partial class Gui {
 
 			textMgr.TryGetCompassText(textId, out var text);
 
-			var glyphWidth = (short)Math.Floor(63.0f / Math.Max(7, textMgr.CompassTextMaxLength));
+			var glyphWidth = (short)Math.Floor(64.0f / textMgr.CompassTextMaxLength);
 
 			RendererHelpers.DrawString(
 				(short)(x + 20),
@@ -99,9 +99,9 @@ static partial class Gui {
 		}
 
 
-		DrawAction(enterDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Confirm], 0, x + 52, y + 7);
-		DrawAction(guideDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Action], 1, x + 52, y + 15);
-		DrawAction(campDisabled, BoF3.Input.Buttons.Start, 2, x + 52, y + 23);
+		DrawAction(enterDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Confirm], 0, x + 50, y + 7);
+		DrawAction(guideDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Action], 1, x + 50, y + 15);
+		DrawAction(campDisabled, BoF3.Input.Buttons.Start, 2, x + 50, y + 23);
 
 		BoF3.Gui.DrawOverworldCompassNeedle((short)(x + 24), (short)(y + 24));
 	}
