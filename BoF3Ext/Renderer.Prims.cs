@@ -689,8 +689,8 @@ partial class Renderer {
 
 		float x1 = p.Vert1.X;
 		float y1 = p.Vert1.Y - (2.0f * sy);
-		float x2 = p.Vert1.X + glyphMgr.CellWidth / GlyphManager.FONT_SCALE * sx;
-		float y2 = p.Vert1.Y - (2.0f * sy) + glyphMgr.CellHeight / GlyphManager.FONT_SCALE * sy;
+		float x2 = p.Vert1.X + GlyphManager.CELL_SIZE / GlyphManager.FONT_SCALE * sx;
+		float y2 = p.Vert1.Y - (2.0f * sy) + GlyphManager.CELL_SIZE / GlyphManager.FONT_SCALE * sy;
 		float z = 0.99000001f;
 
 		var tx1 = glyphUv.X;

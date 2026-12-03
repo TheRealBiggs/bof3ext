@@ -79,6 +79,12 @@ public static partial class Text {
 	[GameVariable(0x66B36C, arrayLength: 4)]
 	public static partial Span<GameString> SkillNoteSortTexts { get; set; }
 
+	[GameVariable(0x66B4A0, arrayLength: 6)]
+	public static partial Span<byte> ShopItemCostFormat { get; set; }
+
+	[GameVariable(0x66B4A8, arrayLength: 6)]
+	public static partial Span<byte> ShopTotalCostFormat { get; set; }
+
 	[GameVariable(0x66B58C, arrayLength: 5)]
 	public static partial Span<GameString> BattleInventoryCategoryTexts { get; set; }
 

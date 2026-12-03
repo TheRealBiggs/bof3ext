@@ -119,6 +119,16 @@ static class Text {
 
 		BoF3.Text.ZennyGlyph = TextManager.EncodeCharacter('ƶ');
 
+		// Shop cost format strings
+		var itemCostFormat = BoF3.Text.ShopItemCostFormat;
+		var totalCostFormat = BoF3.Text.ShopTotalCostFormat;
+
+		Unsafe.WriteUnaligned(ref itemCostFormat[3], TextManager.EncodeCharacter('ƶ'));
+		itemCostFormat[5] = 0;
+
+		Unsafe.WriteUnaligned(ref totalCostFormat[3], TextManager.EncodeCharacter('ƶ'));
+		totalCostFormat[5] = 0;
+
 		// Master window category text
 		if (textMgr.TryGetMasterText(out var masterText))
 			new Span<byte>(masterText.GameString.Pointer, masterText.ByteCount + 1).CopyTo(BoF3.Text.MasterTitleText);

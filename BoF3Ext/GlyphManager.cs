@@ -10,16 +10,14 @@ namespace BoF3Ext;
 
 unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 	public const float FONT_SCALE = 4f;
+	public const int CELL_SIZE = 64;
 
 	const int FONT_SIZE = (int)(10 * FONT_SCALE);
-	const int CELL_SIZE = 64;
 	const int TEXTURE_SIZE = 2048;
 	const int SDF_SPREAD = 4;
 
 
 	public uint TextureId => atlasTexId;
-	public int CellWidth => cellWidth;
-	public int CellHeight => cellHeight;
 	public float ScaledGlyphAdvance => glyphAdvance / 64f / FONT_SCALE;
 
 
@@ -27,8 +25,6 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 	nint ft;
 	FreeType.Face* face;
 	uint atlasTexId;
-	int cellWidth;
-	int cellHeight;
 	readonly Dictionary<ushort, Maths.Vec4f> glyphMap = [];
 	uint glyphAdvance;
 	Maths.Vec4f zero = new();
@@ -43,7 +39,7 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 			return false;
 		}
 
-		if ((err = FreeType.FT_New_Face(ft, ".\\NewData\\Fonts\\SimplyMono-Book.ttf", 0, out face)) != 0) {
+		if ((err = FreeType.FT_New_Face(ft, "./NewData/Fonts/SimplyMono-Book.ttf", 0, out face)) != 0) {
 			Console.WriteErrorLine($"Error loading font! Error code: {err}");
 
 			return false;
@@ -94,11 +90,8 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 				empty
 			);
 
-			cellWidth = CELL_SIZE;
-			cellHeight = CELL_SIZE;
-
-			var cols = (int)Math.Floor((float)TEXTURE_SIZE / cellWidth);
-			var rows = (int)Math.Floor((float)TEXTURE_SIZE / cellHeight);
+			var cols = (int)Math.Floor((float)TEXTURE_SIZE / CELL_SIZE);
+			var rows = (int)Math.Floor((float)TEXTURE_SIZE / CELL_SIZE);
 
 			int x = 0;
 			int y = 0;
@@ -114,8 +107,8 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 				gl.TexSubImage2D(
 					TextureTarget.Texture2D,
 					0,
-					x * cellWidth + face->Glyph->BitmapLeft + SDF_SPREAD,
-					y * cellHeight + (cellHeight - face->Glyph->BitmapTop) - (cellHeight - 2 - FONT_SIZE) + SDF_SPREAD,
+					x * CELL_SIZE + face->Glyph->BitmapLeft + SDF_SPREAD,
+					y * CELL_SIZE + (CELL_SIZE - face->Glyph->BitmapTop) - (CELL_SIZE - 2 - FONT_SIZE) + SDF_SPREAD,
 					face->Glyph->Bitmap.Width,
 					face->Glyph->Bitmap.Rows,
 					PixelFormat.Red,
@@ -124,10 +117,10 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 				);
 
 				glyphMap[(ushort)charCode] = new(
-					x * cellWidth / (float)TEXTURE_SIZE,
-					y * cellHeight / (float)TEXTURE_SIZE,
-					(x + 1) * cellWidth / (float)TEXTURE_SIZE,
-					(y + 1) * cellHeight / (float)TEXTURE_SIZE
+					x * CELL_SIZE / (float)TEXTURE_SIZE,
+					y * CELL_SIZE / (float)TEXTURE_SIZE,
+					(x + 1) * CELL_SIZE / (float)TEXTURE_SIZE,
+					(y + 1) * CELL_SIZE / (float)TEXTURE_SIZE
 				);
 
 				x++;
@@ -140,6 +133,47 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 				charCode = FreeType.FT_Get_Next_Char(face, charCode, out glyphId);
 			}
 
+			gl.GetInteger(GetPName.UnpackRowLength, out int rowLength);
+
+			// Zenny glyph
+			TextureImage image;
+
+			try {
+				image = TextureImage.Load("NewData/Fonts/zenny_sdf.png", greyscale: true);
+			} catch(Exception e) {
+				Console.WriteErrorLine($"Failed to load zenny SDF image: {e.Message}");
+
+				return false;
+			}
+
+			gl.PixelStore(PixelStoreParameter.UnpackRowLength, CELL_SIZE);
+
+			gl.TexSubImage2D(
+					TextureTarget.Texture2D,
+					0,
+					x * CELL_SIZE,
+					y * CELL_SIZE,
+					CELL_SIZE,
+					CELL_SIZE,
+					PixelFormat.Red,
+					PixelType.UnsignedByte,
+					image.Data
+				);
+
+			glyphMap['ƶ'] = new(
+				(x * CELL_SIZE + 4) / (float)TEXTURE_SIZE,
+				(y * CELL_SIZE + 4) / (float)TEXTURE_SIZE,
+				((x + 1) * CELL_SIZE - 4) / (float)TEXTURE_SIZE,
+				((y + 1) * CELL_SIZE - 4) / (float)TEXTURE_SIZE
+			);
+
+			x++;
+
+			if (x >= cols) {
+				x = 0;
+				y++;
+			}
+
 			ReadOnlySpan<ushort> BUTTON_CHAR_CODES = [
 				'◯', '☓', '⬜', '△',
 				'⮪', 0, '⮫', 0,
@@ -147,9 +181,8 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 			];
 
 			// Button glyphs
-			TextureImage image;
 			try {
-				image = TextureImage.Load("NewData\\Fonts\\buttons_sdf_psx.png", greyscale: true);
+				image = TextureImage.Load("NewData/Fonts/buttons_sdf_psx.png", greyscale: true);
 			} catch (Exception e) {
 				Console.WriteErrorLine($"Failed to load button SDF image: {e.Message}");
 
@@ -160,7 +193,6 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 			var height = image.Height;
 			var srcCols = width / CELL_SIZE;
 
-			gl.GetInteger(GetPName.UnpackRowLength, out int rowLength);
 			gl.PixelStore(PixelStoreParameter.UnpackRowLength, width);
 
 			for (var i = 0; i < BUTTON_CHAR_CODES.Length; i++) {
@@ -175,8 +207,8 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 				gl.TexSubImage2D(
 					TextureTarget.Texture2D,
 					0,
-					x * cellWidth,
-					y * cellHeight,
+					x * CELL_SIZE,
+					y * CELL_SIZE,
 					CELL_SIZE,
 					CELL_SIZE,
 					PixelFormat.Red,
@@ -185,10 +217,10 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 				);
 
 				glyphMap[btnCharCode] = new(
-					(x * cellWidth + 4) / (float)TEXTURE_SIZE,
-					(y * cellHeight + 4) / (float)TEXTURE_SIZE,
-					((x + 1) * cellWidth - 4) / (float)TEXTURE_SIZE,
-					((y + 1) * cellHeight - 4) / (float)TEXTURE_SIZE
+					(x * CELL_SIZE + 4) / (float)TEXTURE_SIZE,
+					(y * CELL_SIZE + 4) / (float)TEXTURE_SIZE,
+					((x + 1) * CELL_SIZE - 4) / (float)TEXTURE_SIZE,
+					((y + 1) * CELL_SIZE - 4) / (float)TEXTURE_SIZE
 				);
 
 				x++;
