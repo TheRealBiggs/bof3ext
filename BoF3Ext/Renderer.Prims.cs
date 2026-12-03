@@ -114,8 +114,12 @@ partial class Renderer {
 		var v4 = p.Vert4;
 
 		// Widescreen fix for fullscreen rects
-		if (v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
-			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240) {
+		var fullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
+			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240;
+		var nearlyFullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 319 && v2.Y == 0
+			&& v3.X == 0 && v3.Y == 239 && v4.X == 319 && v4.Y == 239;
+
+		if (fullscreen || nearlyFullscreen) {
 			var cfgMgr = ConfigManager.Instance;
 			var left = -cfgMgr.HalfRenderWidthDiff;
 			var right = cfgMgr.ScaledRenderWidth + left;
@@ -337,8 +341,12 @@ partial class Renderer {
 		var v4 = p.Vert4;
 
 		// Widescreen fix for fullscreen rects
-		if (v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
-			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240) {
+		var fullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
+			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240;
+		var nearlyFullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 319 && v2.Y == 0
+			&& v3.X == 0 && v3.Y == 239 && v4.X == 319 && v4.Y == 239;
+
+		if (fullscreen || nearlyFullscreen) {
 			var cfgMgr = ConfigManager.Instance;
 			var left = -cfgMgr.HalfRenderWidthDiff;
 			var right = cfgMgr.ScaledRenderWidth + left;
@@ -531,7 +539,10 @@ partial class Renderer {
 		var h = (int)p.Size.Y;
 
 		// Widescreen fix for fullscreen rects
-		if (x == 0 && y == 0 && w == 320 && h == 240) {
+		var fullscreen = x == 0 && y == 0 && w == 320 && h == 240;
+		var nearlyFullscreen = x == 0 && y == 0 && w == 319 && h == 239;
+
+		if (fullscreen || nearlyFullscreen) {
 			var cfgMgr = ConfigManager.Instance;
 
 			x = -cfgMgr.HalfRenderWidthDiff;
