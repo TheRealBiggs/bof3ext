@@ -64,6 +64,16 @@ static class Text {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void RestartDialogueHook() {
+		BoF3.Text.OriginalRestartDialogue();
+
+		if (TextManager.Instance.TryGetDialogue(BoF3.World.CurrentAreaId, BoF3.Text.DialogueIndex, out var text)) {
+			BoF3.Text.DialoguePage = text.GameString;
+			BoF3.Text.DialogueCursor = text.GameString;
+		}
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadItemNameHook(byte index, byte type) {
 		var textMgr = TextManager.Instance;
 
@@ -173,6 +183,7 @@ static class Text {
 		BoF3.Text.HookLoadTextParameter_BattleAction(&LoadTextParameter_BattleActionHook);
 		BoF3.Text.HookLoadTextParameter_EnemyName(&LoadTextParameter_EnemyNameHook);
 		BoF3.Text.HookGetText(&GetTextHook);
+		BoF3.Text.HookRestartDialogue(&RestartDialogueHook);
 		BoF3.Text.HookLoadDialogue(&LoadDialogueHook);
 		BoF3.Text.HookLoadItemName(&LoadItemNameHook);
 		BoF3.Text.HookGetStringLength(&GetStringLengthHook);

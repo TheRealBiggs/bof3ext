@@ -21,6 +21,9 @@ public static partial class Text {
 	[GameFunction(0x497770)]
 	public static partial void InitialiseDialogue();
 
+	[GameFunction(0x498280, hookable: true)]
+	public static partial void RestartDialogue();
+
 	[GameFunction(0x4B58F0, hookable: true)]
 	public static partial void LoadItemName(byte index, byte type);
 
