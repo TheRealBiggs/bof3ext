@@ -316,11 +316,16 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 		if (previous != null) {
 			foreach (var sound in previous.Sounds) {
 				for (int i = 0; i < channels.Length; i++) {
-					if (channels[i] == sound)
+					if (channels[i] == sound) {
+						Pause(sound);
 						channels[i] = -1;
+					}
 				}
 
-				UnloadSound(sound);
+				if (IsPlaying(sound) && sounds.TryGetValue(sound, out var entry))
+					entry.AutoRelease = true;
+				else
+					UnloadSound(sound);
 			}
 		}
 
