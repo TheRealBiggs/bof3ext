@@ -2,11 +2,11 @@
   "window": {
     // Display width of window client area in pixels.
     // Use a multiple of 320 and keep a 4:3 ratio with height for pixel-perfect scaling.
-    "width": 1600,
+    "width": 1280,
 
     // Display height of window client area in pixels.
     // Use a multiple of 240 and keep a 3:4 ratio with width for pixel-perfect scaling.
-    "height": 960
+    "height": 720
   },
 
   "render": {
