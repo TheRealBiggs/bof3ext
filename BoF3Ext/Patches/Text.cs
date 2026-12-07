@@ -100,6 +100,9 @@ static class Text {
 		// Fix item count format string
 		BoF3.Text.ItemCountFormat[0] = (byte)'x'; // *%2d -> x%2d
 
+		// Fix enlarged text (text effect 3)
+		ProtectedMemory.Write(0x49883F, (byte)0);
+
 		var textMgr = TextManager.Instance;
 
 		// Item category texts
