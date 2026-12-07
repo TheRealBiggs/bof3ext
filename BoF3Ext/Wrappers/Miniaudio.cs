@@ -45,9 +45,21 @@ static unsafe partial class Miniaudio {
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial uint IsPlaying(Sound* sound);
 
-	[LibraryImport("miniaudio", EntryPoint = "ma_sound_at_end")]
+	[LibraryImport("miniaudio", EntryPoint = "miniaudio_at_end")]
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial uint AtEnd(Sound* sound);
+
+	[LibraryImport("miniaudio", EntryPoint = "miniaudio_set_adsr")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial int SetAdsr(Sound* sound, ushort adsr1, ushort adsr2);
+
+	[LibraryImport("miniaudio", EntryPoint = "miniaudio_key_on")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial void KeyOn(Sound* sound);
+
+	[LibraryImport("miniaudio", EntryPoint = "miniaudio_release_sound")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial void ReleaseSound(Sound* sound);
 
 	[LibraryImport("miniaudio", EntryPoint = "ma_sound_set_volume")]
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]

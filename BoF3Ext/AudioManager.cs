@@ -32,7 +32,7 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 		public Dictionary<int, VoiceProperties?[]> Effects { get; set; } = [];
 	}
 
-	record class VoiceProperties(int Left, int Right);
+	record class VoiceProperties(int Left, int Right, ushort? Adsr1 = null, ushort? Adsr2 = null);
 
 	[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 	[JsonSerializable(typeof(SoundBankProperties))]
@@ -309,7 +309,7 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 
 			var channel = (int)((command >> 8) & 0x1F) % channels.Length;
 			var sample = (byte)command;
-			Pause(channels[channel]);
+			ReleaseVoice(channels[channel]);
 			channels[channel] = -1;
 
 			if (sample == 0xFF)
@@ -327,7 +327,7 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 
 	public void StopLoopingSoundEffects() {
 		foreach (var sound in channels)
-			Pause(sound);
+			ReleaseVoice(sound);
 
 		Array.Fill(channels, -1);
 	}
@@ -356,7 +356,7 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 			foreach (var sound in previous.Voices) {
 				for (int i = 0; i < channels.Length; i++) {
 					if (channels[i] == sound) {
-						Pause(sound);
+						ReleaseVoice(sound);
 						channels[i] = -1;
 					}
 				}
@@ -391,7 +391,7 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 
 	public void StopAudio() {
 		foreach (var sound in channels)
-			Pause(sound);
+			ReleaseVoice(sound);
 
 		if (!sndUsesBgm) {
 			UnloadSound(sndSound);
@@ -490,6 +490,11 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 	}
 
 
+	void ReleaseVoice(int id) {
+		if (sounds.TryGetValue(id, out var sound))
+			Miniaudio.ReleaseSound(sound.Pointer);
+	}
+
 	void LoadSoundBankProperties(SoundBank bank, int index) {
 		if (Hooks.Dat.LoadingDatFileId == -1)
 			return;
@@ -514,6 +519,13 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 				sound.BaseGain = gain / 4096f;
 				Miniaudio.SetPan(sound.Pointer, pan);
 				Miniaudio.SetVolume(sound.Pointer, sound.BaseGain);
+
+				if (voice.Adsr1.HasValue && voice.Adsr2.HasValue) {
+					var err = Miniaudio.SetAdsr(sound.Pointer, voice.Adsr1.Value, voice.Adsr2.Value);
+
+					if (err != 0)
+						Console.WriteErrorLine($"Error initialising sound envelope: {err}");
+				}
 			}
 		}
 	}
@@ -607,6 +619,7 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 		if (loop && !SetupSoundLoop(sound, loopStart, loopEnd))
 			return false;
 
+		Miniaudio.KeyOn(sound);
 		Miniaudio.SetLooping(sound, loop ? 1u : 0u);
 		var frame = startTime > 0 ? (ulong)(startTime * Miniaudio.GetSampleRate(sound)) : 0;
 

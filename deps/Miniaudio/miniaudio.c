@@ -14,28 +14,147 @@
 #include <string.h>
 
 #include "xz/xz_config.h"
+#include "psx_adsr.h"
+
+
+typedef struct {
+	ma_node_base base;
+	ma_sound* sound;
+	PsxAdsr adsr;
+	uint32_t sample_rate;
+	uint32_t clock;
+	ma_uint32 command;
+	ma_uint32 finished;
+} MAEnvelope;
 
 typedef struct {
 	ma_sound sound;
 	ma_decoder decoder;
 	void* data;
-} MiniaudioSound;
+	MAEnvelope envelope;
+	ma_bool32 hasEnvelope;
+} MASound;
+
+
+static void process_envelope(ma_node* node, const float** input, ma_uint32* inputFrames, float** output, ma_uint32* outputFrames) {
+	MAEnvelope* env = (MAEnvelope*)node;
+	ma_uint32 cmd = ma_atomic_exchange_32(&env->command, 0);
+
+	if (cmd == 1) {
+		psx_adsr_key_on(&env->adsr);
+		env->clock = 0;
+	} else if (cmd == 2)
+		psx_adsr_key_off(&env->adsr);
+
+	ma_uint32 channels = ma_node_get_output_channels(node, 0);
+	ma_uint32 frames = *inputFrames < *outputFrames ? *inputFrames : *outputFrames;
+
+	for (ma_uint32 i = 0; i < frames; i++) {
+		float gain = env->adsr.level / 32768.0f;
+
+		for (ma_uint32 channel = 0; channel < channels; channel++)
+			output[0][i * channels + channel] = input[0][i * channels + channel] * gain;
+
+		env->clock += 44100;
+
+		while (env->clock >= env->sample_rate) {
+			psx_adsr_tick(&env->adsr);
+			env->clock -= env->sample_rate;
+		}
+	}
+
+	if (env->adsr.phase == ADSR_OFF) {
+		ma_sound_stop(env->sound);
+		ma_atomic_exchange_32(&env->finished, 1);
+	}
+
+	*inputFrames = frames;
+	*outputFrames = frames;
+}
+
+
+static const ma_node_vtable envelope_vtable = { process_envelope, NULL, 1, 1, 0 };
+
+
+ma_result miniaudio_set_adsr(ma_sound* value, ma_uint16 adsr1, ma_uint16 adsr2) {
+	MASound* sound = (MASound*)value;
+	MAEnvelope* env = &sound->envelope;
+	ma_engine* engine = ma_sound_get_engine(value);
+
+	if (!sound->hasEnvelope) {
+		ma_uint32 channels = ma_node_get_output_channels(value, 0);
+		ma_node_config cfg = ma_node_config_init();
+		cfg.vtable = &envelope_vtable;
+		cfg.pInputChannels = &channels;
+		cfg.pOutputChannels = &channels;
+		ma_result res = ma_node_init(ma_engine_get_node_graph(engine), &cfg, NULL, &env->base);
+
+		if (res != MA_SUCCESS)
+			return res;
+
+		env->sound = value;
+		env->sample_rate = ma_engine_get_sample_rate(engine);
+		env->adsr.phase = ADSR_OFF;
+		res = ma_node_attach_output_bus(env, 0, ma_node_graph_get_endpoint(ma_engine_get_node_graph(engine)), 0);
+
+		if (res == MA_SUCCESS)
+			res = ma_node_attach_output_bus(value, 0, env, 0);
+
+		if (res != MA_SUCCESS) {
+			ma_node_uninit(&env->base, NULL);
+			return res;
+		}
+
+		sound->hasEnvelope = MA_TRUE;
+	}
+
+	env->adsr.adsr1 = adsr1;
+	env->adsr.adsr2 = adsr2;
+
+	return MA_SUCCESS;
+}
+
+void miniaudio_key_on(ma_sound* value) {
+	MASound* sound = (MASound*)value;
+
+	if (sound->hasEnvelope) {
+		ma_atomic_exchange_32(&sound->envelope.finished, 0);
+		ma_atomic_exchange_32(&sound->envelope.command, 1);
+	}
+}
+
+void miniaudio_release_sound(ma_sound* value) {
+	MASound* sound = (MASound*)value;
+
+	if (sound->hasEnvelope)
+		ma_atomic_exchange_32(&sound->envelope.command, 2);
+	else
+		ma_sound_stop(value);
+}
+
+ma_bool32 miniaudio_at_end(ma_sound* value) {
+	MASound* sound = (MASound*)value;
+
+	return ma_sound_at_end(value) || (sound->hasEnvelope && ma_atomic_load_32(&sound->envelope.finished));
+}
 
 ma_result miniaudio_create_engine(ma_engine** engine) {
 	xz_crc32_init();
 	xz_crc64_init();
 
 	*engine = malloc(sizeof(ma_engine));
+
 	if (*engine == NULL)
 		return MA_OUT_OF_MEMORY;
 
-	ma_result result = ma_engine_init(NULL, *engine);
-	if (result != MA_SUCCESS) {
+	ma_result res = ma_engine_init(NULL, *engine);
+
+	if (res != MA_SUCCESS) {
 		free(*engine);
 		*engine = NULL;
 	}
 
-	return result;
+	return res;
 }
 
 void miniaudio_free_engine(ma_engine* engine) {
@@ -43,7 +162,7 @@ void miniaudio_free_engine(ma_engine* engine) {
 	free(engine);
 }
 
-static ma_result init_sound(ma_engine* engine, MiniaudioSound* sound, ma_result result, ma_sound** output) {
+static ma_result init_sound(ma_engine* engine, MASound* sound, ma_result result, ma_sound** output) {
 	if (result == MA_SUCCESS) {
 		result = ma_sound_init_from_data_source(
 			engine,
@@ -52,6 +171,7 @@ static ma_result init_sound(ma_engine* engine, MiniaudioSound* sound, ma_result 
 			NULL,
 			&sound->sound
 		);
+
 		if (result != MA_SUCCESS)
 			ma_decoder_uninit(&sound->decoder);
 	}
@@ -59,16 +179,19 @@ static ma_result init_sound(ma_engine* engine, MiniaudioSound* sound, ma_result 
 	if (result != MA_SUCCESS) {
 		free(sound->data);
 		free(sound);
+
 		return result;
 	}
 
 	*output = &sound->sound;
+
 	return MA_SUCCESS;
 }
 
 ma_result miniaudio_load_file(ma_engine* engine, const wchar_t* path, ma_sound** output) {
 	*output = NULL;
-	MiniaudioSound* sound = calloc(1, sizeof(MiniaudioSound));
+	MASound* sound = calloc(1, sizeof(MASound));
+
 	if (sound == NULL)
 		return MA_OUT_OF_MEMORY;
 
@@ -77,17 +200,21 @@ ma_result miniaudio_load_file(ma_engine* engine, const wchar_t* path, ma_sound**
 
 ma_result miniaudio_load_memory(ma_engine* engine, const void* data, size_t length, ma_sound** output) {
 	*output = NULL;
-	MiniaudioSound* sound = calloc(1, sizeof(MiniaudioSound));
+	MASound* sound = calloc(1, sizeof(MASound));
+
 	if (sound == NULL)
 		return MA_OUT_OF_MEMORY;
 
 	sound->data = malloc(length);
+
 	if (sound->data == NULL) {
 		free(sound);
+
 		return MA_OUT_OF_MEMORY;
 	}
 
 	memcpy(sound->data, data, length);
+
 	return init_sound(engine, sound, ma_decoder_init_memory(sound->data, length, NULL, &sound->decoder), output);
 }
 
@@ -107,6 +234,7 @@ static int read_xz_vli(const uint8_t** cursor, const uint8_t* end, uint64_t* val
 
 ma_result miniaudio_load_xz_memory(ma_engine* engine, const void* data, size_t length, ma_sound** output) {
 	*output = NULL;
+
 	const uint8_t* bytes = data;
 
 	if (length < 24 || bytes[length - 2] != 'Y' || bytes[length - 1] != 'Z')
@@ -114,12 +242,12 @@ ma_result miniaudio_load_xz_memory(ma_engine* engine, const void* data, size_t l
 
 	// The index records the uncompressed size of every block. Allocate once
 	// and let single-call decoding use the output itself as its dictionary.
-	uint64_t index_size = ((uint64_t)get_unaligned_le32(bytes + length - 8) + 1) * 4;
+	uint64_t indexSize = ((uint64_t)get_unaligned_le32(bytes + length - 8) + 1) * 4;
 
-	if (index_size < 8 || index_size > length - 24)
+	if (indexSize < 8 || indexSize > length - 24)
 		return MA_INVALID_DATA;
 
-	const uint8_t* cursor = bytes + length - 12 - (size_t)index_size;
+	const uint8_t* cursor = bytes + length - 12 - (size_t)indexSize;
 	const uint8_t* end = bytes + length - 16;
 	uint64_t count;
 	uint64_t size = 0;
@@ -128,27 +256,28 @@ ma_result miniaudio_load_xz_memory(ma_engine* engine, const void* data, size_t l
 		return MA_INVALID_DATA;
 
 	for (uint64_t i = 0; i < count; i++) {
-		uint64_t unpadded;
-		uint64_t uncompressed;
+		uint64_t unpad;
+		uint64_t uncomp;
 
-		if (!read_xz_vli(&cursor, end, &unpadded) || !read_xz_vli(&cursor, end, &uncompressed))
+		if (!read_xz_vli(&cursor, end, &unpad) || !read_xz_vli(&cursor, end, &uncomp))
 			return MA_INVALID_DATA;
 
-		if (uncompressed > SIZE_MAX - size)
+		if (uncomp > SIZE_MAX - size)
 			return MA_TOO_BIG;
 
-		size += uncompressed;
+		size += uncomp;
 	}
 
 	if (size == 0)
 		return MA_INVALID_DATA;
 
-	MiniaudioSound* sound = calloc(1, sizeof(MiniaudioSound));
+	MASound* sound = calloc(1, sizeof(MASound));
 	struct xz_dec* decoder = xz_dec_init(XZ_SINGLE, 0);
 
 	if (sound == NULL || decoder == NULL) {
 		free(sound);
 		xz_dec_end(decoder);
+
 		return MA_OUT_OF_MEMORY;
 	}
 
@@ -157,16 +286,18 @@ ma_result miniaudio_load_xz_memory(ma_engine* engine, const void* data, size_t l
 	if (sound->data == NULL) {
 		free(sound);
 		xz_dec_end(decoder);
+
 		return MA_OUT_OF_MEMORY;
 	}
 
-	struct xz_buf buffer = { bytes, 0, length, sound->data, 0, (size_t)size };
-	enum xz_ret result = xz_dec_run(decoder, &buffer);
+	struct xz_buf buf = { bytes, 0, length, sound->data, 0, (size_t)size };
+	enum xz_ret res = xz_dec_run(decoder, &buf);
 	xz_dec_end(decoder);
 
-	if (result != XZ_STREAM_END || buffer.out_pos != size || buffer.in_pos != length) {
+	if (res != XZ_STREAM_END || buf.out_pos != size || buf.in_pos != length) {
 		free(sound->data);
 		free(sound);
+
 		return MA_INVALID_DATA;
 	}
 
@@ -174,7 +305,11 @@ ma_result miniaudio_load_xz_memory(ma_engine* engine, const void* data, size_t l
 }
 
 void miniaudio_free_sound(ma_sound* value) {
-	MiniaudioSound* sound = (MiniaudioSound*)value;
+	MASound* sound = (MASound*)value;
+
+	if (sound->hasEnvelope)
+		ma_node_uninit(&sound->envelope.base, NULL);
+
 	ma_sound_uninit(&sound->sound);
 	ma_decoder_uninit(&sound->decoder);
 	free(sound->data);
@@ -182,7 +317,7 @@ void miniaudio_free_sound(ma_sound* value) {
 }
 
 void miniaudio_get_loop_points(ma_sound* value, ma_uint64* start, ma_uint64* end) {
-	MiniaudioSound* sound = (MiniaudioSound*)value;
+	MASound* sound = (MASound*)value;
 	*start = MA_UINT64_MAX;
 	*end = MA_UINT64_MAX;
 
@@ -219,5 +354,5 @@ ma_result miniaudio_set_loop_points(ma_sound* sound, ma_uint64 start, ma_uint64 
 }
 
 ma_uint32 miniaudio_get_sample_rate(ma_sound* sound) {
-	return ((MiniaudioSound*)sound)->decoder.outputSampleRate;
+	return ((MASound*)sound)->decoder.outputSampleRate;
 }
