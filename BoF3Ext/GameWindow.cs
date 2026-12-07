@@ -16,7 +16,8 @@ namespace BoF3Ext;
 
 
 class GameWindow : IDisposable {
-	IWindow window = null!;
+	readonly IWindow window;
+
 	IInputContext input = null!;
 	GL gl = null!;
 	bool rendering = false;
@@ -28,7 +29,7 @@ class GameWindow : IDisposable {
 	public GameWindow(Maths.Size size) {
 		var options = WindowOptions.Default with {
 			Size = new(size.Width, size.Height),
-			Title = "Breath of Fire III - OpenGL Renderer",
+			Title = "Breath of Fire III",
 			FramesPerSecond = 30,
 			UpdatesPerSecond = 1,
 			Samples = 0,
@@ -218,6 +219,10 @@ class GameWindow : IDisposable {
 			window.WindowState = window.WindowState == WindowState.Fullscreen
 				? WindowState.Normal
 				: WindowState.Fullscreen;
+
+			input.Mice[0].Cursor.CursorMode = window.WindowState == WindowState.Fullscreen
+				? CursorMode.Hidden
+				: CursorMode.Normal;
 #if DEBUG
 		} else if (key == Key.F5) {
 			TextManager.Instance.Initialise();
@@ -226,8 +231,8 @@ class GameWindow : IDisposable {
 			var size = window.FramebufferSize;
 			var pixels = new byte[size.X * size.Y * 4];
 
-			gl!.ReadBuffer(ReadBufferMode.Front);
-			gl!.ReadPixels(0, 0, (uint)size.X, (uint)size.Y, PixelFormat.Rgba, PixelType.UnsignedByte, pixels.AsSpan());
+			gl.ReadBuffer(ReadBufferMode.Front);
+			gl.ReadPixels(0, 0, (uint)size.X, (uint)size.Y, PixelFormat.Rgba, PixelType.UnsignedByte, pixels.AsSpan());
 
 			var stride = size.X * 4;
 			byte[] row = new byte[stride];
@@ -267,7 +272,7 @@ class GameWindow : IDisposable {
 		ref var currentDraw = ref PsyQ.PsyQ.DrawEnv;
 
 		if (currentDraw.R != draw.R || currentDraw.G != draw.G || currentDraw.B != draw.B)
-			gl!.ClearColor(draw.R / 255.0f, draw.G / 255.0f, draw.B / 255.0f, 1);
+			gl.ClearColor(draw.R / 255.0f, draw.G / 255.0f, draw.B / 255.0f, 1);
 
 		currentDraw = draw;
 	}
