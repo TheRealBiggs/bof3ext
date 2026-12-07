@@ -76,10 +76,35 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 	}
 
 	public int LoadSound(string filepath) {
-		if (Miniaudio.LoadFile(engine, filepath, out var sound) != 0)
-			return -1;
+		if (!Path.IsPathRooted(filepath)) {
+			var directory = Path.Combine("NewData/Audio", Path.GetDirectoryName(filepath) ?? "");
+			var name = Path.GetFileNameWithoutExtension(filepath);
+			var compressed = Path.Combine(directory, $"{name}.ogg.xz");
 
-		return AddSound(sound);
+			if (File.Exists(compressed)) {
+				var id = LoadSoundFile(compressed);
+
+				if (id != -1)
+					return id;
+			}
+
+			if (Directory.Exists(directory)) {
+				var files = Directory.GetFiles(directory, $"{name}.*");
+				Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+
+				foreach (var file in files) {
+					if (file.EndsWith(".xz", StringComparison.OrdinalIgnoreCase))
+						continue;
+
+					var id = LoadSoundFile(file);
+
+					if (id != -1)
+						return id;
+				}
+			}
+		}
+
+		return LoadSoundFile(filepath);
 	}
 
 	public int LoadSound(byte* data, nuint dataLen) {
@@ -356,13 +381,11 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 	}
 
 	public void LoadBgmFile(int id) {
-		var filename = $"BGM/{id:D3}.DAT";
-		var looping = File.Exists(filename);
+		var sound = LoadSound($"BGM/{id:D3}.DAT");
+		var looping = sound != -1;
 
 		if (!looping)
-			filename = $"BGM/{id:D3}N.DAT";
-
-		var sound = LoadSound(filename);
+			sound = LoadSound($"BGM/{id:D3}N.DAT");
 
 		if (sound == -1)
 			return;
@@ -473,6 +496,25 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 			Pause(bgmSound);
 			BgmId = 0xFF;
 		}
+	}
+
+	int LoadSoundFile(string filepath) {
+		Miniaudio.Sound* sound;
+
+		if (filepath.EndsWith(".ogg.xz", StringComparison.OrdinalIgnoreCase)) {
+			if (!File.Exists(filepath))
+				return -1;
+
+			var data = File.ReadAllBytes(filepath);
+
+			fixed (byte* ptr = data) {
+				if (Miniaudio.LoadXzMemory(engine, ptr, (nuint)data.Length, out sound) != 0)
+					return -1;
+			}
+		} else if (Miniaudio.LoadFile(engine, filepath, out sound) != 0)
+			return -1;
+
+		return AddSound(sound);
 	}
 
 	int AddSound(Miniaudio.Sound* sound) {

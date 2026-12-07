@@ -38,6 +38,27 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="miniaudio.c" />
+    <ClCompile Include="xz\xz_crc32.c">
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+    </ClCompile>
+    <ClCompile Include="xz\xz_crc64.c">
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+    </ClCompile>
+    <ClCompile Include="xz\xz_dec_lzma2.c">
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+    </ClCompile>
+    <ClCompile Include="xz\xz_dec_stream.c">
+      <Optimization>MaxSpeed</Optimization>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+    </ClCompile>
+    <ClInclude Include="xz\xz.h" />
+    <ClInclude Include="xz\xz_config.h" />
+    <ClInclude Include="xz\xz_lzma2.h" />
+    <ClInclude Include="xz\xz_private.h" />
+    <ClInclude Include="xz\xz_stream.h" />
     <ClInclude Include="$(MiniaudioSourceDir)miniaudio.h" />
     <ClInclude Include="$(StbSourceDir)stb_vorbis.c" />
   </ItemGroup>

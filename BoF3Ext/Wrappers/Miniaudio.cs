@@ -25,6 +25,10 @@ static unsafe partial class Miniaudio {
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial int LoadMemory(Engine* engine, void* data, nuint length, out Sound* sound);
 
+	[LibraryImport("miniaudio", EntryPoint = "miniaudio_load_xz_memory")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial int LoadXzMemory(Engine* engine, void* data, nuint length, out Sound* sound);
+
 	[LibraryImport("miniaudio", EntryPoint = "miniaudio_free_sound")]
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial void FreeSound(Sound* sound);
