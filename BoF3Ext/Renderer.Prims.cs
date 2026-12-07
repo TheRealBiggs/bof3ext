@@ -114,12 +114,12 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		var v4 = p.Vert4;
 
 		// Widescreen fix for fullscreen rects
-		var fullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
-			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240;
-		var nearlyFullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 319 && v2.Y == 0
-			&& v3.X == 0 && v3.Y == 239 && v4.X == 319 && v4.Y == 239;
+		var fullscreen = v1.X == 0 && v1.Y == 0
+			&& v2.X is >= 319 and <= 321 && v2.Y == 0
+			&& v3.X == 0 && v3.Y is >= 239 and <= 241
+			&& v4.X is >= 319 and <= 321 && v4.Y is >= 239 and <= 241;
 
-		if (fullscreen || nearlyFullscreen) {
+		if (fullscreen) {
 			var cfgMgr = ConfigManager.Instance;
 			var left = -cfgMgr.HalfRenderWidthDiff;
 			var right = cfgMgr.ScaledRenderWidth + left;
@@ -341,12 +341,12 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		var v4 = p.Vert4;
 
 		// Widescreen fix for fullscreen rects
-		var fullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 320 && v2.Y == 0
-			&& v3.X == 0 && v3.Y == 240 && v4.X == 320 && v4.Y == 240;
-		var nearlyFullscreen = v1.X == 0 && v1.Y == 0 && v2.X == 319 && v2.Y == 0
-			&& v3.X == 0 && v3.Y == 239 && v4.X == 319 && v4.Y == 239;
+		var fullscreen = v1.X == 0 && v1.Y == 0
+			&& v2.X is >= 319 and <= 321 && v2.Y == 0
+			&& v3.X == 0 && v3.Y is >= 239 and <= 241
+			&& v4.X is >= 319 and <= 321 && v4.Y is >= 239 and <= 241;
 
-		if (fullscreen || nearlyFullscreen) {
+		if (fullscreen) {
 			var cfgMgr = ConfigManager.Instance;
 			var left = -cfgMgr.HalfRenderWidthDiff;
 			var right = cfgMgr.ScaledRenderWidth + left;
@@ -488,10 +488,10 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		var h = (int)p.Size.Y;
 
 		// Widescreen fix for fullscreen rects
-		var fullscreen = x == 0 && y == 0 && w == 320 && h == 240;
-		var nearlyFullscreen = x == 0 && y == 0 && w == 319 && h == 239;
+		var fullscreen = x == 0 && y == 0
+			&& w is >= 319 and <= 321 && h is >= 239 and <= 241;
 
-		if (fullscreen || nearlyFullscreen) {
+		if (fullscreen) {
 			var cfgMgr = ConfigManager.Instance;
 
 			x = -cfgMgr.HalfRenderWidthDiff;
