@@ -1,7 +1,7 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using BoF3Ext.Generators;
+using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-
-using BoF3Ext.Generators;
 
 namespace PsyQ;
 
@@ -357,4 +357,230 @@ public partial struct GL_TEXTUREFRAME {
 	public Maths.Vec2f Size;
 	public uint TextureId;
 	public Maths.Vec4f SrcRect;
+}
+
+
+public static partial class PsyQ {
+	static IPrimProcessor primProcessor = null!;
+
+
+	[GameFunction(0x59EA70, hookable: true)]
+	public static partial void LoadImage2(nint rect, nint data);
+
+	[GameFunction(0x59EB00, hookable: true)]
+	public static partial void LoadImage(nint rect, nint data);
+
+	[GameFunction(0x5A7710)]
+	public static partial void SetSprt(ref SPRT prim);
+
+	[GameFunction(0x5A77C0)]
+	public static partial void SetModeTWin(
+		ref PC_DR_MODETWIN prim, int allowDraw, int enableDither, ushort tpage, ref RECT rect
+	);
+
+	[GameFunction(0x5A7960)]
+	public static partial void ClearOTagR(nint orderingTable, int count);
+
+	[GameFunction(0x5A79A0)]
+	public static partial ushort GetTPage(byte tp, byte abr, int tx, int ty);
+
+	[GameFunction(0x5A79E0)]
+	public static partial ushort GetClut(ushort x, ushort y);
+
+	[GameFunction(0x5A7AA0)]
+	public static partial void InitGeom();
+
+	[GameFunction(0x5A7AE0, hookable: true)]
+	public static partial void SetGeomOffset(int x, int y);
+
+	[GameFunction(0x5A7B00)]
+	public static partial void SetGeomScreen(int distance);
+
+
+	[GameVariable(0x7DE790)]
+	public static partial int GeomOffsetX { get; set; }
+
+	[GameVariable(0x7DECE0)]
+	public static partial ref DISPENV DispEnv { get; }
+
+	[GameVariable(0x7DED00)]
+	public static partial ref DRAWENV DrawEnv { get; }
+
+
+	public static void SetPrimProcessor(IPrimProcessor processor)
+		=> primProcessor = processor;
+
+	public static void SetDefDrawEnv(ref DRAWENV draw, short x, short y, short width, short height) {
+		draw.Clip.X = x;
+		draw.Clip.Y = y;
+		draw.Clip.W = width;
+		draw.Clip.H = height;
+
+		draw.Dtd = true;
+		draw.Dfe = true;
+
+		draw.IsBg = false;
+		draw.R = draw.G = draw.B = 0;
+
+		draw.TextureWindow = new(0, 0, 256, 256);
+	}
+
+	public static unsafe void DrawOTag(ref nint orderingTable) {
+		ref var env = ref DrawEnv;
+
+		if (!env.Dfe)
+			return;
+
+		var address = orderingTable;
+
+		while (address != -1) {
+			var isTerrain = primProcessor.IsTerrainPrim((nuint)address);
+
+			if (!isTerrain && ((nuint)address & 0xFF000000) != 0) {
+				address = (nint)((nuint)address & 0xFFFFFF);
+			} else if ((nuint)address < 0x9037C0 || (nuint)address >= 0x903800) {
+				ref var prim = ref Unsafe.AsRef<PRIM>((void*)address);
+				var command = (PrimType)(prim.Value >> 2);
+
+				switch (command) {
+					case PrimType.Poly_F3:
+						primProcessor.Process_POLY_F3(ref prim.As<POLY_F3>());
+						break;
+
+					case PrimType.Poly_FT3:
+						primProcessor.Process_POLY_FT3(ref prim.As<POLY_FT3>());
+						break;
+
+					case PrimType.Poly_F4:
+						primProcessor.Process_POLY_F4(ref prim.As<POLY_F4>());
+						break;
+
+					case PrimType.Poly_FT4:
+						primProcessor.Process_POLY_FT4(ref prim.As<POLY_FT4>());
+						break;
+
+					case PrimType.Poly_G3:
+						primProcessor.Process_POLY_G3(ref prim.As<POLY_G3>());
+						break;
+
+					case PrimType.Poly_GT3:
+						primProcessor.Process_POLY_GT3(ref prim.As<POLY_GT3>());
+						break;
+
+					case PrimType.Poly_G4:
+						primProcessor.Process_POLY_G4(ref prim.As<POLY_G4>());
+						break;
+
+					case PrimType.Poly_GT4:
+						primProcessor.Process_POLY_GT4(ref prim.As<POLY_GT4>());
+						break;
+
+					case PrimType.Line_F2:
+						primProcessor.Process_LINE_F2(ref prim.As<LINE_F2>());
+						break;
+
+					case PrimType.Line_F3:
+						primProcessor.Process_LINE_F3(ref prim.As<LINE_F3>());
+						break;
+
+					case PrimType.Line_F4:
+						primProcessor.Process_LINE_F4(ref prim.As<LINE_F4>());
+						break;
+
+					case PrimType.Line_G2:
+						primProcessor.Process_LINE_G2(ref prim.As<LINE_G2>());
+						break;
+
+					case PrimType.Line_G3:
+						primProcessor.Process_LINE_G3(ref prim.As<LINE_G3>());
+						break;
+
+					case PrimType.Line_G4:
+						primProcessor.Process_LINE_G4(ref prim.As<LINE_G4>());
+						break;
+
+					case PrimType.Tile:
+						primProcessor.Process_TILE(ref prim.As<TILE>());
+						break;
+
+					case PrimType.Sprt:
+						primProcessor.Process_SPRT(ref prim.As<SPRT>());
+						break;
+
+					case PrimType.Tile_1:
+						primProcessor.Process_TILE_1(ref prim.As<TILE_1>());
+						break;
+
+					case PrimType.Pc_Glyph:
+						primProcessor.Process_PC_GLYPH(ref prim.As<PC_GLYPH>());
+						break;
+
+					case PrimType.Tile_8:
+						primProcessor.Process_TILE_8(ref prim.As<TILE_8>());
+						break;
+
+					case PrimType.Sprt_8:
+						primProcessor.Process_SPRT_8(ref prim.As<SPRT_8>());
+						break;
+
+					case PrimType.Tile_16:
+						primProcessor.Process_TILE_16(ref prim.As<TILE_16>());
+						break;
+
+					case PrimType.Sprt_16:
+						primProcessor.Process_SPRT_16(ref prim.As<SPRT_16>());
+						break;
+
+					case PrimType.Pc_Sprite:
+						primProcessor.Process_PC_SPRITE(ref prim.As<PC_SPRITE>());
+						break;
+
+					case PrimType.Pc_Dr_ModeTWin_1:
+					case PrimType.Pc_Dr_ModeTWin_2: {
+						ref var p = ref prim.As<PC_DR_MODETWIN>();
+
+						env.Dfe = (p.Flags & SetDrawEnvFlags.AllowDraw) != 0;
+						env.Dtd = (p.Flags & SetDrawEnvFlags.EnableDither) != 0;
+						env.TPage = p.TPage;
+
+						if (p.rect != null)
+							env.TextureWindow = *p.rect;
+
+						break;
+					}
+
+					case PrimType.Pc_MoveImage:
+						primProcessor.Process_PC_MOVEIMAGE(ref prim.As<PC_MOVEIMAGE>());
+						break;
+
+					case PrimType.Pc_Dr_TWin: {
+						ref var p = ref prim.As<PC_DR_MODETWIN>();
+
+						env.TextureWindow = *p.rect;
+
+						break;
+					}
+
+					case PrimType.Gl_TextureFrame:
+						primProcessor.Process_GL_TEXTUREFRAME(ref prim.As<GL_TEXTUREFRAME>());
+						break;
+
+					default:
+#if DEBUG
+						if (prim.Value != 0 && prim.Value != 0x80) {
+							var tag = (nuint)prim.Tag;
+							var cmd = (byte)command;
+
+							Console.WriteLine(
+								$"prim={address:X8} tag={tag:X8} value={prim.Value:X2} command={cmd} terrain={isTerrain}"
+							);
+						}
+#endif
+						break;
+				}
+			}
+
+			address = Unsafe.Read<nint>((void*)address);
+		}
+	}
 }

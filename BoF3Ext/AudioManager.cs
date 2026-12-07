@@ -1,0 +1,531 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+
+using BoF3Ext.Wrappers;
+
+namespace BoF3Ext;
+
+
+unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
+	class SoundBank {
+		public readonly uint[] Commands = new uint[96];
+		public readonly int[] Sounds = new int[64];
+
+		public SoundBank() {
+			Array.Fill(Sounds, -1);
+		}
+	}
+
+
+	class SoundEntry {
+		public Miniaudio.Sound* Pointer;
+		public bool AutoRelease;
+	}
+
+
+	readonly SoundBank?[] banks = new SoundBank?[6];
+	readonly int[] channels = [
+		-1, -1, -1, -1, -1, -1, -1, -1,
+		-1, -1, -1, -1, -1, -1, -1, -1,
+		-1, -1, -1, -1, -1, -1, -1
+	];
+
+	int loadedBgmId = -1;
+	int loadedBgmSound = -1;
+	bool loadedBgmLoops;
+	int bgmSound = -1;
+	bool bgmLoops;
+	int fieldBgmId = -1;
+	int fieldBgmSound = -1;
+	bool fieldBgmLoops;
+	int sndSound = -1;
+	bool sndUsesBgm;
+	float bgmVolume;
+	float fadeStep;
+	float fadeTarget;
+	uint fadeFrames;
+	bool stopAfterFade;
+
+	readonly Dictionary<int, SoundEntry> sounds = [];
+	readonly List<int> finishedSounds = [];
+
+	Miniaudio.Engine* engine;
+	int nextSoundId;
+
+
+	public byte BgmId { get; set; } = 0xFF;
+	public bool IsBgmPlaying => IsPlaying(bgmSound);
+	public bool IsSndFilePlaying => IsPlaying(sndUsesBgm ? bgmSound : sndSound);
+
+
+	public bool Initialise() {
+		if (engine != null)
+			return true;
+
+		var err = Miniaudio.CreateEngine(out engine);
+
+		if (err != 0) {
+			Console.WriteErrorLine($"Error initialising miniaudio: {err}");
+
+			return false;
+		}
+
+		return true;
+	}
+
+	public int LoadSound(string filepath) {
+		if (Miniaudio.LoadFile(engine, filepath, out var sound) != 0)
+			return -1;
+
+		return AddSound(sound);
+	}
+
+	public int LoadSound(byte* data, nuint dataLen) {
+		if (Miniaudio.LoadMemory(engine, data, dataLen, out var sound) != 0)
+			return -1;
+
+		return AddSound(sound);
+	}
+
+	public int LoadSound(ReadOnlySpan<byte> data) {
+		fixed (byte* ptr = data)
+			return LoadSound(ptr, (nuint)data.Length);
+	}
+
+	public bool Play(int id, bool looping = false)
+		=> StartSound(id, looping);
+
+	public int PlayOneShot(string filepath)
+		=> StartOneShot(LoadSound(filepath));
+
+	public int PlayOneShot(byte* data, nuint dataLen)
+		=> StartOneShot(LoadSound(data, dataLen));
+
+	public int PlayOneShot(ReadOnlySpan<byte> data)
+		=> StartOneShot(LoadSound(data));
+
+	public int PlayLooping(
+		string filepath, float startTime = 0, ulong loopStart = UInt64.MaxValue, ulong loopEnd = UInt64.MaxValue
+	)
+		=> StartLooping(LoadSound(filepath), startTime, loopStart, loopEnd);
+
+	public int PlayLooping(
+		byte* data, nuint dataLen, float startTime = 0, ulong loopStart = UInt64.MaxValue, ulong loopEnd = UInt64.MaxValue
+	)
+		=> StartLooping(LoadSound(data, dataLen), startTime, loopStart, loopEnd);
+
+	public int PlayLooping(
+		ReadOnlySpan<byte> data, float startTime = 0, ulong loopStart = UInt64.MaxValue, ulong loopEnd = UInt64.MaxValue
+	)
+		=> StartLooping(LoadSound(data), startTime, loopStart, loopEnd);
+
+	public void Pause(int id) {
+		if (sounds.TryGetValue(id, out var sound))
+			Miniaudio.Stop(sound.Pointer);
+	}
+
+	public void Resume(int id) {
+		if (sounds.TryGetValue(id, out var sound))
+			Miniaudio.Start(sound.Pointer);
+	}
+
+	public void UnloadSound(int id) {
+		if (sounds.Remove(id, out var sound))
+			Miniaudio.FreeSound(sound.Pointer);
+	}
+
+	public void SetVolume(int id, float volume) {
+		if (sounds.TryGetValue(id, out var sound))
+			Miniaudio.SetVolume(sound.Pointer, volume);
+	}
+
+	public void SetPitch(int id, float pitch) {
+		if (sounds.TryGetValue(id, out var sound))
+			Miniaudio.SetPitch(sound.Pointer, pitch);
+	}
+
+	public void SetFrequency(int id, uint frequency) {
+		if (sounds.TryGetValue(id, out var sound)) {
+			var pitch = frequency == 0 ? 1f : frequency / (float)Miniaudio.GetSampleRate(sound.Pointer);
+			Miniaudio.SetPitch(sound.Pointer, pitch);
+		}
+	}
+
+	public float GetTime(int id) {
+		if (!sounds.TryGetValue(id, out var sound) || Miniaudio.GetCursor(sound.Pointer, out var frame) != 0)
+			return -1;
+
+		return frame / (float)Miniaudio.GetSampleRate(sound.Pointer);
+	}
+
+	public bool IsPlaying(int id)
+		=> sounds.TryGetValue(id, out var sound) && Miniaudio.IsPlaying(sound.Pointer) != 0;
+
+	public void Update() {
+		if (fadeFrames != 0) {
+			bgmVolume += fadeStep;
+			fadeFrames--;
+
+			if (fadeFrames == 0)
+				bgmVolume = fadeTarget;
+
+			SetVolume(bgmSound, GetVolume(bgmVolume));
+
+			if (fadeFrames == 0 && stopAfterFade) {
+				Pause(bgmSound);
+				BgmId = 0xFF;
+			}
+		}
+
+		foreach (var (id, sound) in sounds) {
+			if (sound.AutoRelease && Miniaudio.AtEnd(sound.Pointer) != 0)
+				finishedSounds.Add(id);
+		}
+
+		foreach (var id in finishedSounds)
+			UnloadSound(id);
+
+		finishedSounds.Clear();
+	}
+
+	public void Dispose() {
+		foreach (var sound in sounds.Values)
+			Miniaudio.FreeSound(sound.Pointer);
+
+		sounds.Clear();
+		finishedSounds.Clear();
+		Array.Clear(banks);
+		Array.Fill(channels, -1);
+		loadedBgmId = loadedBgmSound = bgmSound = fieldBgmId = fieldBgmSound = sndSound = -1;
+		loadedBgmLoops = bgmLoops = fieldBgmLoops = sndUsesBgm = stopAfterFade = false;
+		bgmVolume = fadeStep = fadeTarget = 0;
+		fadeFrames = 0;
+		BgmId = 0xFF;
+
+		if (engine != null) {
+			Miniaudio.FreeEngine(engine);
+			engine = null;
+		}
+	}
+
+
+	public void PauseFieldBgm(int id) {
+		DiscardFieldBgm();
+
+		if (id == 0xFF)
+			return;
+
+		fieldBgmId = id;
+		fieldBgmSound = bgmSound;
+		fieldBgmLoops = bgmLoops;
+		Pause(fieldBgmSound);
+		fadeFrames = 0;
+	}
+
+	public void ResumeFieldBgm(int id) {
+		if (id != 0xFF) {
+			if (fieldBgmSound != -1 && fieldBgmId == id) {
+				ReleaseBgm();
+
+				if (loadedBgmSound != fieldBgmSound)
+					UnloadSound(loadedBgmSound);
+
+				loadedBgmId = fieldBgmId;
+				loadedBgmSound = bgmSound = fieldBgmSound;
+				loadedBgmLoops = bgmLoops = fieldBgmLoops;
+				BgmId = (byte)fieldBgmId;
+				bgmVolume = 0;
+				SetVolume(bgmSound, GetVolume(bgmVolume));
+				Resume(bgmSound);
+				BeginFade(127, 4, false);
+			} else
+				PlayBgm(id, 4);
+		}
+
+		DiscardFieldBgm();
+	}
+
+	public void DiscardFieldBgm() {
+		if (fieldBgmSound != bgmSound && fieldBgmSound != loadedBgmSound)
+			UnloadSound(fieldBgmSound);
+
+		fieldBgmId = fieldBgmSound = -1;
+	}
+
+	public void PlaySound(ushort id) {
+		var bank = GetSoundBank(id);
+
+		if (bank == null)
+			return;
+
+		var start = (id & 0xFF) * 4;
+
+		for (int i = 0; i < 4; i++) {
+			var command = bank.Commands[start + i];
+
+			if (command == 0)
+				continue;
+
+			var channel = (int)((command >> 8) & 0x1F) % channels.Length;
+			var sample = (byte)command;
+			Pause(channels[channel]);
+			channels[channel] = -1;
+
+			if (sample == 0xFF)
+				continue;
+
+			var sound = bank.Sounds[sample];
+			var looping = (command & 0x8000) != 0;
+			SetFrequency(sound, command >> 16);
+			Play(sound, looping);
+
+			if (looping)
+				channels[channel] = sound;
+		}
+	}
+
+	public void StopLoopingSoundEffects() {
+		foreach (var sound in channels)
+			Pause(sound);
+
+		Array.Fill(channels, -1);
+	}
+
+	public void SetSoundVolume(ushort id, int volume) {
+		var bank = GetSoundBank(id);
+
+		if (bank == null)
+			return;
+
+		var start = (id & 0xFF) * 4;
+
+		for (int i = 0; i < 4; i++) {
+			var command = bank.Commands[start + i];
+			var sample = (byte)command;
+
+			if (command != 0 && sample != 0xFF)
+				SetVolume(bank.Sounds[sample], GetVolume(volume));
+		}
+	}
+
+	public void LoadSoundBank(int index, ReadOnlySpan<byte> bytes) {
+		var previous = banks[index - 1];
+
+		if (previous != null) {
+			foreach (var sound in previous.Sounds) {
+				for (int i = 0; i < channels.Length; i++) {
+					if (channels[i] == sound)
+						channels[i] = -1;
+				}
+
+				UnloadSound(sound);
+			}
+		}
+
+		SoundBank bank = new();
+		MemoryMarshal.Cast<byte, uint>(bytes[..384]).CopyTo(bank.Commands);
+		var samples = MemoryMarshal.Cast<byte, BoF3.Audio.SoundSample>(bytes.Slice(384, 512));
+
+		for (int i = 0; i < samples.Length; i++) {
+			var sample = samples[i];
+
+			if (sample.Offset != 0)
+				bank.Sounds[i] = LoadSound(bytes.Slice((int)sample.Offset, (int)sample.Length));
+		}
+
+		banks[index - 1] = bank;
+	}
+
+	public void StopAudio() {
+		foreach (var sound in channels)
+			Pause(sound);
+
+		if (!sndUsesBgm) {
+			UnloadSound(sndSound);
+			sndSound = -1;
+		}
+
+		Pause(bgmSound);
+	}
+
+	public void LoadBgmFile(int id) {
+		var filename = $"BGM/{id:D3}.DAT";
+		var looping = File.Exists(filename);
+
+		if (!looping)
+			filename = $"BGM/{id:D3}N.DAT";
+
+		var sound = LoadSound(filename);
+
+		if (sound == -1)
+			return;
+
+		if (loadedBgmSound != bgmSound && loadedBgmSound != fieldBgmSound)
+			UnloadSound(loadedBgmSound);
+
+		loadedBgmId = id;
+		loadedBgmSound = sound;
+		loadedBgmLoops = looping;
+	}
+
+	public void PlayBgm(int id, uint frames) {
+		if (id == BgmId)
+			return;
+
+		BgmId = (byte)id;
+
+		if (id != loadedBgmId)
+			LoadBgmFile(id);
+
+		if (id != loadedBgmId)
+			return;
+
+		ReleaseBgm();
+		bgmSound = loadedBgmSound;
+		bgmVolume = 0;
+		SetVolume(bgmSound, GetVolume(bgmVolume));
+		bgmLoops = loadedBgmLoops;
+		Play(bgmSound, bgmLoops);
+		BeginFade(127, frames, false);
+	}
+
+	public void PlaySndFile(string filename, bool useBgm) {
+		sndUsesBgm = useBgm;
+		var sound = LoadSound(filename);
+
+		if (sound == -1)
+			return;
+
+		if (sndUsesBgm) {
+			if (fadeFrames != 0) {
+				fadeFrames = 0;
+				BgmId = 0xFF;
+			}
+
+			ReleaseBgm();
+			bgmSound = sound;
+			bgmLoops = false;
+		} else {
+			UnloadSound(sndSound);
+			sndSound = sound;
+		}
+
+		Play(sound);
+	}
+
+	public void PauseBgm()
+		=> Pause(bgmSound);
+
+	public void ResumeBgm()
+		=> Resume(bgmSound);
+
+	public void FadeInBgm(uint frames)
+		=> BeginFade(127, frames, false);
+
+	public void FadeOutBgm(uint frames)
+		=> BeginFade(0, frames, false);
+
+	public void FadeOutBgmAndStop(uint frames)
+		=> BeginFade(0, frames, true);
+
+
+	void ReleaseBgm() {
+		if (bgmSound == loadedBgmSound || bgmSound == fieldBgmSound)
+			Pause(bgmSound);
+		else
+			UnloadSound(bgmSound);
+
+		bgmSound = -1;
+	}
+
+
+	SoundBank? GetSoundBank(ushort id) {
+		var index = ((id >> 8) & 0xF) - 1;
+
+		return (uint)index < banks.Length ? banks[index] : null;
+	}
+
+	static float GetVolume(float volume)
+		=> MathF.Pow(10, (Math.Clamp(volume, 0, 127) / 127 - 1) * 5);
+
+	void BeginFade(float target, uint frames, bool stop) {
+		fadeTarget = target;
+		fadeFrames = frames;
+		stopAfterFade = stop;
+
+		if (frames != 0) {
+			fadeStep = (target - bgmVolume) / frames;
+
+			return;
+		}
+
+		bgmVolume = target;
+		SetVolume(bgmSound, GetVolume(bgmVolume));
+
+		if (stop) {
+			Pause(bgmSound);
+			BgmId = 0xFF;
+		}
+	}
+
+	int AddSound(Miniaudio.Sound* sound) {
+		var id = nextSoundId++;
+		sounds.Add(id, new() { Pointer = sound });
+
+		return id;
+	}
+
+	int StartOneShot(int id) {
+		if (!StartSound(id, false)) {
+			UnloadSound(id);
+
+			return -1;
+		}
+
+		sounds[id].AutoRelease = true;
+
+		return id;
+	}
+
+	int StartLooping(int id, float startTime, ulong loopStart, ulong loopEnd) {
+		if (!StartSound(id, true, startTime, loopStart, loopEnd)) {
+			UnloadSound(id);
+
+			return -1;
+		}
+
+		return id;
+	}
+
+	bool StartSound(
+		int id, bool loop, float startTime = 0, ulong loopStart = UInt64.MaxValue, ulong loopEnd = UInt64.MaxValue
+	) {
+		if (!sounds.TryGetValue(id, out var entry))
+			return false;
+
+		var sound = entry.Pointer;
+		Miniaudio.Stop(sound);
+
+		if (loop && !SetupSoundLoop(sound, loopStart, loopEnd))
+			return false;
+
+		Miniaudio.SetLooping(sound, loop ? 1u : 0u);
+		var frame = startTime > 0 ? (ulong)(startTime * Miniaudio.GetSampleRate(sound)) : 0;
+
+		return Miniaudio.Seek(sound, frame) == 0 && Miniaudio.Start(sound) == 0;
+	}
+
+	static bool SetupSoundLoop(Miniaudio.Sound* sound, ulong loopStart, ulong loopEnd) {
+		Miniaudio.GetLoopPoints(sound, out var tagStart, out var tagEnd);
+
+		if (loopStart == UInt64.MaxValue)
+			loopStart = tagStart == UInt64.MaxValue ? 0 : tagStart;
+
+		if (loopEnd == UInt64.MaxValue)
+			loopEnd = tagEnd;
+
+		return loopStart < loopEnd && Miniaudio.SetLoopPoints(sound, loopStart, loopEnd) == 0;
+	}
+}

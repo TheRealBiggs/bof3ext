@@ -224,7 +224,7 @@ public static partial class World {
 		byte byte_74E;
 		byte byte_74F;
 		byte byte_750;
-		byte fieldMusicId;
+		public byte FieldMusicId;
 		fixed byte gap_752[2];
 		uint battleCount;
 		uint totalZennyEarned;

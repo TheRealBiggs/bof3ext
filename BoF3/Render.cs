@@ -5,7 +5,7 @@ using BoF3Ext.Generators;
 namespace BoF3;
 
 
-public static unsafe partial class Render {
+public static partial class Render {
 	public enum TextColour : byte {
 		White,
 		PeriwinkleBlue,
@@ -99,53 +99,12 @@ public static unsafe partial class Render {
 	[GameFunction(0x5935B0, hookable: true)]
 	public static partial void DrawCurrentActorSprite();
 
-	[GameFunction(0x59EA70, hookable: true)]
-	public static partial void LoadImage2(nint rect, nint data);
-
-	[GameFunction(0x59EB00, hookable: true)]
-	public static partial void LoadImage(nint rect, nint data);
-
-	[GameFunction(0x5A7710)]
-	public static partial void Init_SPRT(ref PsyQ.SPRT prim);
-
-	[GameFunction(0x5A77C0)]
-	public static partial void Init_DR_MODETWIN(
-		ref PsyQ.PC_DR_MODETWIN prim, int allowDraw, int enableDither, ushort tpage, ref PsyQ.RECT rect
-	);
-
-	[GameFunction(0x5A7960)]
-	public static partial void ClearOTagR(nint orderingTable, int count);
-
-	[GameFunction(0x5A79A0)]
-	public static partial ushort GetTPage(byte tp, byte abr, int tx, int ty);
-
-	[GameFunction(0x5A79E0)]
-	public static partial ushort CreatePaletteIndex(ushort x, ushort y);
-
-	[GameFunction(0x5A7AA0)]
-	public static partial void InitGeom();
-
-	[GameFunction(0x5A7AE0, hookable: true)]
-	public static partial void SetGeomOffset(int x, int y);
-
-	[GameFunction(0x5A7B00)]
-	public static partial void SetGeomScreen(int distance);
-
 
 	[GameVariable(0x6BEA18, arrayLength: 2048)]
 	public static partial Span<TextureBlockInfo> TextureBlockInfos { get; set; }
 
 	[GameVariable(0x7CC374)]
 	public static partial int TextureBlockInfoCount { get; set; }
-
-	[GameVariable(0x7DE790)]
-	public static partial int GeomOffsetX { get; set; }
-
-	[GameVariable(0x7DECE0)]
-	public static partial ref PsyQ.DISPENV DispEnv { get; }
-
-	[GameVariable(0x7DED00)]
-	public static partial ref PsyQ.DRAWENV DrawEnv { get; }
 
 	[GameVariable(0x7E0670, isPointer: true)]
 	public static partial ref PsyQ.PRIM Prims { get; }

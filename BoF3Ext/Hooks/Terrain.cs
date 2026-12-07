@@ -101,8 +101,8 @@ static unsafe partial class Terrain {
 		ref var header = ref BoF3.Terrain.Header;
 		ref var rotation = ref BoF3.Terrain.CameraRotation;
 
-		BoF3.Render.SetGeomScreen(1000);
-		BoF3.Render.SetGeomOffset(160, 120);
+		PsyQ.PsyQ.SetGeomScreen(1000);
+		PsyQ.PsyQ.SetGeomOffset(160, 120);
 		BoF3.Terrain.SetTerrainBackgroundColour(120, 120, 120);
 
 		var manager = TerrainManager.Instance;

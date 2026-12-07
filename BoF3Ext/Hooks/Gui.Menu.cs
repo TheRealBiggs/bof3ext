@@ -344,8 +344,8 @@ static partial class Gui {
 		// Draw page indicators as it's not obvious that there are more than 3 saves without them
 		var indicatorX = 156;
 
-		var tpage = BoF3.Render.GetTPage(0, 1, 960, 0);
-		var palette = BoF3.Render.CreatePaletteIndex(192, 480);
+		var tpage = PsyQ.PsyQ.GetTPage(0, 1, 960, 0);
+		var palette = PsyQ.PsyQ.GetClut(192, 480);
 
 		if (BoF3.Gui.FirstVisibleSaveIndex > 0) {
 			RendererHelpers.Draw_SPRT(

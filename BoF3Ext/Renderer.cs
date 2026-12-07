@@ -195,6 +195,8 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 		TextureReplacer.Instance.Initialise(gl, cpuTPages);
 
+		PsyQ.PsyQ.SetPrimProcessor(this);
+
 		return true;
 	}
 
@@ -555,7 +557,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		DrawCommandType type, int textureId, bool blendEnabled, int blendMode, PsyQ.RECT textureWindow
 	) {
 		DrawCommand cmd;
-		var dither = BoF3.Render.DrawEnv.Dtd;
+		var dither = PsyQ.PsyQ.DrawEnv.Dtd;
 
 		if (commandQueue.Count > 0) {
 			var lastCmd = commandQueue[^1];
@@ -585,7 +587,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 		cmd.Type = type;
 		cmd.TextureId = (uint)textureId;
-		cmd.TextureWindow = BoF3.Render.DrawEnv.TextureWindow;
+		cmd.TextureWindow = PsyQ.PsyQ.DrawEnv.TextureWindow;
 		cmd.BlendEnabled = blendEnabled;
 		cmd.Dither = dither;
 		cmd.BlendMode = blendMode;

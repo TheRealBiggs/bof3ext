@@ -107,6 +107,12 @@ public static partial class Battle {
 	[GameVariable(0x904AB0)]
 	public static partial byte PartyMemberCount { get; set; }
 
+	[GameVariable(0x904AE5)]
+	public static partial byte TransitionFlags { get; set; }
+
+	[GameVariable(0x904AE8)]
+	public static partial byte ResultFlags { get; set; }
+
 	[GameVariable(0x904B34)]
 	public static partial byte CurrentAttackerIndex { get; set; }
 

@@ -155,14 +155,14 @@ static class Widescreen {
 
 			RendererHelpers.Draw_SPRT(
 				x, y, 254, 32, 0, index * 32,
-				BoF3.Render.GetTPage(0, 2, 896, 0), BoF3.Render.CreatePaletteIndex(0, 491),
+				PsyQ.PsyQ.GetTPage(0, 2, 896, 0), PsyQ.PsyQ.GetClut(0, 491),
 				new(c, c, c), true
 			);
 		}
 
 		RendererHelpers.Draw_SPRT(
 			x, y, 254, 32, 0, index * 32,
-			BoF3.Render.GetTPage(0, 1, 896, 0), BoF3.Render.CreatePaletteIndex(32, 483),
+			PsyQ.PsyQ.GetTPage(0, 1, 896, 0), PsyQ.PsyQ.GetClut(32, 483),
 			new(whiteness, whiteness, whiteness), greyed
 		);
 	}
@@ -170,7 +170,7 @@ static class Widescreen {
 
 	static unsafe void DrawTapestrySection(int section, short scroll, byte fade) {
 		var texturePageX = 320 + section * 128;
-		var tpage = BoF3.Render.GetTPage(1, 0, texturePageX, 0);
+		var tpage = PsyQ.PsyQ.GetTPage(1, 0, texturePageX, 0);
 
 		RendererHelpers.SetMode(2, false, false, tpage);
 

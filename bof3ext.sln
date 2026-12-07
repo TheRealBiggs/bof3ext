@@ -4,6 +4,7 @@ VisualStudioVersion = 18.10.12201.205
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BoF3Ext", "BoF3Ext\BoF3Ext.csproj", "{D5A1D1E7-FE00-48A2-BFDF-7A3C7BBEDE83}"
 	ProjectSection(ProjectDependencies) = postProject
+		{5E802B43-914E-4D11-B721-2FDE97EAB107} = {5E802B43-914E-4D11-B721-2FDE97EAB107}
 		{4A7644B5-914D-4A9A-8B6E-7DF6C3353301} = {4A7644B5-914D-4A9A-8B6E-7DF6C3353301}
 	EndProjectSection
 EndProject
@@ -21,12 +22,18 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "StbImageWrite", "deps\StbIm
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BoF3", "BoF3\BoF3.csproj", "{1B8C06A1-804C-47FB-8D1A-BAAB136FBAE6}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Miniaudio", "deps\Miniaudio\Miniaudio.vcxproj", "{5E802B43-914E-4D11-B721-2FDE97EAB107}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x86 = Debug|x86
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5E802B43-914E-4D11-B721-2FDE97EAB107}.Debug|x86.ActiveCfg = Release|Win32
+		{5E802B43-914E-4D11-B721-2FDE97EAB107}.Debug|x86.Build.0 = Release|Win32
+		{5E802B43-914E-4D11-B721-2FDE97EAB107}.Release|x86.ActiveCfg = Release|Win32
+		{5E802B43-914E-4D11-B721-2FDE97EAB107}.Release|x86.Build.0 = Release|Win32
 		{D5A1D1E7-FE00-48A2-BFDF-7A3C7BBEDE83}.Debug|x86.ActiveCfg = Debug|x86
 		{D5A1D1E7-FE00-48A2-BFDF-7A3C7BBEDE83}.Debug|x86.Build.0 = Debug|x86
 		{D5A1D1E7-FE00-48A2-BFDF-7A3C7BBEDE83}.Release|x86.ActiveCfg = Release|x86
@@ -60,6 +67,7 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{5E802B43-914E-4D11-B721-2FDE97EAB107} = {FDBB9627-8292-41B6-BB36-05EAC4A10151}
 		{4A7644B5-914D-4A9A-8B6E-7DF6C3353301} = {FDBB9627-8292-41B6-BB36-05EAC4A10151}
 		{3E80BFD1-0C1D-49C1-AF38-55D494728753} = {FDBB9627-8292-41B6-BB36-05EAC4A10151}
 		{8134CF12-7864-4B26-B9EA-4CD1D9293589} = {FDBB9627-8292-41B6-BB36-05EAC4A10151}

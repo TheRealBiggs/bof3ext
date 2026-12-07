@@ -15,10 +15,12 @@ public static class EntryPoint {
 		TextManager.Instance.Initialise();
 		GlyphManager.Instance.Initialise();
 
+		Hooks.Audio.Enable();
 		Hooks.Battle.Enable();
 		Hooks.Dat.Enable();
 		Hooks.Gui.Enable();
 		Hooks.Overworld.Enable();
+		Hooks.PsyQHooks.Enable();
 		Hooks.Render.Enable();
 		Hooks.Terrain.Enable();
 		Hooks.Text.Enable();
@@ -26,6 +28,7 @@ public static class EntryPoint {
 		Hooks.Window.Enable();
 		Hooks.World.Enable();
 
+		Patches.Audio.Apply();
 		Patches.Gui.Apply();
 		Patches.Input.Apply();
 		Patches.Render.Apply();

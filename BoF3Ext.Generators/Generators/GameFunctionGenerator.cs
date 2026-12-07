@@ -48,6 +48,10 @@ public sealed class GameFunctionGenerator : IIncrementalGenerator {
 			sym
 		}, renamer: member => member.Name);
 
+		globals.Import("type_name", new Func<ITypeSymbol, string>(
+			symbol => symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+		));
+
 		var context = new SymbolTemplateContext {
 			MemberRenamer = member => member.Name
 		};

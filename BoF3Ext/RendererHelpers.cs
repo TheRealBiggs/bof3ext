@@ -12,7 +12,7 @@ static class RendererHelpers {
 		=> BoF3.Render.PrimsPointer += Unsafe.SizeOf<T>();
 
 	public static void SetDrawEnv(byte tp, byte abr, int tx, int ty) {
-		var tpage = BoF3.Render.GetTPage(tp, abr, tx, ty);
+		var tpage = PsyQ.PsyQ.GetTPage(tp, abr, tx, ty);
 
 		SetMode(1, false, false, tpage);
 	}
@@ -156,7 +156,7 @@ static class RendererHelpers {
 		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
 
 		prim.Palette = (ushort)((481 << 6) | ((16 + paletteIdx * 32) >> 4));
-		prim.TPage = BoF3.Render.GetTPage(0, 0, 960, 0);
+		prim.TPage = PsyQ.PsyQ.GetTPage(0, 0, 960, 0);
 
 		BoF3.Render.PushPrim(1, (byte)PsyQ.POLY_GT4.UnmanagedSize);
 
@@ -200,14 +200,14 @@ static class RendererHelpers {
 
 		ref var prim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
 
-		BoF3.Render.Init_DR_MODETWIN(ref prim, 0, 0, tpage, ref rect);
+		PsyQ.PsyQ.SetModeTWin(ref prim, 0, 0, tpage, ref rect);
 		BoF3.Render.PushPrim(1, (byte)PsyQ.PC_DR_MODETWIN.UnmanagedSize);
 	}
 
 	public static void SetMode(int otIdx, bool allowDraw, bool enableDither, ushort tpage) {
 		ref var prim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
 
-		BoF3.Render.Init_DR_MODETWIN(
+		PsyQ.PsyQ.SetModeTWin(
 			ref prim,
 			allowDraw ? 1 : 0,
 			enableDither ? 1 : 0,
@@ -237,11 +237,11 @@ static class RendererHelpers {
 
 		AdvancePrims<PsyQ.RECT>();
 
-		var tpage = BoF3.Render.GetTPage(0, 0, 832, 256);
+		var tpage = PsyQ.PsyQ.GetTPage(0, 0, 832, 256);
 
 		ref var drawPrim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
 
-		BoF3.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rect);
+		PsyQ.PsyQ.SetModeTWin(ref drawPrim, 0, 0, tpage, ref rect);
 		BoF3.Render.PushPrim(1, (byte)PsyQ.PC_DR_MODETWIN.UnmanagedSize);
 
 		var x1 = (short)x;
@@ -262,7 +262,7 @@ static class RendererHelpers {
 		BoF3.Gui.DrawUiPart(x2, y2, 41, 1);
 
 		Maths.Vec3b colour = new(128, 128, 128);
-		var palette = BoF3.Render.CreatePaletteIndex(176, 481);
+		var palette = PsyQ.PsyQ.GetClut(176, 481);
 
 
 		static void DrawRepeating(
@@ -284,11 +284,11 @@ static class RendererHelpers {
 
 			ref var drawPrim = ref GetPrim<PsyQ.PC_DR_MODETWIN>();
 
-			BoF3.Render.Init_DR_MODETWIN(ref drawPrim, 0, 0, tpage, ref rectPrim);
+			PsyQ.PsyQ.SetModeTWin(ref drawPrim, 0, 0, tpage, ref rectPrim);
 			BoF3.Render.PushPrim(1, (byte)PsyQ.PC_DR_MODETWIN.UnmanagedSize);
 
 			ref var prim = ref GetPrim<PsyQ.SPRT>();
-			BoF3.Render.Init_SPRT(ref prim);
+			PsyQ.PsyQ.SetSprt(ref prim);
 
 			prim.Vert1.X = x;
 			prim.Vert1.Y = y;

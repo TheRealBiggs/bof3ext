@@ -6,9 +6,9 @@ using Silk.NET.OpenGL;
 namespace BoF3Ext;
 
 
-partial class Renderer {
+partial class Renderer : PsyQ.IPrimProcessor {
 	public void Process_POLY_F3(ref PsyQ.POLY_F3 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -26,7 +26,7 @@ partial class Renderer {
 	}
 
 	public void Process_POLY_FT3(ref PsyQ.POLY_FT3 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, p.Uv3.X));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, p.Uv3.X));
@@ -102,7 +102,7 @@ partial class Renderer {
 	}
 
 	public void Process_POLY_F4(ref PsyQ.POLY_F4 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -142,7 +142,7 @@ partial class Renderer {
 	}
 
 	public void Process_POLY_FT4(ref PsyQ.POLY_FT4 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, Math.Min(p.Uv3.X, p.Uv4.X)));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, Math.Max(p.Uv3.X, p.Uv4.X)));
@@ -226,7 +226,7 @@ partial class Renderer {
 	}
 
 	public void Process_POLY_G3(ref PsyQ.POLY_G3 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -246,7 +246,7 @@ partial class Renderer {
 	}
 
 	public void Process_POLY_GT3(ref PsyQ.POLY_GT3 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, p.Uv3.X));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, p.Uv3.X));
@@ -324,7 +324,7 @@ partial class Renderer {
 	}
 
 	public void Process_POLY_G4(ref PsyQ.POLY_G4 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -367,7 +367,7 @@ partial class Renderer {
 	}
 
 	public void Process_POLY_GT4(ref PsyQ.POLY_GT4 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		int mintx = Math.Min(p.Uv1.X, Math.Min(p.Uv2.X, Math.Min(p.Uv3.X, p.Uv4.X)));
 		int maxtx = Math.Max(p.Uv1.X, Math.Max(p.Uv2.X, Math.Max(p.Uv3.X, p.Uv4.X)));
@@ -453,77 +453,26 @@ partial class Renderer {
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 3);
 	}
 
-	public void Process_LINE_F(ref PsyQ.LINE_F2 p, int count) {
-		ref var env = ref BoF3.Render.DrawEnv;
+	public void Process_LINE_F2(ref PsyQ.LINE_F2 p)
+		=> Process_LINE_F(ref p, 1);
 
-		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+	public void Process_LINE_F3(ref PsyQ.LINE_F3 p)
+		=> Process_LINE_F(ref Unsafe.As<PsyQ.LINE_F3, PsyQ.LINE_F2>(ref p), 2);
 
-		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
+	public void Process_LINE_F4(ref PsyQ.LINE_F4 p)
+		=> Process_LINE_F(ref Unsafe.As<PsyQ.LINE_F4, PsyQ.LINE_F2>(ref p), 3);
 
-		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+	public void Process_LINE_G2(ref PsyQ.LINE_G2 p)
+		=> Process_LINE_G(ref p, 1);
 
-		var vcount = (uint)cmd.Verts.Count;
+	public void Process_LINE_G3(ref PsyQ.LINE_G3 p)
+		=> Process_LINE_G(ref Unsafe.As<PsyQ.LINE_G3, PsyQ.LINE_G2>(ref p), 2);
 
-		cmd.Verts.Add(new(p.Vert1, c, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert2, c, new(0, 0), -1, 0));
-
-		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
-
-		if (count > 1) {
-			ref var _p = ref Unsafe.As<PsyQ.LINE_F2, PsyQ.LINE_F3>(ref p);
-
-			cmd.Verts.Add(new(_p.Vert3, c, new(0, 0), -1, 0));
-
-			cmd.Indices.Add(vcount + 2);
-		}
-
-		if (count > 2) {
-			ref var _p = ref Unsafe.As<PsyQ.LINE_F2, PsyQ.LINE_F4>(ref p);
-
-			cmd.Verts.Add(new(_p.Vert4, c, new(0, 0), -1, 0));
-
-			cmd.Indices.Add(vcount + 3);
-		}
-	}
-
-	public void Process_LINE_G(ref PsyQ.LINE_G2 p, int count) {
-		ref var env = ref BoF3.Render.DrawEnv;
-
-		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
-
-		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
-
-		Maths.Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
-		Maths.Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
-
-		var vcount = (uint)cmd.Verts.Count;
-
-		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
-		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
-
-		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
-
-		if (count > 1) {
-			ref var _p = ref Unsafe.As<PsyQ.LINE_G2, PsyQ.LINE_G3>(ref p);
-			Maths.Vec4f c3 = new(_p.Colour3.X / 255f, _p.Colour3.Y / 255f, _p.Colour3.Z / 255f, alpha);
-
-			cmd.Verts.Add(new(_p.Vert3, c3, new(0, 0), -1, 0));
-
-			cmd.Indices.Add(vcount + 2);
-		}
-
-		if (count > 2) {
-			ref var _p = ref Unsafe.As<PsyQ.LINE_G2, PsyQ.LINE_G4>(ref p);
-			Maths.Vec4f c4 = new(_p.Colour4.X / 255f, _p.Colour4.Y / 255f, _p.Colour4.Z / 255f, alpha);
-
-			cmd.Verts.Add(new(_p.Vert4, c4, new(0, 0), -1, 0));
-
-			cmd.Indices.Add(vcount + 3);
-		}
-	}
+	public void Process_LINE_G4(ref PsyQ.LINE_G4 p)
+		=> Process_LINE_G(ref Unsafe.As<PsyQ.LINE_G4, PsyQ.LINE_G2>(ref p), 3);
 
 	public void Process_TILE(ref PsyQ.TILE p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -563,7 +512,7 @@ partial class Renderer {
 	}
 
 	public void Process_SPRT(ref PsyQ.SPRT p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		int tx = p.Uv1.X;
 		int ty = p.Uv1.Y;
@@ -646,7 +595,7 @@ partial class Renderer {
 	}
 
 	public void Process_TILE_1(ref PsyQ.TILE_1 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -672,7 +621,7 @@ partial class Renderer {
 	}
 
 	public void Process_PC_GLYPH(ref PsyQ.PC_GLYPH p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		var glyphMgr = GlyphManager.Instance;
 		var glyphUv = glyphMgr.GetGlyphUv(p.CharCode);
@@ -721,7 +670,7 @@ partial class Renderer {
 	}
 
 	public void Process_TILE_8(ref PsyQ.TILE_8 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -747,7 +696,7 @@ partial class Renderer {
 	}
 
 	public void Process_SPRT_8(ref PsyQ.SPRT_8 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		int tx = p.Uv1.X;
 		int ty = p.Uv1.Y;
@@ -828,7 +777,7 @@ partial class Renderer {
 	}
 
 	public void Process_TILE_16(ref PsyQ.TILE_16 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -854,7 +803,7 @@ partial class Renderer {
 	}
 
 	public void Process_SPRT_16(ref PsyQ.SPRT_16 p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		int tx = p.Uv1.X;
 		int ty = p.Uv1.Y;
@@ -935,7 +884,7 @@ partial class Renderer {
 	}
 
 	public void Process_PC_SPRITE(ref PsyQ.PC_SPRITE p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		GetBlendAndAlpha(ref p, p.TPage, out bool blendEnabled, out int blendMode, out float alpha);
 
@@ -1078,7 +1027,7 @@ partial class Renderer {
 	}
 
 	public void Process_GL_TEXTUREFRAME(ref PsyQ.GL_TEXTUREFRAME p) {
-		ref var env = ref BoF3.Render.DrawEnv;
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
 
 		var cmd = CreateOrGetDrawCommand(DrawCommandType.ReplacedTexture, (int)p.TextureId, true, 0, env.TextureWindow);
 
@@ -1103,5 +1052,78 @@ partial class Renderer {
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
 		cmd.Indices.Add(count + 2); cmd.Indices.Add(count + 3); cmd.Indices.Add(count);
+	}
+
+	public bool IsTerrainPrim(nuint address)
+		=> TerrainManager.Instance.IsTerrainPrim(address);
+
+
+	void Process_LINE_F(ref PsyQ.LINE_F2 p, int count) {
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Maths.Vec4f c = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+
+		var vcount = (uint)cmd.Verts.Count;
+
+		cmd.Verts.Add(new(p.Vert1, c, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert2, c, new(0, 0), -1, 0));
+
+		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
+
+		if (count > 1) {
+			ref var _p = ref Unsafe.As<PsyQ.LINE_F2, PsyQ.LINE_F3>(ref p);
+
+			cmd.Verts.Add(new(_p.Vert3, c, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 2);
+		}
+
+		if (count > 2) {
+			ref var _p = ref Unsafe.As<PsyQ.LINE_F2, PsyQ.LINE_F4>(ref p);
+
+			cmd.Verts.Add(new(_p.Vert4, c, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 3);
+		}
+	}
+
+	void Process_LINE_G(ref PsyQ.LINE_G2 p, int count) {
+		ref var env = ref PsyQ.PsyQ.DrawEnv;
+
+		GetBlendAndAlpha(ref p, env.TPage, out bool blendEnabled, out int blendMode, out float alpha);
+
+		var cmd = CreateOrGetDrawCommand(DrawCommandType.Lines, -1, blendEnabled, blendMode, env.TextureWindow);
+
+		Maths.Vec4f c1 = new(p.Colour1.X / 255f, p.Colour1.Y / 255f, p.Colour1.Z / 255f, alpha);
+		Maths.Vec4f c2 = new(p.Colour2.X / 255f, p.Colour2.Y / 255f, p.Colour2.Z / 255f, alpha);
+
+		var vcount = (uint)cmd.Verts.Count;
+
+		cmd.Verts.Add(new(p.Vert1, c1, new(0, 0), -1, 0));
+		cmd.Verts.Add(new(p.Vert2, c2, new(0, 0), -1, 0));
+
+		cmd.Indices.Add(vcount); cmd.Indices.Add(vcount + 1);
+
+		if (count > 1) {
+			ref var _p = ref Unsafe.As<PsyQ.LINE_G2, PsyQ.LINE_G3>(ref p);
+			Maths.Vec4f c3 = new(_p.Colour3.X / 255f, _p.Colour3.Y / 255f, _p.Colour3.Z / 255f, alpha);
+
+			cmd.Verts.Add(new(_p.Vert3, c3, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 2);
+		}
+
+		if (count > 2) {
+			ref var _p = ref Unsafe.As<PsyQ.LINE_G2, PsyQ.LINE_G4>(ref p);
+			Maths.Vec4f c4 = new(_p.Colour4.X / 255f, _p.Colour4.Y / 255f, _p.Colour4.Z / 255f, alpha);
+
+			cmd.Verts.Add(new(_p.Vert4, c4, new(0, 0), -1, 0));
+
+			cmd.Indices.Add(vcount + 3);
+		}
 	}
 }
