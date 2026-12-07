@@ -1,19 +1,30 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BoF3Ext;
 
 
-class ConfigManager : Singleton<ConfigManager> {
-	internal class Config {
-		public record struct DebugConfig(bool EnableConsole, bool DumpTextures);
+partial class ConfigManager : Singleton<ConfigManager> {
+	class Config {
+		[method: JsonConstructor] public record struct RenderConfig(float Scale = 0.0f);
+		[method: JsonConstructor] public record struct TextConfig(string Language = "en-us", bool UseHdFont = true);
+		[method: JsonConstructor] public record struct DebugConfig(bool EnableConsole = false, bool DumpTextures = false);
 
 
 		public Maths.Size Window { get; set; } = new(640, 480);
-		public float Scale { get; set; } = 2f;
+		public RenderConfig Render { get; set; } = new(0.0f);
+		public TextConfig Text { get; set; } = new("en-us", true);
 		public DebugConfig Debug { get; set; } = new(false, false);
 	}
+
+	[JsonSourceGenerationOptions(
+		PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
+		ReadCommentHandling = JsonCommentHandling.Skip
+	)]
+	[JsonSerializable(typeof(Config))]
+	partial class ConfigJsonContext : JsonSerializerContext;
 
 
 	public Maths.Size WindowSize {
@@ -22,7 +33,13 @@ class ConfigManager : Singleton<ConfigManager> {
 	}
 
 	public float RenderScale
-		=> config.Scale == 0 ? config.Window.Height / 240.0f : config.Scale;
+		=> config.Render.Scale == 0 ? config.Window.Height / 240.0f : config.Render.Scale;
+
+	public string Language
+		=> config.Text.Language;
+
+	public bool UseHdFont
+		=> config.Text.UseHdFont;
 
 	public bool EnableConsole
 		=> config.Debug.EnableConsole;
@@ -46,92 +63,28 @@ class ConfigManager : Singleton<ConfigManager> {
 
 
 	public void Initialise() {
+		if (!File.Exists("bof3ext.json")) {
+			Console.WriteLine("'bof3ext.json' not found. Falling back to default config values.");
+
+			return;
+		}
+
 		try {
-			ReadOnlySpan<byte> json = File.ReadAllBytes("bof3ext.json");
+			var cfg = JsonSerializer.Deserialize(File.ReadAllText("bof3ext.json"), ConfigJsonContext.Default.Config);
 
-			if (json.StartsWith("\uFEFF"u8))
-				json = json[3..];
+			if (cfg == null) {
+				Console.WriteLine(
+					"Failed to parse 'bof3ext.json'. Please download the latest version. Falling back to default config values."
+				);
 
-			Utf8JsonReader reader = new(json, new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip });
-			Config parsed = new();
-
-			reader.Read();
-
-			if (reader.TokenType != JsonTokenType.Null) {
-				while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName) {
-					if (reader.ValueTextEquals("window"u8)) {
-						reader.Read();
-						parsed.Window = ReadWindow(ref reader);
-					} else if (reader.ValueTextEquals("render"u8)) {
-						reader.Read();
-						parsed.Scale = ReadRenderScale(ref reader, parsed.Scale);
-					} else if (reader.ValueTextEquals("debug"u8)) {
-						reader.Read();
-						parsed.Debug = ReadDebug(ref reader);
-					} else {
-						reader.Skip();
-					}
-				}
+				return;
 			}
 
-			if (reader.Read())
-				throw new JsonException();
-
-			config = parsed;
-		} catch (Exception e) {
-			Console.WriteErrorLine($"Error reading config file: {e.Message}. Falling back to default config values.");
-
-			config = new();
+			config = cfg;
+		} catch (Exception) {
+			Console.WriteLine(
+					"Failed to parse 'bof3ext.json'. Please download the latest version. Falling back to default config values."
+				);
 		}
-	}
-
-
-	static Maths.Size ReadWindow(ref Utf8JsonReader reader) {
-		int width = 0, height = 0;
-
-		while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName) {
-			if (reader.ValueTextEquals("width"u8)) {
-				reader.Read();
-				width = reader.GetInt32();
-			} else if (reader.ValueTextEquals("height"u8)) {
-				reader.Read();
-				height = reader.GetInt32();
-			} else {
-				reader.Skip();
-			}
-		}
-
-		return new(width, height);
-	}
-
-	static float ReadRenderScale(ref Utf8JsonReader reader, float scale) {
-		while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName) {
-			if (reader.ValueTextEquals("scale"u8)) {
-				reader.Read();
-				scale = reader.GetSingle();
-			} else {
-				reader.Skip();
-			}
-		}
-
-		return scale;
-	}
-
-	static Config.DebugConfig ReadDebug(ref Utf8JsonReader reader) {
-		bool enableConsole = false, dumpTextures = false;
-
-		while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName) {
-			if (reader.ValueTextEquals("enableConsole"u8)) {
-				reader.Read();
-				enableConsole = reader.GetBoolean();
-			} else if (reader.ValueTextEquals("dumpTextures"u8)) {
-				reader.Read();
-				dumpTextures = reader.GetBoolean();
-			} else {
-				reader.Skip();
-			}
-		}
-
-		return new(enableConsole, dumpTextures);
 	}
 }
