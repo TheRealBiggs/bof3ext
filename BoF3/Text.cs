@@ -76,6 +76,9 @@ public static partial class Text {
 	[GameVariable(0x66A31C)]
 	public static partial ushort ZennyGlyph { get; set; }
 
+	[GameVariable(0x66B12C, arrayLength: 11)]
+	public static partial Span<GameString> InventorySortTexts { get; set; }
+
 	[GameVariable(0x66B36C, arrayLength: 4)]
 	public static partial Span<GameString> SkillNoteSortTexts { get; set; }
 

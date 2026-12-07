@@ -154,7 +154,7 @@ static class Text {
 		// Skill note window text
 		var skillNoteSortTexts = BoF3.Text.SkillNoteSortTexts;
 
-		for (uint i = 0; i < 4; i++) {
+		for (uint i = 0; i < skillNoteSortTexts.Length; i++) {
 			if (!textMgr.TryGetSkillNoteText(i, out var text))
 				break;
 
@@ -163,6 +163,16 @@ static class Text {
 
 		if (textMgr.TryGetSkillNoteText(4, out var inkText))
 			new Span<byte>(inkText.GameString.Pointer, inkText.ByteCount + 1).CopyTo(BoF3.Text.InkText);
+
+		// Inventory sort window text
+		var inventorySortTexts = BoF3.Text.InventorySortTexts;
+
+		for (uint i = 0; i < inventorySortTexts.Length; i++) {
+			if (!textMgr.TryGetInventorySortText(i, out var text))
+				break;
+
+			inventorySortTexts[(int)i] = text.GameString;
+		}
 
 		// Button glyphs
 		var buttonGlyphs = BoF3.Text.ButtonGlyphTexts;

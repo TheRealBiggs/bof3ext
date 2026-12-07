@@ -49,6 +49,7 @@ partial class TextManager : Singleton<TextManager> {
 	TextEntry[] skillNoteTexts = [];
 	TextEntry[] formationNames = [];
 	TextEntry[] statusTexts = [];
+	TextEntry[] inventorySortTexts = [];
 	TextEntry[] compassTexts = [];
 	TextEntry? masterText;
 
@@ -108,6 +109,7 @@ partial class TextManager : Singleton<TextManager> {
 		skillNoteTexts = [.. File.ReadAllLines(GetFilepath("text_skillnotes.txt")).Select(EncodeText)];
 		formationNames = [.. File.ReadAllLines(GetFilepath("text_formationnames.txt")).Select(EncodeText)];
 		statusTexts = [.. File.ReadAllLines(GetFilepath("text_status.txt")).Select(EncodeText)];
+		inventorySortTexts = [.. File.ReadAllLines(GetFilepath("text_inventorysort.txt")).Select(EncodeText)];
 		compassTexts = [.. File.ReadAllLines(GetFilepath("text_compass.txt")).Select(EncodeText)];
 
 		compassTextMaxLength = Math.Max(compassTexts[0].Length, compassTexts[1].Length);
@@ -177,6 +179,9 @@ partial class TextManager : Singleton<TextManager> {
 
 	public bool TryGetStatusText(uint id, out TextEntry text)
 		=> TryGetSimpleReplacementText(statusTexts, id, out text);
+
+	public bool TryGetInventorySortText(uint id, out TextEntry text)
+		=> TryGetSimpleReplacementText(inventorySortTexts, id, out text);
 
 	public bool TryGetCompassText(uint id, out TextEntry text)
 		=> TryGetSimpleReplacementText(compassTexts, id, out text);
