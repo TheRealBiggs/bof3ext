@@ -53,6 +53,10 @@ static unsafe partial class Miniaudio {
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial void SetVolume(Sound* sound, float volume);
 
+	[LibraryImport("miniaudio", EntryPoint = "ma_sound_set_pan")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial void SetPan(Sound* sound, float pan);
+
 	[LibraryImport("miniaudio", EntryPoint = "ma_sound_set_pitch")]
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial void SetPitch(Sound* sound, float pitch);

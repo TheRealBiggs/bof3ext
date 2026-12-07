@@ -2,19 +2,21 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 using BoF3Ext.Wrappers;
 
 namespace BoF3Ext;
 
 
-unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
+unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 	class SoundBank {
 		public readonly uint[] Commands = new uint[96];
-		public readonly int[] Sounds = new int[64];
+		public readonly int[] Voices = new int[96];
 
 		public SoundBank() {
-			Array.Fill(Sounds, -1);
+			Array.Fill(Voices, -1);
 		}
 	}
 
@@ -22,7 +24,19 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 	class SoundEntry {
 		public Miniaudio.Sound* Pointer;
 		public bool AutoRelease;
+		public float BaseGain = 1;
 	}
+
+
+	class SoundBankProperties {
+		public Dictionary<int, VoiceProperties?[]> Effects { get; set; } = [];
+	}
+
+	record class VoiceProperties(int Left, int Right);
+
+	[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
+	[JsonSerializable(typeof(SoundBankProperties))]
+	partial class SoundBankPropertiesJsonContext : JsonSerializerContext;
 
 
 	readonly SoundBank?[] banks = new SoundBank?[6];
@@ -163,7 +177,7 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 
 	public void SetVolume(int id, float volume) {
 		if (sounds.TryGetValue(id, out var sound))
-			Miniaudio.SetVolume(sound.Pointer, volume);
+			Miniaudio.SetVolume(sound.Pointer, volume * sound.BaseGain);
 	}
 
 	public void SetPitch(int id, float pitch) {
@@ -301,7 +315,7 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 			if (sample == 0xFF)
 				continue;
 
-			var sound = bank.Sounds[sample];
+			var sound = bank.Voices[start + i];
 			var looping = (command & 0x8000) != 0;
 			SetFrequency(sound, command >> 16);
 			Play(sound, looping);
@@ -331,7 +345,7 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 			var sample = (byte)command;
 
 			if (command != 0 && sample != 0xFF)
-				SetVolume(bank.Sounds[sample], GetVolume(volume));
+				SetVolume(bank.Voices[start + i], GetVolume(volume));
 		}
 	}
 
@@ -339,7 +353,7 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 		var previous = banks[index - 1];
 
 		if (previous != null) {
-			foreach (var sound in previous.Sounds) {
+			foreach (var sound in previous.Voices) {
 				for (int i = 0; i < channels.Length; i++) {
 					if (channels[i] == sound) {
 						Pause(sound);
@@ -358,13 +372,20 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 		MemoryMarshal.Cast<byte, uint>(bytes[..384]).CopyTo(bank.Commands);
 		var samples = MemoryMarshal.Cast<byte, BoF3.Audio.SoundSample>(bytes.Slice(384, 512));
 
-		for (int i = 0; i < samples.Length; i++) {
-			var sample = samples[i];
+		for (int i = 0; i < bank.Commands.Length; i++) {
+			var command = bank.Commands[i];
+			var sampleIndex = (byte)command;
+
+			if (command == 0 || sampleIndex == 0xFF)
+				continue;
+
+			var sample = samples[sampleIndex];
 
 			if (sample.Offset != 0)
-				bank.Sounds[i] = LoadSound(bytes.Slice((int)sample.Offset, (int)sample.Length));
+				bank.Voices[i] = LoadSound(bytes.Slice((int)sample.Offset, (int)sample.Length));
 		}
 
+		LoadSoundBankProperties(bank, index);
 		banks[index - 1] = bank;
 	}
 
@@ -468,6 +489,34 @@ unsafe class AudioManager : Singleton<AudioManager>, IDisposable {
 		bgmSound = -1;
 	}
 
+
+	void LoadSoundBankProperties(SoundBank bank, int index) {
+		if (Hooks.Dat.LoadingDatFileId == -1)
+			return;
+
+		var filename = Path.GetFileNameWithoutExtension(BoF3.Dat.FileNames[Hooks.Dat.LoadingDatFileId].ToString());
+		var filepath = $"NewData/Audio/Properties/{filename}_{index}.json";
+
+		if (!File.Exists(filepath))
+			return;
+
+		var properties = JsonSerializer.Deserialize(File.ReadAllText(filepath), SoundBankPropertiesJsonContext.Default.SoundBankProperties)!;
+
+		foreach (var (effect, voices) in properties.Effects) {
+			for (int i = 0; i < voices.Length; i++) {
+				var voice = voices[i];
+
+				if (voice == null || !sounds.TryGetValue(bank.Voices[effect * 4 + i], out var sound))
+					continue;
+
+				var gain = Math.Max(voice.Left, voice.Right);
+				var pan = gain == 0 ? 0 : (voice.Right - voice.Left) / (float)gain;
+				sound.BaseGain = gain / 4096f;
+				Miniaudio.SetPan(sound.Pointer, pan);
+				Miniaudio.SetVolume(sound.Pointer, sound.BaseGain);
+			}
+		}
+	}
 
 	SoundBank? GetSoundBank(ushort id) {
 		var index = ((id >> 8) & 0xF) - 1;
