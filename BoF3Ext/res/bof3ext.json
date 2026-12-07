@@ -24,10 +24,10 @@
   "debug": {
     // Enable console window and debug/error logging.
     // Only applicable for Debug builds
-    "enableConsole": true,
+    "enable_console": true,
 
     // Enable texture dumping.
     // Textures are dumped to NewData/Textures/Dumped
-    "dumpTextures": true
+    "dump_textures": true
   }
 }

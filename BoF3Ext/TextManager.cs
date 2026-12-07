@@ -4,16 +4,29 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace BoF3Ext;
 
 
-class TextManager : Singleton<TextManager> {
+partial class TextManager : Singleton<TextManager> {
 	public record class TextEntry(BoF3.GameString GameString, int Length, int ByteCount);
+
+	record struct LanguageInfo(string Name, string Code, string? Base = null);
+
+	[JsonSourceGenerationOptions(
+		PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
+		ReadCommentHandling = JsonCommentHandling.Skip
+	)]
+	[JsonSerializable(typeof(LanguageInfo))]
+	partial class LanguageInfoJsonContext : JsonSerializerContext;
 
 
 	public int CompassTextMaxLength => compassTextMaxLength;
 
+
+	readonly List<(string Dir, LanguageInfo Info)> languages = [];
 
 	readonly Dictionary<uint, TextEntry[]> generalTexts = [];
 	readonly Dictionary<uint, TextEntry[]> dialogue = [];
@@ -47,14 +60,17 @@ class TextManager : Singleton<TextManager> {
 
 
 	public void Initialise() {
+		languages.Clear();
 		generalTexts.Clear();
 		dialogue.Clear();
 		enemyNames.Clear();
 		enemyNameMap.Clear();
 		locations.Clear();
 
-		if (File.Exists("NewData/Text/text_enemynames_map.txt")) {
-			var lines = File.ReadAllLines("NewData/Text/text_enemynames_map.txt");
+		GetLanguageHeirarchy(ConfigManager.Instance.Language, languages);
+
+		{
+			var lines = File.ReadAllLines(GetFilepath("text_enemynames_map.txt"));
 
 			foreach (var line in lines) {
 				var oldNameEnd = line.IndexOf('=');
@@ -65,8 +81,8 @@ class TextManager : Singleton<TextManager> {
 			}
 		}
 
-		if (File.Exists("NewData/Text/text_locationnames.txt")) {
-			var lines = File.ReadAllLines("NewData/Text/text_locationnames.txt");
+		{
+			var lines = File.ReadAllLines(GetFilepath("text_locationnames.txt"));
 
 			foreach (var line in lines) {
 				var idEnd = line.IndexOf('=');
@@ -77,60 +93,27 @@ class TextManager : Singleton<TextManager> {
 			}
 		}
 
-		if (File.Exists("NewData/Text/text_itemnames.txt"))
-			itemNames = [.. File.ReadAllLines("NewData/Text/text_itemnames.txt").Select(EncodeText)];
+		itemNames = [.. File.ReadAllLines(GetFilepath("text_itemnames.txt")).Select(EncodeText)];
+		weaponNames = [.. File.ReadAllLines(GetFilepath("text_weaponnames.txt")).Select(EncodeText)];
+		armourNames = [.. File.ReadAllLines(GetFilepath("text_armornames.txt")).Select(EncodeText)];
+		accessoryNames = [.. File.ReadAllLines(GetFilepath("text_accessorynames.txt")).Select(EncodeText)];
+		skillNames = [.. File.ReadAllLines(GetFilepath("text_skillnames.txt")).Select(EncodeText)];
+		menuTabTexts = [.. File.ReadAllLines(GetFilepath("text_menutabs.txt")).Select(EncodeText)];
+		categoryTexts = [.. File.ReadAllLines(GetFilepath("text_categories.txt")).Select(EncodeText)];
+		configTexts = [.. File.ReadAllLines(GetFilepath("text_config.txt")).Select(EncodeText)];
+		battleCommands = [.. File.ReadAllLines(GetFilepath("text_battlecommands.txt")).Select(EncodeText)];
+		battleActions = [.. File.ReadAllLines(GetFilepath("text_battleactions.txt")).Select(EncodeText)];
+		statNames = [.. File.ReadAllLines(GetFilepath("text_stats.txt")).Select(EncodeText)];
+		shortStatNames = [.. File.ReadAllLines(GetFilepath("text_shortstats.txt")).Select(EncodeText)];
+		skillNoteTexts = [.. File.ReadAllLines(GetFilepath("text_skillnotes.txt")).Select(EncodeText)];
+		formationNames = [.. File.ReadAllLines(GetFilepath("text_formationnames.txt")).Select(EncodeText)];
+		statusTexts = [.. File.ReadAllLines(GetFilepath("text_status.txt")).Select(EncodeText)];
+		compassTexts = [.. File.ReadAllLines(GetFilepath("text_compass.txt")).Select(EncodeText)];
 
-		if (File.Exists("NewData/Text/text_weaponnames.txt"))
-			weaponNames = [.. File.ReadAllLines("NewData/Text/text_weaponnames.txt").Select(EncodeText)];
+		compassTextMaxLength = Math.Max(compassTexts[0].Length, compassTexts[1].Length);
+		compassTextMaxLength = Math.Max(compassTexts[2].Length, compassTextMaxLength);
 
-		if (File.Exists("NewData/Text/text_armornames.txt"))
-			armourNames = [.. File.ReadAllLines("NewData/Text/text_armornames.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_accessorynames.txt"))
-			accessoryNames = [.. File.ReadAllLines("NewData/Text/text_accessorynames.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_skillnames.txt"))
-			skillNames = [.. File.ReadAllLines("NewData/Text/text_skillnames.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_menutabs.txt"))
-			menuTabTexts = [.. File.ReadAllLines("NewData/Text/text_menutabs.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_categories.txt"))
-			categoryTexts = [.. File.ReadAllLines("NewData/Text/text_categories.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_config.txt"))
-			configTexts = [.. File.ReadAllLines("NewData/Text/text_config.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_battlecommands.txt"))
-			battleCommands = [.. File.ReadAllLines("NewData/Text/text_battlecommands.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_battleactions.txt"))
-			battleActions = [.. File.ReadAllLines("NewData/Text/text_battleactions.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_stats.txt"))
-			statNames = [.. File.ReadAllLines("NewData/Text/text_stats.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_shortstats.txt"))
-			shortStatNames = [.. File.ReadAllLines("NewData/Text/text_shortstats.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_skillnotes.txt"))
-			skillNoteTexts = [.. File.ReadAllLines("NewData/Text/text_skillnotes.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_formationnames.txt"))
-			formationNames = [.. File.ReadAllLines("NewData/Text/text_formationnames.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_status.txt"))
-			statusTexts = [.. File.ReadAllLines("NewData/Text/text_status.txt").Select(EncodeText)];
-
-		if (File.Exists("NewData/Text/text_compass.txt")) {
-			compassTexts = [.. File.ReadAllLines("NewData/Text/text_compass.txt").Select(EncodeText)];
-
-			compassTextMaxLength = Math.Max(compassTexts[0].Length, compassTexts[1].Length);
-			compassTextMaxLength = Math.Max(compassTexts[2].Length, compassTextMaxLength);
-		}
-
-		if (File.Exists("NewData/Text/text_master.txt"))
-			masterText = EncodeText(File.ReadAllLines("NewData/Text/text_master.txt")[0]);
+		masterText = EncodeText(File.ReadAllLines(GetFilepath("text_master.txt"))[0]);
 	}
 
 
@@ -211,7 +194,7 @@ class TextManager : Singleton<TextManager> {
 	}
 
 
-	static bool TryGetReplacementText(
+	bool TryGetReplacementText(
 		Dictionary<uint, TextEntry[]> map,
 		uint arg1,
 		uint arg2,
@@ -225,13 +208,7 @@ class TextManager : Singleton<TextManager> {
 		var index = indexFunc(arg1, arg2);
 
 		if (!map.TryGetValue(key, out var texts)) {
-			var filepath = filepathFunc(arg1, arg2);
-
-			if (!File.Exists(filepath)) {
-				text = new(default, 0, 0);
-
-				return false;
-			}
+			var filepath = GetFilepath(filepathFunc(arg1, arg2));
 
 			var lines = File.ReadAllLines(filepath);
 			texts = new TextEntry[lines.Length];
@@ -256,6 +233,46 @@ class TextManager : Singleton<TextManager> {
 		text = texts[index];
 
 		return true;
+	}
+
+	string GetFilepath(string filename) {
+		foreach (var (dir, _) in languages) {
+			var filepath = $"{dir}/Text/{filename}";
+
+			if (File.Exists(filepath))
+				return filepath;
+		}
+
+		throw new Exception($"Unable to find 'Text/{filename}'");
+	}
+
+	void GetLanguageHeirarchy(string code, List<(string Dir, LanguageInfo Info)> res) {
+		var lang = FindLanguage(code);
+
+		if (lang == null)
+			return;
+
+		if (res.FindIndex(x => x.Info.Code == code) != -1)
+			throw new Exception("Circular dependency in selected language found!");
+
+		res.Add(lang.Value);
+
+		if (!String.IsNullOrEmpty(lang.Value.Info.Base))
+			GetLanguageHeirarchy(lang.Value.Info.Base, res);
+	}
+
+
+	static (string Dir, LanguageInfo Info)? FindLanguage(string code) {
+		var langs = Directory.EnumerateFiles("NewData/Languages/", "language.json", SearchOption.AllDirectories);
+
+		foreach (var lang in langs) {
+			var info = JsonSerializer.Deserialize(File.ReadAllText(lang), LanguageInfoJsonContext.Default.LanguageInfo);
+
+			if (info.Code == code)
+				return (Path.GetDirectoryName(lang)!, info);
+		}
+
+		return null;
 	}
 
 	static unsafe TextEntry EncodeText(string text) {
@@ -337,8 +354,11 @@ class TextManager : Singleton<TextManager> {
 							stream.WriteByte(0x0D);
 							break;
 
-						case "EFCTE": {
+						case "EFCTE":
 							stream.WriteByte(0x0E);
+							break;
+
+						case "EFCTX": {
 							stream.WriteByte(0x0F);
 							i++;    // ','
 
@@ -348,10 +368,6 @@ class TextManager : Singleton<TextManager> {
 							stream.WriteByte(val);
 							break;
 						}
-
-						case "UNK0F":
-							stream.WriteByte(0x0F);
-							break;
 
 						case "INSTS":
 							stream.WriteByte(0x10);
@@ -368,7 +384,7 @@ class TextManager : Singleton<TextManager> {
 							// Id
 							var val = (byte)GetTagIntValue(textSpan[i..], out var length);
 							i += length;
-							i += 1;	// ','
+							i += 1; // ','
 
 							stream.WriteByte(val);
 
@@ -377,7 +393,7 @@ class TextManager : Singleton<TextManager> {
 
 							val = (byte)GetTagIntValue(textSpan[i..], out length);
 							i += length;
-							i += 1;	// ','
+							i += 1; // ','
 
 							// Read choices
 							List<string> choices = [];
@@ -435,7 +451,7 @@ class TextManager : Singleton<TextManager> {
 							break;
 					}
 
-					i += 2;	// "}}"
+					i += 2; // "}}"
 				} else {
 					if (c > 0x7F)
 						WriteUnicodeCharacter(stream, c);
@@ -498,14 +514,14 @@ class TextManager : Singleton<TextManager> {
 		var datName = BoF3.Dat.FileNames[(int)arg1].ToString();
 		datName = datName[..^4];
 
-		return $"NewData/Text/text_general_{datName}_{arg2 >> 14}.txt";
+		return $"text_general_{datName}_{arg2 >> 14}.txt";
 	}
 
 	static string DialogueFilepathFunc(uint arg1, uint _)
-		=> $"NewData/Text/text_dialogue_area{arg1:D3}.txt";
+		=> $"text_dialogue_area{arg1:D3}.txt";
 
 	static string EnemyNameFilepathFunc(uint arg1, uint _)
-		=> $"NewData/Text/text_enemynames_area{arg1:D3}.txt";
+		=> $"text_enemynames_area{arg1:D3}.txt";
 
 	static bool TryGetSimpleReplacementText(TextEntry[] array, uint index, out TextEntry text) {
 		if (index < array.Length) {
