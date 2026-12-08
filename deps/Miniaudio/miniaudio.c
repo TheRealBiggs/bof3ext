@@ -1,3 +1,6 @@
+#define _USE_MATH_DEFINES
+#include <math.h>
+
 #define STB_VORBIS_HEADER_ONLY
 #include <stb_vorbis.c>
 
@@ -15,6 +18,7 @@
 
 #include "xz/xz_config.h"
 #include "psx_adsr.h"
+#include "psx_reverb.h"
 
 
 typedef struct {
@@ -28,11 +32,23 @@ typedef struct {
 } MAEnvelope;
 
 typedef struct {
+	ma_node_base base;
+	PsxReverb reverb;
+} MAReverb;
+
+typedef struct {
+	ma_engine engine;
+	MAReverb reverb;
+} MAEngine;
+
+typedef struct {
 	ma_sound sound;
 	ma_decoder decoder;
 	void* data;
 	MAEnvelope envelope;
 	ma_bool32 hasEnvelope;
+	ma_splitter_node reverbSend;
+	ma_bool32 hasReverb;
 } MASound;
 
 
@@ -95,13 +111,15 @@ ma_result miniaudio_set_adsr(ma_sound* value, ma_uint16 adsr1, ma_uint16 adsr2) 
 		env->sound = value;
 		env->sample_rate = ma_engine_get_sample_rate(engine);
 		env->adsr.phase = ADSR_OFF;
-		res = ma_node_attach_output_bus(env, 0, ma_node_graph_get_endpoint(ma_engine_get_node_graph(engine)), 0);
+		ma_node* output = sound->hasReverb ? (ma_node*)&sound->reverbSend : ma_node_graph_get_endpoint(ma_engine_get_node_graph(engine));
+		res = ma_node_attach_output_bus(env, 0, output, 0);
 
 		if (res == MA_SUCCESS)
 			res = ma_node_attach_output_bus(value, 0, env, 0);
 
 		if (res != MA_SUCCESS) {
 			ma_node_uninit(&env->base, NULL);
+
 			return res;
 		}
 
@@ -138,11 +156,65 @@ ma_bool32 miniaudio_at_end(ma_sound* value) {
 	return ma_sound_at_end(value) || (sound->hasEnvelope && ma_atomic_load_32(&sound->envelope.finished));
 }
 
+static void process_reverb(ma_node* node, const float** input, ma_uint32* inputFrames, float** output, ma_uint32* outputFrames) {
+	MAReverb* reverb = (MAReverb*)node;
+	ma_uint32 channels = ma_node_get_output_channels(node, 0);
+	psx_reverb_process(&reverb->reverb, input[0], output[0], *outputFrames, channels);
+
+	// BoF3 selects PsyQ Room reverb preset and sets both reverb depths to 40/127
+	const float gain = (32767 * 40 / 127) / 32768.0f;
+
+	for (ma_uint32 i = 0; i < *outputFrames * channels; i++)
+		output[0][i] *= gain;
+}
+
+static const ma_node_vtable reverb_vtable = { process_reverb, NULL, 1, 1, MA_NODE_FLAG_CONTINUOUS_PROCESSING };
+
+ma_result miniaudio_set_reverb_send(ma_sound* value, ma_bool32 enabled) {
+	MASound* sound = (MASound*)value;
+	MAEngine* engine = (MAEngine*)ma_sound_get_engine(value);
+
+	if (sound->hasReverb) {
+		ma_node_set_output_bus_volume(&sound->reverbSend, 1, enabled ? 1.0f : 0.0f);
+
+		return MA_SUCCESS;
+	}
+
+	if (!enabled)
+		return MA_SUCCESS;
+
+	ma_node_graph* graph = ma_engine_get_node_graph(&engine->engine);
+	ma_splitter_node_config cfg = ma_splitter_node_config_init(ma_node_get_output_channels(value, 0));
+	ma_result res = ma_splitter_node_init(graph, &cfg, NULL, &sound->reverbSend);
+
+	if (res != MA_SUCCESS)
+		return res;
+
+	res = ma_node_attach_output_bus(&sound->reverbSend, 0, ma_node_graph_get_endpoint(graph), 0);
+
+	if (res == MA_SUCCESS)
+		res = ma_node_attach_output_bus(&sound->reverbSend, 1, &engine->reverb, 0);
+
+	if (res == MA_SUCCESS) {
+		ma_node* source = sound->hasEnvelope ? (ma_node*)&sound->envelope : (ma_node*)value;
+		res = ma_node_attach_output_bus(source, 0, &sound->reverbSend, 0);
+	}
+
+	if (res != MA_SUCCESS) {
+		ma_splitter_node_uninit(&sound->reverbSend, NULL);
+
+		return res;
+	}
+
+	sound->hasReverb = MA_TRUE;
+	return MA_SUCCESS;
+}
+
 ma_result miniaudio_create_engine(ma_engine** engine) {
 	xz_crc32_init();
 	xz_crc64_init();
 
-	*engine = malloc(sizeof(ma_engine));
+	*engine = malloc(sizeof(MAEngine));
 
 	if (*engine == NULL)
 		return MA_OUT_OF_MEMORY;
@@ -152,12 +224,49 @@ ma_result miniaudio_create_engine(ma_engine** engine) {
 	if (res != MA_SUCCESS) {
 		free(*engine);
 		*engine = NULL;
+
+		return res;
+	}
+
+	MAEngine* state = (MAEngine*)*engine;
+	ma_uint32 channels = ma_engine_get_channels(*engine);
+
+	ma_node_config cfg = ma_node_config_init();
+	cfg.vtable = &reverb_vtable;
+	cfg.pInputChannels = &channels;
+	cfg.pOutputChannels = &channels;
+
+	if (!psx_reverb_init(&state->reverb.reverb, ma_engine_get_sample_rate(*engine))) {
+		ma_engine_uninit(*engine);
+		free(*engine);
+		*engine = NULL;
+
+		return MA_OUT_OF_MEMORY;
+	}
+
+	res = ma_node_init(ma_engine_get_node_graph(*engine), &cfg, NULL, &state->reverb.base);
+
+	if (res == MA_SUCCESS) {
+		res = ma_node_attach_output_bus(&state->reverb, 0, ma_node_graph_get_endpoint(ma_engine_get_node_graph(*engine)), 0);
+
+		if (res != MA_SUCCESS)
+			ma_node_uninit(&state->reverb.base, NULL);
+	}
+
+	if (res != MA_SUCCESS) {
+		psx_reverb_uninit(&state->reverb.reverb);
+		ma_engine_uninit(*engine);
+		free(*engine);
+		*engine = NULL;
 	}
 
 	return res;
 }
 
 void miniaudio_free_engine(ma_engine* engine) {
+	MAEngine* state = (MAEngine*)engine;
+	ma_node_uninit(&state->reverb.base, NULL);
+	psx_reverb_uninit(&state->reverb.reverb);
 	ma_engine_uninit(engine);
 	free(engine);
 }
@@ -240,8 +349,6 @@ ma_result miniaudio_load_xz_memory(ma_engine* engine, const void* data, size_t l
 	if (length < 24 || bytes[length - 2] != 'Y' || bytes[length - 1] != 'Z')
 		return MA_INVALID_DATA;
 
-	// The index records the uncompressed size of every block. Allocate once
-	// and let single-call decoding use the output itself as its dictionary.
 	uint64_t indexSize = ((uint64_t)get_unaligned_le32(bytes + length - 8) + 1) * 4;
 
 	if (indexSize < 8 || indexSize > length - 24)
@@ -306,6 +413,9 @@ ma_result miniaudio_load_xz_memory(ma_engine* engine, const void* data, size_t l
 
 void miniaudio_free_sound(ma_sound* value) {
 	MASound* sound = (MASound*)value;
+
+	if (sound->hasReverb)
+		ma_splitter_node_uninit(&sound->reverbSend, NULL);
 
 	if (sound->hasEnvelope)
 		ma_node_uninit(&sound->envelope.base, NULL);

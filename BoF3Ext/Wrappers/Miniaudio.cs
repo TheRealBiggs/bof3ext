@@ -53,6 +53,10 @@ static unsafe partial class Miniaudio {
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial int SetAdsr(Sound* sound, ushort adsr1, ushort adsr2);
 
+	[LibraryImport("miniaudio", EntryPoint = "miniaudio_set_reverb_send")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial int SetReverbSend(Sound* sound, uint enabled);
+
 	[LibraryImport("miniaudio", EntryPoint = "miniaudio_key_on")]
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial void KeyOn(Sound* sound);

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -32,7 +32,13 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 		public Dictionary<int, VoiceProperties?[]> Effects { get; set; } = [];
 	}
 
-	record class VoiceProperties(int Left, int Right, ushort? Adsr1 = null, ushort? Adsr2 = null);
+	record class VoiceProperties(
+		int Left,
+		int Right,
+		ushort? Adsr1 = null,
+		ushort? Adsr2 = null,
+		bool Reverb = false
+	);
 
 	[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 	[JsonSerializable(typeof(SoundBankProperties))]
@@ -525,6 +531,13 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 
 					if (err != 0)
 						Console.WriteErrorLine($"Error initialising sound envelope: {err}");
+				}
+
+				if (voice.Reverb) {
+					var err = Miniaudio.SetReverbSend(sound.Pointer, 1);
+
+					if (err != 0)
+						Console.WriteErrorLine($"Error initialising sound reverb: {err}");
 				}
 			}
 		}

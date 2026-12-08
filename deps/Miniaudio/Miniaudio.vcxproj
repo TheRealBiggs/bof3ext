@@ -39,6 +39,8 @@
   <ItemGroup>
     <ClCompile Include="miniaudio.c" />
     <ClInclude Include="psx_adsr.h" />
+    <ClInclude Include="psx_reverb.h" />
+    <None Include="psx_reverb.COPYING" />
     <ClCompile Include="xz\xz_crc32.c">
       <Optimization>MaxSpeed</Optimization>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
