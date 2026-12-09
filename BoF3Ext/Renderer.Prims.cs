@@ -214,11 +214,12 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		} else {
 			var tpage = p.TPage;
 			var palette = p.Palette;
+			var uvOffset = GetQuadUvOffset(p.Vert1, p.Vert2, p.Vert3, p.Vert4, p.Uv1, p.Uv2, p.Uv3, p.Uv4);
 
-			cmd.Verts.Add(new(p.Vert1, c, new(p.Uv1.X, p.Uv1.Y), tpage, palette));
-			cmd.Verts.Add(new(p.Vert2, c, new(p.Uv2.X, p.Uv2.Y), tpage, palette));
-			cmd.Verts.Add(new(p.Vert3, c, new(p.Uv3.X, p.Uv3.Y), tpage, palette));
-			cmd.Verts.Add(new(p.Vert4, c, new(p.Uv4.X, p.Uv4.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert1, c, new(p.Uv1.X + uvOffset.X, p.Uv1.Y + uvOffset.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert2, c, new(p.Uv2.X + uvOffset.X, p.Uv2.Y + uvOffset.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert3, c, new(p.Uv3.X + uvOffset.X, p.Uv3.Y + uvOffset.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert4, c, new(p.Uv4.X + uvOffset.X, p.Uv4.Y + uvOffset.Y), tpage, palette));
 		}
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
@@ -442,11 +443,12 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		} else {
 			var tpage = p.TPage;
 			var palette = p.Palette;
+			var uvOffset = GetQuadUvOffset(p.Vert1, p.Vert2, p.Vert3, p.Vert4, p.Uv1, p.Uv2, p.Uv3, p.Uv4);
 
-			cmd.Verts.Add(new(p.Vert1, c1, new(p.Uv1.X, p.Uv1.Y), tpage, palette));
-			cmd.Verts.Add(new(p.Vert2, c2, new(p.Uv2.X, p.Uv2.Y), tpage, palette));
-			cmd.Verts.Add(new(p.Vert3, c3, new(p.Uv3.X, p.Uv3.Y), tpage, palette));
-			cmd.Verts.Add(new(p.Vert4, c4, new(p.Uv4.X, p.Uv4.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert1, c1, new(p.Uv1.X + uvOffset.X, p.Uv1.Y + uvOffset.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert2, c2, new(p.Uv2.X + uvOffset.X, p.Uv2.Y + uvOffset.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert3, c3, new(p.Uv3.X + uvOffset.X, p.Uv3.Y + uvOffset.Y), tpage, palette));
+			cmd.Verts.Add(new(p.Vert4, c4, new(p.Uv4.X + uvOffset.X, p.Uv4.Y + uvOffset.Y), tpage, palette));
 		}
 
 		cmd.Indices.Add(count); cmd.Indices.Add(count + 1); cmd.Indices.Add(count + 2);
@@ -576,10 +578,10 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		} else {
 			var palette = p.Palette;
 
-			var tx1 = ftx + 0.001f;
-			var ty1 = fty + 0.001f;
-			var tx2 = ftx + w - 0.001f;
-			var ty2 = fty + h - 0.001f;
+			var tx1 = ftx;
+			var ty1 = fty;
+			var tx2 = ftx + w;
+			var ty2 = fty + h;
 
 			if (flipV)
 				(ty1, ty2) = (ty2, ty1);
@@ -758,10 +760,10 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		} else {
 			var palette = p.Palette;
 
-			var tx1 = ftx + 0.001f;
-			var ty1 = fty + 0.001f;
-			var tx2 = ftx + 8f - 0.001f;
-			var ty2 = fty + 8f - 0.001f;
+			var tx1 = ftx;
+			var ty1 = fty;
+			var tx2 = ftx + 8f;
+			var ty2 = fty + 8f;
 
 			if (flipV)
 				(ty1, ty2) = (ty2, ty1);
@@ -865,10 +867,10 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		} else {
 			var palette = p.Palette;
 
-			var tx1 = ftx + 0.001f;
-			var ty1 = fty + 0.001f;
-			var tx2 = ftx + 16f - 0.001f;
-			var ty2 = fty + 16f - 0.001f;
+			var tx1 = ftx;
+			var ty1 = fty;
+			var tx2 = ftx + 16f;
+			var ty2 = fty + 16f;
 
 			if (flipV)
 				(ty1, ty2) = (ty2, ty1);
@@ -933,10 +935,10 @@ partial class Renderer : PsyQ.IPrimProcessor {
 				ty1 = (float)rtex.Y / rtex.Atlas.Height;
 				ty2 = ((float)rtex.Y + rtex.Height) / rtex.Atlas.Height;
 			} else {
-				tx1 = block.Tx + 0.001f;
-				tx2 = block.Tx + w - 0.001f;
-				ty1 = block.Ty + 0.001f;
-				ty2 = block.Ty + h - 0.001f;
+				tx1 = block.Tx;
+				tx2 = block.Tx + w;
+				ty1 = block.Ty;
+				ty2 = block.Ty + h;
 			}
 
 			if ((block.TPage & 0x200) != 0)
@@ -1056,6 +1058,34 @@ partial class Renderer : PsyQ.IPrimProcessor {
 
 	public bool IsTerrainPrim(nuint address)
 		=> TerrainManager.Instance.IsTerrainPrim(address);
+
+
+	static Maths.Vec2f GetQuadUvOffset(
+		Maths.Vec3f v1, Maths.Vec3f v2, Maths.Vec3f v3, Maths.Vec3f v4,
+		Maths.Vec2b t1, Maths.Vec2b t2, Maths.Vec2b t3, Maths.Vec2b t4
+	) {
+		if (v1.Z != v2.Z || v1.Z != v3.Z || v1.Z != v4.Z)
+			return Maths.Vec2f.Zero;
+
+		if (v1.Y != v2.Y || v3.Y != v4.Y || v1.X != v3.X || v2.X != v4.X)
+			return Maths.Vec2f.Zero;
+
+		if (v1.X == v2.X || v1.Y == v3.Y)
+			return Maths.Vec2f.Zero;
+
+		var aligned = t1.Y == t2.Y && t3.Y == t4.Y && t1.X == t3.X && t2.X == t4.X;
+		var rotated = t1.X == t2.X && t3.X == t4.X && t1.Y == t3.Y && t2.Y == t4.Y;
+
+		if ((!aligned && !rotated) || (t1.X == t2.X && t1.X == t3.X) || (t1.Y == t2.Y && t1.Y == t3.Y))
+			return Maths.Vec2f.Zero;
+
+		var dx = v2.X - v1.X;
+		var dy = v3.Y - v1.Y;
+		var ofsX = (t2.X - t1.X) * dx < 0.0f || (t3.X - t1.X) * dy < 0.0f ? 1 : 0;
+		var ofsY = (t2.Y - t1.Y) * dx < 0.0f || (t3.Y - t1.Y) * dy < 0.0f ? 1 : 0;
+
+		return new(ofsX, ofsY);
+	}
 
 
 	void Process_LINE_F(ref PsyQ.LINE_F2 p, int count) {
