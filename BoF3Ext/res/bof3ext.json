@@ -6,7 +6,9 @@
 
     // Display height of window client area in pixels.
     // Use a multiple of 240 and keep a 3:4 ratio with width for pixel-perfect scaling.
-    "height": 720
+    "height": 720,
+
+    "fullscreen":  false
   },
 
   "render": {
