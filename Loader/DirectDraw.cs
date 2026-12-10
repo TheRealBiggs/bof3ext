@@ -6,13 +6,9 @@ namespace Loader;
 
 
 public static unsafe class DirectDraw {
+	static nint module;
 	static delegate* unmanaged[Stdcall]<void*, void*, int> directDrawEnumerateA;
 	static delegate* unmanaged[Stdcall]<void*, void*, void*, int> directDrawCreate;
-	static delegate* unmanaged[Stdcall]<void> releaseDDThreadLock;
-	static delegate* unmanaged[Stdcall]<void> acquireDDThreadLock;
-	static delegate* unmanaged[Stdcall]<uint, uint> ddInternalUnlock;
-	static delegate* unmanaged[Stdcall]<uint, uint, uint> ddInternalLock;
-	static delegate* unmanaged[Stdcall]<void*, void*, int> d3DParseUnknownCommand;
 
 
 	public static void Load() {
@@ -24,18 +20,13 @@ public static unsafe class DirectDraw {
 			throw new InvalidOperationException("Could not locate the system directory.");
 
 		"\\ddraw.dll\0".AsSpan().CopyTo(new Span<char>(path + length, 11));
-		var module = Win32.LoadLibrary(path);
+		module = Win32.LoadLibrary(path);
 
 		if (module == 0)
 			throw new InvalidOperationException("Could not load system ddraw.dll.");
 
 		directDrawEnumerateA = (delegate* unmanaged[Stdcall]<void*, void*, int>)GetExport(module, "DirectDrawEnumerateA\0"u8);
 		directDrawCreate = (delegate* unmanaged[Stdcall]<void*, void*, void*, int>)GetExport(module, "DirectDrawCreate\0"u8);
-		releaseDDThreadLock = (delegate* unmanaged[Stdcall]<void>)GetExport(module, "ReleaseDDThreadLock\0"u8);
-		acquireDDThreadLock = (delegate* unmanaged[Stdcall]<void>)GetExport(module, "AcquireDDThreadLock\0"u8);
-		ddInternalUnlock = (delegate* unmanaged[Stdcall]<uint, uint>)GetExport(module, "DDInternalUnlock\0"u8);
-		ddInternalLock = (delegate* unmanaged[Stdcall]<uint, uint, uint>)GetExport(module, "DDInternalLock\0"u8);
-		d3DParseUnknownCommand = (delegate* unmanaged[Stdcall]<void*, void*, int>)GetExport(module, "D3DParseUnknownCommand\0"u8);
 	}
 
 	static nint GetExport(nint module, ReadOnlySpan<byte> name) {
@@ -43,7 +34,7 @@ public static unsafe class DirectDraw {
 			var address = Win32.GetProcAddress(module, pointer);
 
 			if (address == 0)
-				throw new InvalidOperationException("A required DirectDraw export is missing.");
+				throw new InvalidOperationException($"Required DirectDraw export '{Marshal.PtrToStringUTF8((nint)pointer)}' is missing.");
 
 			return address;
 		}
@@ -65,30 +56,40 @@ public static unsafe class DirectDraw {
 	[UnmanagedCallersOnly(EntryPoint = "ReleaseDDThreadLock", CallConvs = [typeof(CallConvStdcall)])]
 	public static void ReleaseDDThreadLock() {
 		EntryPoint.InitialiseLoader();
-		releaseDDThreadLock();
+		var function = (delegate* unmanaged[Stdcall]<void>)GetExport(module, "ReleaseDDThreadLock\0"u8);
+
+		function();
 	}
 
 	[UnmanagedCallersOnly(EntryPoint = "AcquireDDThreadLock", CallConvs = [typeof(CallConvStdcall)])]
 	public static void AcquireDDThreadLock() {
 		EntryPoint.InitialiseLoader();
-		acquireDDThreadLock();
+		var function = (delegate* unmanaged[Stdcall]<void>)GetExport(module, "AcquireDDThreadLock\0"u8);
+
+		function();
 	}
 
 	[UnmanagedCallersOnly(EntryPoint = "DDInternalUnlock", CallConvs = [typeof(CallConvStdcall)])]
 	public static uint DDInternalUnlock(uint arg) {
 		EntryPoint.InitialiseLoader();
-		return ddInternalUnlock(arg);
+		var function = (delegate* unmanaged[Stdcall]<uint, uint>)GetExport(module, "DDInternalUnlock\0"u8);
+
+		return function(arg);
 	}
 
 	[UnmanagedCallersOnly(EntryPoint = "DDInternalLock", CallConvs = [typeof(CallConvStdcall)])]
 	public static uint DDInternalLock(uint arg1, uint arg2) {
 		EntryPoint.InitialiseLoader();
-		return ddInternalLock(arg1, arg2);
+		var function = (delegate* unmanaged[Stdcall]<uint, uint, uint>)GetExport(module, "DDInternalLock\0"u8);
+
+		return function(arg1, arg2);
 	}
 
 	[UnmanagedCallersOnly(EntryPoint = "D3DParseUnknownCommand", CallConvs = [typeof(CallConvStdcall)])]
 	public static int D3DParseUnknownCommand(void* command, void* returnCommand) {
 		EntryPoint.InitialiseLoader();
-		return d3DParseUnknownCommand(command, returnCommand);
+		var function = (delegate* unmanaged[Stdcall]<void*, void*, int>)GetExport(module, "D3DParseUnknownCommand\0"u8);
+
+		return function(command, returnCommand);
 	}
 }
