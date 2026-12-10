@@ -99,6 +99,11 @@ static class Text {
 				textMgr.TryGetAccessoryName(index, out name);
 				break;
 			}
+
+			case 4: {
+				textMgr.TryGetKeyItemName(index, out name);
+				break;
+			}
 		}
 
 		if (name != null) {
@@ -151,9 +156,14 @@ static class Text {
 
 				break;
 			}
-		}
 
-		// TODO: Add key item names
+			case 4: {
+				if (textMgr.TryGetKeyItemName(index, out var name))
+					return name.GameString;
+
+				break;
+			}
+		}
 
 		return BoF3.Text.OriginalGetItemName(type, index);
 	}
