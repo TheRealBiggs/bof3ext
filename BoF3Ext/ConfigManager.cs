@@ -8,12 +8,13 @@ namespace BoF3Ext;
 
 partial class ConfigManager : Singleton<ConfigManager> {
 	class Config {
+		[method: JsonConstructor] public record struct WindowConfig(int Width = 640, int Height = 480, bool Fullscreen = false);
 		[method: JsonConstructor] public record struct RenderConfig(float Scale = 0.0f);
 		[method: JsonConstructor] public record struct TextConfig(string Language = "en-us", bool UseHdFont = true);
 		[method: JsonConstructor] public record struct DebugConfig(bool EnableConsole = false, bool DumpTextures = false);
 
 
-		public Maths.Size Window { get; set; } = new(640, 480);
+		public WindowConfig Window { get; set; } = new(640, 480, false);
 		public RenderConfig Render { get; set; } = new(0.0f);
 		public TextConfig Text { get; set; } = new("en-us", true);
 		public DebugConfig Debug { get; set; } = new(false, false);
@@ -28,9 +29,12 @@ partial class ConfigManager : Singleton<ConfigManager> {
 
 
 	public Maths.Size WindowSize {
-		get => config.Window;
-		set => config.Window = value;
+		get => new(config.Window.Width, config.Window.Height);
+		set => config.Window = new(value.Width, value.Height, config.Window.Fullscreen);
 	}
+
+	public bool WindowIsFullscreen
+		=> config.Window.Fullscreen;
 
 	public float RenderScale
 		=> config.Render.Scale == 0 ? config.Window.Height / 240.0f : config.Render.Scale;

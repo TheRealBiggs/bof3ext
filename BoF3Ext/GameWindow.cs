@@ -40,6 +40,9 @@ class GameWindow : IDisposable {
 			VSync = false
 		};
 
+		if (ConfigManager.Instance.WindowIsFullscreen)
+			options.WindowState = WindowState.Fullscreen;
+
 		Window.ShouldLoadFirstPartyPlatforms(false);
 		InputWindowExtensions.ShouldLoadFirstPartyPlatforms(false);
 
@@ -89,7 +92,7 @@ class GameWindow : IDisposable {
 			return;
 		}
 
-		renderer.SetViewport(0, 0, window.FramebufferSize.X, window.FramebufferSize.Y);
+		OnFramebufferResize(window.FramebufferSize);
 
 		if (!GlyphManager.Instance.GenerateCache(gl)) {
 			window.Close();
