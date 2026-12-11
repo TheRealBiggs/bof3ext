@@ -21,6 +21,7 @@ class GameWindow : IDisposable {
 	IInputContext input = null!;
 	GL gl = null!;
 	bool rendering = false;
+	Vector2D<int>? pendingResize;
 	int messageTimer = 0;
 	unsafe byte* messageBuffer = null;
 	BoF3.Render.TextColour messageColour;
@@ -93,6 +94,7 @@ class GameWindow : IDisposable {
 		}
 
 		OnFramebufferResize(window.FramebufferSize);
+		ApplyPendingResize();
 
 		if (!GlyphManager.Instance.GenerateCache(gl)) {
 			window.Close();
@@ -137,6 +139,8 @@ class GameWindow : IDisposable {
 			return;
 
 		rendering = true;
+
+		ApplyPendingResize();
 
 		// Update input
 		var mappings = BoF3.Input.CurrentButtonMappings;
@@ -205,6 +209,15 @@ class GameWindow : IDisposable {
 	void OnFramebufferResize(Vector2D<int> size) {
 		if (size.X <= 0 || size.Y <= 0)
 			return;
+
+		pendingResize = size;
+	}
+
+	void ApplyPendingResize() {
+		if (pendingResize is not { } size)
+			return;
+
+		pendingResize = null;
 
 		var cfgMgr = ConfigManager.Instance;
 
