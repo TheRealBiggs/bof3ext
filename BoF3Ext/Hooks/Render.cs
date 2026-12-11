@@ -11,7 +11,7 @@ static class Render {
 		ref var actor = ref BoF3.World.CurrentActor;
 
 		if ((nint)Unsafe.AsPointer(ref actor) != Hooks.Overworld.LocationPanelActor
-			|| actor.Byte_7 != 1
+			|| actor.Byte_7 is not (1 or 2)
 			|| actor.State <= 1) {
 			BoF3.Render.OriginalDrawCurrentActorSprite();
 
@@ -19,7 +19,7 @@ static class Render {
 		}
 
 		var areaId = BoF3.World.CurrentAreaId;
-		var locationId = actor.Dword_18;
+		var locationId = actor.Byte_7 == 2 ? UInt16.MaxValue : actor.Dword_18;
 
 		if (!TextManager.Instance.TryGetLocationName(areaId, locationId, out var name)) {
 			Console.WriteLine($"{areaId}, {locationId}");
