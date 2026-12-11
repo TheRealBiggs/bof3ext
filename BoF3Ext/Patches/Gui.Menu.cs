@@ -19,7 +19,7 @@ static partial class Gui {
 	static nint DrawFormationNameFix(short x, short y, byte paletteIndex, byte len, BoF3.GameString text) {
 		var index = BoF3.Gui.CurrentWindow.StateParamsU8[2];
 
-		if (TextManager.Instance.TryGetFormationName(index, out var name))
+		if (TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.Formation, index, out var name))
 			text = name.GameString;
 
 		var textLen = BoF3.Text.GetStringLength(text);

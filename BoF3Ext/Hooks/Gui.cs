@@ -29,7 +29,7 @@ static partial class Gui {
 			|| (BoF3.World.FieldStateFlags & 0x4000) != 0;
 		var mappings = BoF3.Input.CurrentButtonMappings;
 
-		static unsafe void DrawAction(bool disabled, BoF3.Input.Buttons btn, uint textId, int x, int y) {
+		static unsafe void DrawAction(bool disabled, BoF3.Input.Buttons btn, TextManager.CompassTextIndex textId, int x, int y) {
 			btn &= ~(BoF3.Input.Buttons.L2 | BoF3.Input.Buttons.R2);
 			var (glyphChar, colour) = RendererHelpers.GetButton(btn);
 			var glyph = TextManager.EncodeCharacter(glyphChar);
@@ -71,7 +71,7 @@ static partial class Gui {
 
 			var textMgr = TextManager.Instance;
 
-			textMgr.TryGetCompassText(textId, out var text);
+			textMgr.TryGetGuiText(TextManager.GuiTextType.Compass, textId, out var text);
 
 			var glyphWidth = (short)Math.Floor(64.0f / textMgr.CompassTextMaxLength);
 
@@ -87,9 +87,9 @@ static partial class Gui {
 		}
 
 
-		DrawAction(enterDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Confirm], 0, x + 50, y + 7);
-		DrawAction(guideDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Action], 1, x + 50, y + 15);
-		DrawAction(campDisabled, BoF3.Input.Buttons.Start, 2, x + 50, y + 23);
+		DrawAction(enterDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Confirm], TextManager.CompassTextIndex.Enter, x + 50, y + 7);
+		DrawAction(guideDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Action], TextManager.CompassTextIndex.Guide, x + 50, y + 15);
+		DrawAction(campDisabled, BoF3.Input.Buttons.Start, TextManager.CompassTextIndex.Camp, x + 50, y + 23);
 
 		BoF3.Gui.DrawOverworldCompassNeedle((short)(x + 24), (short)(y + 24));
 	}

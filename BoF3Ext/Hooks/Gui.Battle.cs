@@ -24,7 +24,7 @@ static partial class Gui {
 
 		BoF3.Gui.DrawBorderedTextPanel_1(x, y, 54, 18, BoF3.World.PersistentStateData.WindowColour);
 
-		TextManager.Instance.TryGetBattleCommandText(index, out var text);
+		TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.BattleCommand, index, out var text);
 		var len = text.Length;
 
 		var advance = GlyphManager.Instance.ScaledGlyphAdvance / 2;
@@ -191,7 +191,7 @@ static partial class Gui {
 
 		var textColour = selectedTabIndex == -1 || selectedTabIndex == 0 ? 0u : 7u;
 
-		textMgr.TryGetMenuTabText(0, out var useText);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Use, out var useText);
 
 		BoF3.Render.DrawStringNormal(
 			(short)(x + 22 - advance * useText.Length),
@@ -211,7 +211,7 @@ static partial class Gui {
 
 		textColour = selectedTabIndex == -1 || selectedTabIndex == 1 ? 0u : 7u;
 
-		textMgr.TryGetMenuTabText(3, out var equipText);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Equip, out var equipText);
 
 		BoF3.Render.DrawStringNormal(
 			(short)(x + 70 - advance * equipText.Length),

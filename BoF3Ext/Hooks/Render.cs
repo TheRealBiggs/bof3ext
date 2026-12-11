@@ -20,9 +20,8 @@ static class Render {
 
 		var areaId = BoF3.World.CurrentAreaId;
 		var locationId = actor.Dword_18;
-		var key = ((uint)areaId << 8) | locationId;
 
-		if (!TextManager.Instance.TryGetLocationName(key, out var name)) {
+		if (!TextManager.Instance.TryGetLocationName(areaId, locationId, out var name)) {
 			Console.WriteLine($"{areaId}, {locationId}");
 			BoF3.Render.OriginalDrawCurrentActorSprite();
 

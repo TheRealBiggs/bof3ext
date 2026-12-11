@@ -8,7 +8,7 @@ namespace BoF3Ext.Hooks;
 static class Text {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void LoadTextParameter_BattleActionHook(byte index, bool isCharacterName) {
-		if (!TextManager.Instance.TryGetBattleActionText(index, out var text)) {
+		if (!TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.BattleAction, index, out var text)) {
 			BoF3.Text.OriginalLoadTextParameter_BattleAction(index, isCharacterName);
 
 			return;
@@ -77,36 +77,7 @@ static class Text {
 	static unsafe void LoadItemNameHook(byte index, byte type) {
 		var textMgr = TextManager.Instance;
 
-		TextManager.TextEntry? name = null;
-
-		switch (type) {
-			case 0: {
-				textMgr.TryGetItemName(index, out name);
-				break;
-			}
-
-			case 1: {
-				textMgr.TryGetWeaponName(index, out name);
-				break;
-			}
-
-			case 2: {
-				textMgr.TryGetArmourName(index, out name);
-				break;
-			}
-
-			case 3: {
-				textMgr.TryGetAccessoryName(index, out name);
-				break;
-			}
-
-			case 4: {
-				textMgr.TryGetKeyItemName(index, out name);
-				break;
-			}
-		}
-
-		if (name != null) {
+		if (textMgr.TryGetItemName((BoF3.Item.ItemType)type, index, out var name)) {
 			Span<byte> buffer = BoF3.Text.TextParameterBuffers[0];
 			Span<byte> nameSpan = new(name.GameString.Pointer, name.ByteCount + 1);
 
@@ -128,42 +99,8 @@ static class Text {
 	static unsafe BoF3.GameString GetItemNameHook(byte type, byte index) {
 		var textMgr = TextManager.Instance;
 
-		switch (type) {
-			case 0: {
-				if (textMgr.TryGetItemName(index, out var name))
-					return name.GameString;
-
-				break;
-			}
-
-			case 1: {
-				if (textMgr.TryGetWeaponName(index, out var name))
-					return name.GameString;
-
-				break;
-			}
-
-			case 2: {
-				if (textMgr.TryGetArmourName(index, out var name))
-					return name.GameString;
-
-				break;
-			}
-
-			case 3: {
-				if (textMgr.TryGetAccessoryName(index, out var name))
-					return name.GameString;
-
-				break;
-			}
-
-			case 4: {
-				if (textMgr.TryGetKeyItemName(index, out var name))
-					return name.GameString;
-
-				break;
-			}
-		}
+		if (textMgr.TryGetItemName((BoF3.Item.ItemType)type, index, out var name))
+			return name.GameString;
 
 		return BoF3.Text.OriginalGetItemName(type, index);
 	}

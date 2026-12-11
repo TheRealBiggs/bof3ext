@@ -17,7 +17,7 @@ static partial class Gui {
 
 		var _x = x + 56;
 
-		TextManager.Instance.TryGetConfigText(index, out var text);
+		TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.ConfigCategory, index, out var text);
 
 		var advance = GlyphManager.Instance.ScaledGlyphAdvance;
 		advance /= 2;
@@ -54,7 +54,7 @@ static partial class Gui {
 
 			var colour = (byte)(i == selectedIndex ? 2 : 0);
 
-			TextManager.Instance.TryGetConfigText((uint)(6 + startIndex + i), out var text);
+			TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.ConfigValue, (uint)(startIndex + i), out var text);
 			var advance = GlyphManager.Instance.ScaledGlyphAdvance;
 
 			if (i == selectedIndex && rowExpand == 3) {
@@ -139,7 +139,7 @@ static partial class Gui {
 				paletteIdx
 			);
 
-			textMgr.TryGetConfigText((uint)(21 + i), out var text);
+			textMgr.TryGetGuiText(TextManager.GuiTextType.ConfigAction, (uint)i, out var text);
 
 			var textX = (short)(rowX + 32 - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ / 2 - 1);
 			textX -= (short)Math.Round(text.Length * advance * 0.5f);

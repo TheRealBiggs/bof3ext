@@ -359,14 +359,14 @@ public static partial class Item {
 		=> GetItemCount(ItemType.Item, (byte)id, invType);
 
 	public static ushort GetItemCount(WeaponId id, InventoryType invType)
-		=> GetItemCount(ItemType.Item, (byte)id, invType);
+		=> GetItemCount(ItemType.Weapon, (byte)id, invType);
 
 	public static ushort GetItemCount(ArmourId id, InventoryType invType)
-		=> GetItemCount(ItemType.Item, (byte)id, invType);
+		=> GetItemCount(ItemType.Armour, (byte)id, invType);
 
 	public static ushort GetItemCount(AccessoryId id, InventoryType invType)
-		=> GetItemCount(ItemType.Item, (byte)id, invType);
+		=> GetItemCount(ItemType.Accessory, (byte)id, invType);
 
 	public static ushort GetItemCount(KeyItemId id, InventoryType invType)
-		=> GetItemCount(ItemType.Item, (byte)id, invType);
+		=> GetItemCount(ItemType.KeyItem, (byte)id, invType);
 }

@@ -107,7 +107,7 @@ static class Text {
 
 		// Item category texts
 		for (uint i = 0; i < 5; i++) {
-			if (!textMgr.TryGetCategoryText(i, out var text))
+			if (!textMgr.TryGetGuiText(TextManager.GuiTextType.InventoryCategory, i, out var text))
 				break;
 
 			BoF3.Text.InventoryCategoryTexts[(int)i] = text.GameString;
@@ -117,7 +117,7 @@ static class Text {
 
 		// Skill category texts
 		for (uint i = 0; i < 4; i++) {
-			if (!textMgr.TryGetCategoryText(5 + i, out var text))
+			if (!textMgr.TryGetGuiText(TextManager.GuiTextType.SkillCategory, i, out var text))
 				break;
 
 			BoF3.Text.BattleSkillCategoryTexts[(int)i] = text.GameString;
@@ -126,7 +126,7 @@ static class Text {
 
 		// Translate battle action texts because the game is stupid and reads it multiple ways
 		for (uint i = 0; i < 12; i++) {
-			if (!textMgr.TryGetBattleActionText(i, out var text))
+			if (!textMgr.TryGetGuiText(TextManager.GuiTextType.BattleAction, i, out var text))
 				break;
 
 			BoF3.Text.BattleActionTexts[(int)i] = text.GameString;
@@ -148,27 +148,27 @@ static class Text {
 		totalCostFormat[5] = 0;
 
 		// Master window category text
-		if (textMgr.TryGetMasterText(out var masterText))
+		if (textMgr.TryGetGuiText(TextManager.GuiTextType.Master, TextManager.MasterTextIndex.Title, out var masterText))
 			new Span<byte>(masterText.GameString.Pointer, masterText.ByteCount + 1).CopyTo(BoF3.Text.MasterTitleText);
 
 		// Skill note window text
 		var skillNoteSortTexts = BoF3.Text.SkillNoteSortTexts;
 
 		for (uint i = 0; i < skillNoteSortTexts.Length; i++) {
-			if (!textMgr.TryGetSkillNoteText(i, out var text))
+			if (!textMgr.TryGetGuiText(TextManager.GuiTextType.SkillNoteSort, i, out var text))
 				break;
 
 			skillNoteSortTexts[(int)i] = text.GameString;
 		}
 
-		if (textMgr.TryGetSkillNoteText(4, out var inkText))
+		if (textMgr.TryGetGuiText(TextManager.GuiTextType.SkillNotes, TextManager.SkillNotesTextIndex.Ink, out var inkText))
 			new Span<byte>(inkText.GameString.Pointer, inkText.ByteCount + 1).CopyTo(BoF3.Text.InkText);
 
 		// Inventory sort window text
 		var inventorySortTexts = BoF3.Text.InventorySortTexts;
 
 		for (uint i = 0; i < inventorySortTexts.Length; i++) {
-			if (!textMgr.TryGetInventorySortText(i, out var text))
+			if (!textMgr.TryGetGuiText(TextManager.GuiTextType.InventorySkillSort, i, out var text))
 				break;
 
 			inventorySortTexts[(int)i] = text.GameString;
@@ -187,7 +187,7 @@ static class Text {
 		for (int i = 0; i < 4; i++) {
 			ref var name = ref BoF3.Text.ShortStatTexts[i];
 
-			textMgr.TryGetShortStatName((BoF3.World.StatId)i, out var newName);
+			textMgr.TryGetGuiText(TextManager.GuiTextType.ShortStat, (uint)i, out var newName);
 
 			new Span<byte>(newName.GameString.Pointer, newName.ByteCount + 1).CopyTo(name);
 		}

@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -11,7 +11,271 @@ namespace BoF3Ext;
 
 
 partial class TextManager : Singleton<TextManager> {
+	public enum GuiTextType : ushort {
+		InventoryCategory,
+		SkillCategory,
+		InventorySkillSort,
+		SkillNoteSort,
+		MenuTab,
+		ConfigCategory,
+		ConfigValue,
+		ConfigAction,
+		StatusLabel,
+		BattleInventoryCategory,
+		SkillNotes,
+		Stat,
+		ShortStat,
+		BattleCommand,
+		BattleAction,
+		Formation,
+		EquipmentCategory,
+		BattleSkillCategory,
+		Master,
+		Fishing,
+		Shisu,
+		Genes,
+		Identify,
+		Compass
+	}
+
+	public enum InventoryCategoryTextIndex : ushort {
+		Item,
+		Weapon,
+		Armour,
+		Accessory,
+		KeyItem
+	}
+
+	public enum SkillCategoryTextIndex : ushort {
+		Heal,
+		Assist,
+		Attack,
+		Skill
+	}
+
+	public enum InventorySkillSortTextIndex : ushort {
+		Title,
+		Manual,
+		NormalItem,
+		CombatItem,
+		Power,
+		Defence,
+		Kind,
+		HighAp,
+		LowAp,
+		NormalAbility,
+		CombatAbility
+	}
+
+	public enum SkillNoteSortTextIndex : ushort {
+		Title,
+		Look,
+		HighAp,
+		LowAp
+	}
+
+	public enum MenuTabTextIndex : ushort {
+		Use,
+		Sort,
+		Drop,
+		Equip,
+		Optimise,
+		Ability,
+		Buy,
+		Sell,
+		Change,
+		Read,
+		KeyItem,
+		Quit,
+		Formation,
+		Button,
+		Initialise,
+		Note,
+		Fast,
+		Pool,
+		Ally,
+		Gene,
+		Kind,
+		Look,
+		End
+	}
+
+	public enum ConfigCategoryTextIndex : ushort {
+		MessageSpeed,
+		WindowColour,
+		Background,
+		Sound,
+		Autorun,
+		Controller
+	}
+
+	public enum ConfigValueTextIndex : ushort {
+		Fast,
+		Medium,
+		Slow,
+		WindowColour1,
+		WindowColour2,
+		WindowColour3,
+		WindowColour4,
+		Background1,
+		Background2,
+		Background3,
+		Background4,
+		Stereo,
+		Mono,
+		Off,
+		On
+	}
+
+	public enum ConfigActionTextIndex : ushort {
+		Speak,
+		Move,
+		Action,
+		Menu,
+		View,
+		Change
+	}
+
+	public enum StatusLabelTextIndex : ushort {
+		Equipment,
+		Experience,
+		NextLevel
+	}
+
+	public enum BattleInventoryCategoryTextIndex : ushort {
+		Item,
+		Weapon,
+		Armour,
+		Accessory,
+		KeyItem
+	}
+
+	public enum SkillNotesTextIndex : ushort {
+		Title,
+		Skill,
+		Ink
+	}
+
+	public enum StatTextIndex : ushort {
+		Power,
+		Defence,
+		Intelligence,
+		Agility
+	}
+
+	public enum ShortStatTextIndex : ushort {
+		Power,
+		Defence,
+		Intelligence,
+		Agility
+	}
+
+	public enum BattleCommandTextIndex : ushort {
+		Attack,
+		Ability,
+		Use,
+		Examine,
+		Defend,
+		Charge,
+		Escape
+	}
+
+	public enum BattleActionTextIndex : ushort {
+		Attack,
+		DoubleDagger,
+		Examine,
+		Mn,
+		Defend,
+		Charge,
+		Reprisal,
+		Critical,
+		LuckyStrike,
+		InstantKill,
+		Escape,
+		Counter
+	}
+
+	public enum FormationTextIndex : ushort {
+		Normal1,
+		Normal2,
+		Attack1,
+		Defence1,
+		Normal3,
+		Attack2,
+		Defence2,
+		Chain,
+		Magic,
+		Refuge
+	}
+
+	public enum EquipmentCategoryTextIndex : ushort {
+		Item,
+		Weapon,
+		Armour,
+		Accessory,
+		KeyItem
+	}
+
+	public enum BattleSkillCategoryTextIndex : ushort {
+		Heal,
+		Assist,
+		Attack,
+		Skill
+	}
+
+	public enum MasterTextIndex : ushort {
+		Title
+	}
+
+	public enum FishingTextIndex : ushort {
+		Rod,
+		Lure,
+		Equip,
+		Guide
+	}
+
+	public enum ShisuTextIndex : ushort {
+		Title
+	}
+
+	public enum GenesTextIndex : ushort {
+		Title,
+		TitleData,
+		TitleBest,
+		TabData,
+		TabPick,
+		TabBest,
+		Ap,
+		ApFormat
+	}
+
+	public enum IdentifyTextIndex : ushort {
+		Weakness,
+		Experience,
+		Item,
+		Point,
+		Get,
+		Zenny
+	}
+
+	public enum CompassTextIndex : ushort {
+		Enter,
+		Guide,
+		Camp
+	}
+
 	public record class TextEntry(BoF3.GameString GameString, int Length, int ByteCount);
+
+
+	enum TextType : byte {
+		General,
+		Dialogue,
+		Enemy,
+		Item,
+		Skill,
+		Location,
+		Gui
+	}
 
 	record struct LanguageInfo(string Name, string Code, string? Base = null);
 
@@ -26,32 +290,7 @@ partial class TextManager : Singleton<TextManager> {
 	public int CompassTextMaxLength => compassTextMaxLength;
 
 
-	readonly List<(string Dir, LanguageInfo Info)> languages = [];
-
-	readonly Dictionary<uint, TextEntry[]> generalTexts = [];
-	readonly Dictionary<uint, TextEntry[]> dialogue = [];
-	readonly Dictionary<uint, TextEntry[]> enemyNames = [];
-	readonly Dictionary<string, TextEntry> enemyNameMap = [];
-	readonly Dictionary<uint, TextEntry> locations = [];
-
-	TextEntry[] itemNames = [];
-	TextEntry[] weaponNames = [];
-	TextEntry[] armourNames = [];
-	TextEntry[] accessoryNames = [];
-	TextEntry[] skillNames = [];
-	TextEntry[] menuTabTexts = [];
-	TextEntry[] categoryTexts = [];
-	TextEntry[] configTexts = [];
-	TextEntry[] battleCommands = [];
-	TextEntry[] battleActions = [];
-	TextEntry[] statNames = [];
-	TextEntry[] shortStatNames = [];
-	TextEntry[] skillNoteTexts = [];
-	TextEntry[] formationNames = [];
-	TextEntry[] statusTexts = [];
-	TextEntry[] inventorySortTexts = [];
-	TextEntry[] compassTexts = [];
-	TextEntry? masterText;
+	readonly Dictionary<ulong, TextEntry> texts = [];
 
 	int compassTextMaxLength;
 
@@ -61,194 +300,105 @@ partial class TextManager : Singleton<TextManager> {
 
 
 	public void Initialise() {
-		languages.Clear();
-		generalTexts.Clear();
-		dialogue.Clear();
-		enemyNames.Clear();
-		enemyNameMap.Clear();
-		locations.Clear();
+		texts.Clear();
 
+		List<(string Dir, LanguageInfo Info)> languages = [];
 		GetLanguageHeirarchy(ConfigManager.Instance.Language, languages);
+		languages.Reverse();
 
-		{
-			var lines = File.ReadAllLines(GetFilepath("text_enemynames_map.txt"));
+		OrderedDictionary<ulong, ulong> mappedTexts = [];
 
-			foreach (var line in lines) {
-				var oldNameEnd = line.IndexOf('=');
-				var oldName = line[..oldNameEnd];
-				var newName = line[(oldNameEnd + 1)..];
+		foreach (var (dir, _) in languages) {
+			foreach (var file in Directory.EnumerateFiles(Path.Combine(dir, "Text"), "*.txt", SearchOption.AllDirectories)) {
+				var lines = File.ReadAllLines(file);
 
-				enemyNameMap[oldName] = EncodeText(newName);
+				foreach (ReadOnlySpan<char> line in lines) {
+					if (line.IsWhiteSpace())
+						continue;
+
+					var key = line[..line.IndexOf('=')];
+					var val = line[(key.Length + 1)..];
+
+					var id = ParseTextKey(key);
+
+					if (val.Length > 0 && val[0] == '@') {
+						mappedTexts[id] = ParseTextKey(val[1..]);
+
+						texts.Remove(id);
+					} else {
+						texts[id] = EncodeText(val.ToString());
+
+						mappedTexts.Remove(id);
+					}
+				}
 			}
 		}
 
-		{
-			var lines = File.ReadAllLines(GetFilepath("text_locationnames.txt"));
+		while (mappedTexts.Count > 0) {
+			var prevCount = mappedTexts.Count;
 
-			foreach (var line in lines) {
-				var idEnd = line.IndexOf('=');
-				var id = line[..idEnd];
-				var name = line[(idEnd + 1)..];
+			for (int i = mappedTexts.Count - 1; i >= 0; i--) {
+				var (key, val) = mappedTexts.GetAt(i);
 
-				locations[UInt32.Parse(id)] = EncodeText(name);
+				if (texts.TryGetValue(val, out TextEntry? value)) {
+					texts[key] = value;
+
+					mappedTexts.Remove(key);
+				}
+			}
+
+			if (mappedTexts.Count == prevCount) {
+				var first = mappedTexts.GetAt(0);
+				throw new Exception($"Unresolved text reference `{FormatTextKey(first.Key)}=@{FormatTextKey(first.Value)}`");
 			}
 		}
 
-		itemNames = [.. File.ReadAllLines(GetFilepath("text_itemnames.txt")).Select(EncodeText)];
-		weaponNames = [.. File.ReadAllLines(GetFilepath("text_weaponnames.txt")).Select(EncodeText)];
-		armourNames = [.. File.ReadAllLines(GetFilepath("text_armornames.txt")).Select(EncodeText)];
-		accessoryNames = [.. File.ReadAllLines(GetFilepath("text_accessorynames.txt")).Select(EncodeText)];
-		skillNames = [.. File.ReadAllLines(GetFilepath("text_skillnames.txt")).Select(EncodeText)];
-		menuTabTexts = [.. File.ReadAllLines(GetFilepath("text_menutabs.txt")).Select(EncodeText)];
-		categoryTexts = [.. File.ReadAllLines(GetFilepath("text_categories.txt")).Select(EncodeText)];
-		configTexts = [.. File.ReadAllLines(GetFilepath("text_config.txt")).Select(EncodeText)];
-		battleCommands = [.. File.ReadAllLines(GetFilepath("text_battlecommands.txt")).Select(EncodeText)];
-		battleActions = [.. File.ReadAllLines(GetFilepath("text_battleactions.txt")).Select(EncodeText)];
-		statNames = [.. File.ReadAllLines(GetFilepath("text_stats.txt")).Select(EncodeText)];
-		shortStatNames = [.. File.ReadAllLines(GetFilepath("text_shortstats.txt")).Select(EncodeText)];
-		skillNoteTexts = [.. File.ReadAllLines(GetFilepath("text_skillnotes.txt")).Select(EncodeText)];
-		formationNames = [.. File.ReadAllLines(GetFilepath("text_formationnames.txt")).Select(EncodeText)];
-		statusTexts = [.. File.ReadAllLines(GetFilepath("text_status.txt")).Select(EncodeText)];
-		inventorySortTexts = [.. File.ReadAllLines(GetFilepath("text_inventorysort.txt")).Select(EncodeText)];
-		compassTexts = [.. File.ReadAllLines(GetFilepath("text_compass.txt")).Select(EncodeText)];
+		compassTextMaxLength = 0;
 
-		compassTextMaxLength = Math.Max(compassTexts[0].Length, compassTexts[1].Length);
-		compassTextMaxLength = Math.Max(compassTexts[2].Length, compassTextMaxLength);
-
-		masterText = EncodeText(File.ReadAllLines(GetFilepath("text_master.txt"))[0]);
+		for (uint i = 0; i < 3; i++) {
+			if (TryGetGuiText(GuiTextType.Compass, i, out var text))
+				compassTextMaxLength = Math.Max(compassTextMaxLength, text.Length);
+		}
 	}
 
 
 	public bool TryGetGeneralText(uint datId, uint index, out TextEntry text)
-		=> TryGetReplacementText(
-			generalTexts, datId, index, GeneralTextKeyFunc, GeneralTextIndexFunc, GeneralTextFilepathFunc, out text
-		);
+		=> TryGetReplacementText(TextType.General, datId, index, out text);
 
 	public bool TryGetDialogue(uint area, uint index, out TextEntry text)
-		=> TryGetReplacementText(dialogue, area, index, SimpleKeyFunc, SimpleIndexFunc, DialogueFilepathFunc, out text);
+		=> TryGetReplacementText(TextType.Dialogue, area, index, out text);
 
 	public bool TryGetEnemyName(uint area, uint index, out TextEntry name)
-		=> TryGetReplacementText(
-			enemyNames, area, index, SimpleKeyFunc, SimpleIndexFunc, EnemyNameFilepathFunc, out name, enemyNameMap
-		);
+		=> TryGetReplacementText(TextType.Enemy, area, index, out name);
 
-	public bool TryGetLocationName(uint id, [NotNullWhen(true)] out TextEntry? name)
-		=> locations.TryGetValue(id, out name);
+	public bool TryGetLocationName(uint area, uint index, out TextEntry name)
+		=> TryGetReplacementText(TextType.Location, area, index, out name);
 
-	public bool TryGetItemName(uint index, out TextEntry name)
-		=> TryGetSimpleReplacementText(itemNames, index, out name);
-
-	public bool TryGetWeaponName(uint index, out TextEntry name)
-		=> TryGetSimpleReplacementText(weaponNames, index, out name);
-
-	public bool TryGetArmourName(uint index, out TextEntry name)
-		=> TryGetSimpleReplacementText(armourNames, index, out name);
-
-	public bool TryGetAccessoryName(uint index, out TextEntry name)
-		=> TryGetSimpleReplacementText(accessoryNames, index, out name);
+	public bool TryGetItemName(BoF3.Item.ItemType type, uint index, out TextEntry name)
+		=> TryGetReplacementText(TextType.Item, (uint)type, index, out name);
 
 	public bool TryGetSkillName(uint index, out TextEntry name)
-		=> TryGetSimpleReplacementText(skillNames, index, out name);
+		=> TryGetReplacementText(TextType.Skill, 0, index, out name);
 
-	public bool TryGetMenuTabText(uint index, out TextEntry text)
-		=> TryGetSimpleReplacementText(menuTabTexts, index, out text);
+	public bool TryGetGuiText(GuiTextType type, uint index, out TextEntry text)
+		=> TryGetReplacementText(TextType.Gui, (uint)type, index, out text);
 
-	public bool TryGetCategoryText(uint index, out TextEntry text)
-		=> TryGetSimpleReplacementText(categoryTexts, index, out text);
-
-	public bool TryGetConfigText(uint index, out TextEntry text)
-		=> TryGetSimpleReplacementText(configTexts, index, out text);
-
-	public bool TryGetBattleCommandText(uint index, out TextEntry text)
-		=> TryGetSimpleReplacementText(battleCommands, index, out text);
-
-	public bool TryGetBattleActionText(uint index, out TextEntry text)
-		=> TryGetSimpleReplacementText(battleActions, index, out text);
-
-	public bool TryGetStatName(BoF3.World.StatId id, out TextEntry text)
-		=> TryGetSimpleReplacementText(statNames, (uint)id, out text);
-
-	public bool TryGetShortStatName(BoF3.World.StatId id, out TextEntry text)
-		=> TryGetSimpleReplacementText(shortStatNames, (uint)id, out text);
-
-	public bool TryGetSkillNoteText(uint id, out TextEntry text)
-		=> TryGetSimpleReplacementText(skillNoteTexts, id, out text);
-
-	public bool TryGetFormationName(uint id, out TextEntry text)
-		=> TryGetSimpleReplacementText(formationNames, id, out text);
-
-	public bool TryGetStatusText(uint id, out TextEntry text)
-		=> TryGetSimpleReplacementText(statusTexts, id, out text);
-
-	public bool TryGetInventorySortText(uint id, out TextEntry text)
-		=> TryGetSimpleReplacementText(inventorySortTexts, id, out text);
-
-	public bool TryGetCompassText(uint id, out TextEntry text)
-		=> TryGetSimpleReplacementText(compassTexts, id, out text);
-
-	public bool TryGetMasterText(out TextEntry text) {
-		if (masterText != null) {
-			text = masterText;
-
-			return true;
-		}
-
-		text = new(default, 0, 0);
-
-		return false;
-	}
+	public bool TryGetGuiText<T>(GuiTextType type, T index, out TextEntry text) where T : unmanaged, Enum
+		=> TryGetReplacementText(TextType.Gui, (uint)type, Unsafe.BitCast<T, ushort>(index), out text);
 
 
-	bool TryGetReplacementText(
-		Dictionary<uint, TextEntry[]> map,
-		uint arg1,
-		uint arg2,
-		Func<uint, uint, uint> keyFunc,
-		Func<uint, uint, uint> indexFunc,
-		Func<uint, uint, string> filepathFunc,
-		out TextEntry text,
-		Dictionary<string, TextEntry>? replacementMap = null
-	) {
-		var key = keyFunc(arg1, arg2);
-		var index = indexFunc(arg1, arg2);
+	bool TryGetReplacementText(TextType type, uint id1, uint id2, out TextEntry text) {
+		var key = ((ulong)type << 32) | ((ulong)id1 << 16) | id2;
 
-		if (!map.TryGetValue(key, out var texts)) {
-			var filepath = GetFilepath(filepathFunc(arg1, arg2));
-
-			var lines = File.ReadAllLines(filepath);
-			texts = new TextEntry[lines.Length];
-
-			for (int i = 0; i < lines.Length; i++) {
-				var line = lines[i];
-
-				texts[i] = replacementMap != null && replacementMap.TryGetValue(line, out var replacement)
-					? replacement
-					: EncodeText(line);
-			}
-
-			map[key] = texts;
-		}
-
-		if (index >= texts.Length) {
+		if (!texts.TryGetValue(key, out var value)) {
 			text = new(default, 0, 0);
 
 			return false;
 		}
 
-		text = texts[index];
+		text = value;
 
 		return true;
-	}
-
-	string GetFilepath(string filename) {
-		foreach (var (dir, _) in languages) {
-			var filepath = $"{dir}/Text/{filename}";
-
-			if (File.Exists(filepath))
-				return filepath;
-		}
-
-		throw new Exception($"Unable to find 'Text/{filename}'");
 	}
 
 	void GetLanguageHeirarchy(string code, List<(string Dir, LanguageInfo Info)> res) {
@@ -503,40 +653,38 @@ partial class TextManager : Singleton<TextManager> {
 		return text[..length];
 	}
 
-	static uint SimpleKeyFunc(uint arg1, uint _)
-		=> arg1;
+	static ulong ParseTextKey(ReadOnlySpan<char> key) {
+		var typeId = key[..3];
+		var id1 = key[4..];
+		id1 = id1[..id1.IndexOf(';')];
+		var id2 = key[(4 + id1.Length + 1)..];
 
-	static uint SimpleIndexFunc(uint _, uint arg2)
-		=> arg2;
+		var type = typeId switch {
+			"GEN" => TextType.General,
+			"DLG" => TextType.Dialogue,
+			"ENM" => TextType.Enemy,
+			"ITM" => TextType.Item,
+			"SKL" => TextType.Skill,
+			"LOC" => TextType.Location,
+			"GUI" => TextType.Gui,
+			_ => throw new Exception($"Unknown text type `{typeId}`")
+		};
 
-	static uint GeneralTextKeyFunc(uint arg1, uint arg2)
-		=> (arg1 << 16) | (arg2 >> 14);
-
-	static uint GeneralTextIndexFunc(uint _, uint arg2)
-		=> arg2 & 0x3FFF;
-
-	static string GeneralTextFilepathFunc(uint arg1, uint arg2) {
-		var datName = BoF3.Dat.FileNames[(int)arg1].ToString();
-		datName = datName[..^4];
-
-		return $"text_general_{datName}_{arg2 >> 14}.txt";
+		return ((ulong)type << 32) | ((ulong)UInt16.Parse(id1) << 16) | UInt16.Parse(id2);
 	}
 
-	static string DialogueFilepathFunc(uint arg1, uint _)
-		=> $"text_dialogue_area{arg1:D3}.txt";
+	static string FormatTextKey(ulong key) {
+		var type = (TextType)(key >> 32) switch {
+			TextType.General => "GEN",
+			TextType.Dialogue => "DLG",
+			TextType.Enemy => "ENM",
+			TextType.Item => "ITM",
+			TextType.Skill => "SKL",
+			TextType.Location => "LOC",
+			TextType.Gui => "GUI",
+			_ => throw new Exception($"Unknown text type `{key >> 32}`")
+		};
 
-	static string EnemyNameFilepathFunc(uint arg1, uint _)
-		=> $"text_enemynames_area{arg1:D3}.txt";
-
-	static bool TryGetSimpleReplacementText(TextEntry[] array, uint index, out TextEntry text) {
-		if (index < array.Length) {
-			text = array[index];
-
-			return true;
-		}
-
-		text = new(default, 0, 0);
-
-		return false;
+		return $"{type};{(ushort)(key >> 16)};{(ushort)key}";
 	}
 }
