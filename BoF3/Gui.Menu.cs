@@ -94,6 +94,9 @@ public static partial class Gui {
 	[GameFunction(0x599B90, hookable: true)]
 	public static partial void DrawMenuCharacterPanel(ref UiWindow window);
 
+	[GameFunction(0x59AE00, hookable: true)]
+	public static partial void DrawGeneWindow(ref UiWindow window);
+
 	[GameFunction(0x59B580, hookable: true)]
 	public static partial void DrawShopItemsWindow(ref UiWindow window);
 

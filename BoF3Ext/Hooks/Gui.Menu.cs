@@ -498,6 +498,18 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawGeneWindowHook(BoF3.Gui.UiWindow* pWindow) {
+		ref var window = ref *pWindow;
+		var x = window.X;
+
+		window.X = GetSlidingWindowX(x, 150, 320);
+
+		BoF3.Gui.OriginalDrawGeneWindow(pWindow);
+
+		window.X = x;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawMasterListWindowHook(BoF3.Gui.UiWindow* pWindow) {
 		ref var window = ref *pWindow;
 		var x = window.X;
@@ -540,6 +552,7 @@ static partial class Gui {
 		BoF3.Gui.HookDrawFormationPanel(&DrawFormationPanelHook);
 		BoF3.Gui.HookDrawSkillWindow(&DrawSkillWindowHook);
 		BoF3.Gui.HookDrawEquipmentInventoryWindow(&DrawEquipmentInventoryWindowHook);
+		BoF3.Gui.HookDrawGeneWindow(&DrawGeneWindowHook);
 		BoF3.Gui.HookDrawMasterListWindow(&DrawMasterListWindowHook);
 	}
 }
