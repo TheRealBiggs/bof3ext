@@ -87,8 +87,8 @@ partial class ConfigManager : Singleton<ConfigManager> {
 			config = cfg;
 		} catch (Exception) {
 			Console.WriteLine(
-					"Failed to parse 'bof3ext.json'. Please download the latest version. Falling back to default config values."
-				);
+				"Failed to parse 'bof3ext.json'. Please download the latest version. Falling back to default config values."
+			);
 		}
 	}
 }
