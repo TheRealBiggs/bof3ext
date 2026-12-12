@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 
 namespace BoF3Ext;
@@ -51,7 +51,9 @@ static class RendererHelpers {
 		BoF3.Render.PushPrim(1, (byte)PsyQ.SPRT.UnmanagedSize);
 	}
 
-	public static void Draw_POLY_F4(Maths.Vec2i v1, Maths.Vec2i v2, Maths.Vec2i v3, Maths.Vec2i v4, Maths.Vec3b colour, bool blend) {
+	public static void Draw_POLY_F4(
+		Maths.Vec2i v1, Maths.Vec2i v2, Maths.Vec2i v3, Maths.Vec2i v4, Maths.Vec3b colour, bool blend
+	) {
 		ref var prim = ref GetPrim<PsyQ.POLY_F4>();
 		prim.Value = (int)PsyQ.PrimType.Poly_F4 << 2;
 
@@ -323,7 +325,8 @@ static class RendererHelpers {
 	public static unsafe nint DrawString(
 		ref short x, ref short y, short startX,
 		BoF3.Render.TextColour colour, int len, BoF3.GameString text,
-		short glyphWidth, short glyphHeight, int lineHeight
+		short glyphWidth, short glyphHeight, int lineHeight,
+		short clipTop = 0, sbyte clipBottom = 0
 	) {
 		var p = text.Pointer;
 
@@ -364,7 +367,19 @@ static class RendererHelpers {
 					ref var buffer = ref BoF3.Text.TextParameterBuffers[*p++];
 					BoF3.GameString parameter = new((byte*)Unsafe.AsPointer(ref buffer[0]));
 
-					DrawString(ref x, ref y, startX, colour, 32, parameter, glyphWidth, glyphHeight, lineHeight);
+					DrawString(
+						ref x,
+						ref y,
+						startX,
+						colour,
+						32,
+						parameter,
+						glyphWidth,
+						glyphHeight,
+						lineHeight,
+						clipTop,
+						clipBottom
+					);
 
 					continue;
 				}
@@ -389,7 +404,13 @@ static class RendererHelpers {
 					prim.CharCode = btnGlyph;
 
 					BoF3.Render.DrawGlyph(
-						x, y, glyphWidth, glyphHeight, 0, 0, (ushort)(((byte)btnColour & 0xF) | 0x7800)
+						x,
+						y,
+						glyphWidth,
+						(short)(glyphHeight - clipBottom),
+						clipTop,
+						clipBottom,
+						(ushort)(((byte)btnColour & 0xF) | 0x7800)
 					);
 
 					x = (short)(x + advance);
@@ -403,12 +424,20 @@ static class RendererHelpers {
 
 			if (charCode == '‡') {
 				x += 4;
-				RendererHelpers.DrawTextureFrame(Renderer.Instance.ExTextureId, new(0, 0, 1, 1), x, y, 12, 12);
+				DrawTextureFrame(Renderer.Instance.ExTextureId, new(0, 0, 1, 1), x, y, 12, 12);
 			} else if (charCode != ' ') {
 				ref var prim = ref GetPrim<PsyQ.PC_GLYPH>();
 				prim.CharCode = charCode;
 
-				BoF3.Render.DrawGlyph(x, y, glyphWidth, glyphHeight, 0, 0, (ushort)(((byte)colour & 0xF) | 0x7800));
+				BoF3.Render.DrawGlyph(
+					x,
+					y,
+					glyphWidth,
+					(short)(glyphHeight - clipBottom),
+					clipTop,
+					clipBottom,
+					(ushort)(((byte)colour & 0xF) | 0x7800)
+				);
 			}
 
 			x = (short)(x + advance);

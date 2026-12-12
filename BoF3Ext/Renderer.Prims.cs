@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 
 using Silk.NET.OpenGL;
@@ -632,8 +632,18 @@ partial class Renderer : PsyQ.IPrimProcessor {
 
 		var width = p.Vert4.X - p.Vert1.X;
 		var height = p.Vert4.Y - p.Vert1.Y;
-		var sx = width / 12f;
-		var sy = height / 12f;
+
+		if (width == 0 || height == 0)
+			return;
+
+		var uvw = p.Uv2.X - p.Uv1.X;
+		var uvh = p.Uv3.Y - p.Uv1.Y;
+
+		var isWidthCropped = uvw is > 0 and < 12;
+		var sx = width / (isWidthCropped ? uvw : 12.0f);
+
+		var isHeightCropped = uvh is > 0 and < 12;
+		var sy = height / (isHeightCropped ? uvh : 12.0f);
 
 		var pX = (p.PaletteIndex & 0x3F) << 4;
 		var pY = p.PaletteIndex >> 6;
@@ -643,9 +653,9 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		var pC = cpuTPages[clutX] | (cpuTPages[clutX + 1] << 8);
 
 		Maths.Vec4f c = new(
-			(pC & 31) / 31f * (p.Colour1.X / 128f),
-			((pC >> 5) & 31) / 31f * (p.Colour1.Y / 128f),
-			((pC >> 10) & 31) / 31f * (p.Colour1.Z / 128f),
+			(pC & 31) / 31.0f * (p.Colour1.X / 128.0f),
+			((pC >> 5) & 31) / 31.0f * (p.Colour1.Y / 128.0f),
+			((pC >> 10) & 31) / 31.0f * (p.Colour1.Z / 128.0f),
 			1f
 		);
 
@@ -659,6 +669,34 @@ partial class Renderer : PsyQ.IPrimProcessor {
 		var ty1 = glyphUv.Y;
 		var tx2 = glyphUv.Z;
 		var ty2 = glyphUv.W;
+
+		if (isWidthCropped) {
+			x1 -= p.Uv1.X * sx;
+			x2 -= p.Uv1.X * sx;
+
+			var left = Math.Max(x1, p.Vert1.X);
+			var right = Math.Min(x2, p.Vert2.X);
+			var du = (tx2 - tx1) / (x2 - x1);
+
+			tx2 = tx1 + (right - x1) * du;
+			tx1 += (left - x1) * du;
+			x1 = left;
+			x2 = right;
+		}
+
+		if (isHeightCropped) {
+			y1 -= p.Uv1.Y * sy;
+			y2 -= p.Uv1.Y * sy;
+
+			var top = Math.Max(y1, p.Vert1.Y);
+			var bottom = Math.Min(y2, p.Vert3.Y);
+			var dv = (ty2 - ty1) / (y2 - y1);
+
+			ty2 = ty1 + (bottom - y1) * dv;
+			ty1 += (top - y1) * dv;
+			y1 = top;
+			y2 = bottom;
+		}
 
 		var count = (uint)cmd.Verts.Count;
 

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -119,7 +119,9 @@ static class Render {
 
 		y++;
 
-		return RendererHelpers.DrawString(ref x, ref y, x, colour, len, text, 12, 12, 12);
+		var clip = BoF3.Render.GlyphClipOffsets[(byte)colour >> 4];
+
+		return RendererHelpers.DrawString(ref x, ref y, x, colour, len, text, 12, 12, 12, clip.X, (sbyte)clip.Y);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

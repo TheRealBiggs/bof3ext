@@ -100,6 +100,9 @@ public static partial class Render {
 	public static partial void DrawCurrentActorSprite();
 
 
+	[GameVariable(0x65F588, arrayLength: 16)]
+	public static partial Span<Maths.Vec2b> GlyphClipOffsets { get; set; }
+
 	[GameVariable(0x6BEA18, arrayLength: 2048)]
 	public static partial Span<TextureBlockInfo> TextureBlockInfos { get; set; }
 
