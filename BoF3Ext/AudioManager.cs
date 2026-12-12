@@ -454,10 +454,8 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 			return;
 
 		if (sndUsesBgm) {
-			if (fadeFrames != 0) {
-				fadeFrames = 0;
-				BgmId = 0xFF;
-			}
+			fadeFrames = 0;
+			BgmId = 0xFF;
 
 			ReleaseBgm();
 			bgmSound = sound;
