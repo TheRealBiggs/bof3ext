@@ -4,9 +4,9 @@ using System.Runtime.InteropServices;
 
 using unsafe GetWhelpBreathSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, BoF3.GameString, nuint, nint>;
 using unsafe GetBattleLearnedSkillNameFixSig = delegate* unmanaged[Cdecl]<void>;
-using unsafe DialogueDrawButtonGlyphFixSig =
-	delegate* unmanaged[Cdecl]<short, short, BoF3.Render.TextColour, byte, BoF3.GameString, nint>;
+using unsafe LoadFishingFishNameSig = delegate* unmanaged[Cdecl]<byte, void>;
 using unsafe PrintLevelUpSkillNameFixSig = delegate* unmanaged[Cdecl]<nint, nint, BoF3.GameString, int>;
+
 
 namespace BoF3Ext.Patches;
 
@@ -37,17 +37,6 @@ static class Text {
 		return buffer;
 	}
 
-	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe nint DialogueDrawButtonGlyphFix(
-		short x, short y, BoF3.Render.TextColour colour, byte length, BoF3.GameString text
-	) {
-		var result = BoF3.Render.DrawStringNormal(x, y, colour, length, text);
-
-		if (*text.Pointer is >= 0x1C and <= 0x1F)
-			BoF3.Text.DialogueDrawX += (short)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
-
-		return result;
-	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe int PrintLevelUpSkillNameFix(nint buffer, nint format, BoF3.GameString name) {
@@ -65,10 +54,20 @@ static class Text {
 	}
 
 
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static void LoadFishName(byte id) {
+		var name = BoF3.Text.GetItemName((byte)BoF3.Item.ItemType.Item, (byte)(id + 56));
+
+		ref var buffer = ref BoF3.Text.TextBuffer;
+
+		Unsafe.WriteUnaligned(ref buffer, 0x600DBEEFu);
+		Unsafe.WriteUnaligned(ref Unsafe.Add(ref buffer, 4), name);
+	}
+
+
 	public static unsafe void Apply() {
 		ProtectedMemory.WriteCall(0x42FED7, (GetBattleLearnedSkillNameFixSig)(&GetBattleLearnedSkillNameFix), 73);
 		ProtectedMemory.WriteCall(0x438CE6, (GetWhelpBreathSkillNameFixSig)(&GetWhelpBreathSkillNameFix));
-		ProtectedMemory.WriteCall(0x497A22, (DialogueDrawButtonGlyphFixSig)(&DialogueDrawButtonGlyphFix));
 		ProtectedMemory.WriteCall(0x598246, (PrintLevelUpSkillNameFixSig)(&PrintLevelUpSkillNameFix));
 		ProtectedMemory.WriteCall(0x5982A9, (PrintLevelUpSkillNameFixSig)(&PrintLevelUpSkillNameFix));
 
@@ -81,6 +80,9 @@ static class Text {
 		ProtectedMemory.Write(0x5962E7, (byte)advance);     // Dialogue choices advance
 
 		ProtectedMemory.Write(0x4979A3, (byte)'"');         // Replace `<` with `"` for dialogue text positioning
+
+		// Fix enlarged text (text effect 3)
+		ProtectedMemory.Write(0x49883F, (byte)0);
 
 		// Set default character names
 		// TODO: Read these from txt files?
@@ -99,9 +101,6 @@ static class Text {
 
 		// Fix item count format string
 		BoF3.Text.ItemCountFormat[0] = (byte)'x'; // *%2d -> x%2d
-
-		// Fix enlarged text (text effect 3)
-		ProtectedMemory.Write(0x49883F, (byte)0);
 
 		var textMgr = TextManager.Instance;
 
@@ -191,6 +190,16 @@ static class Text {
 
 			new Span<byte>(newName.GameString.Pointer, newName.ByteCount + 1).CopyTo(name);
 		}
+
+		// Fishing HUD text
+		for (uint i = 0; i < BoF3.Gui.FishingControlPrompts.Length; i++) {
+			if (textMgr.TryGetGuiText(TextManager.GuiTextType.Fishing, i + 4, out var text))
+				BoF3.Gui.FishingControlPrompts[(int)i].Text = text.GameString;
+		}
+
+		ProtectedMemory.Write(0x52D23B, (byte)0x53);
+		ProtectedMemory.WriteCall(0x52D23C, (LoadFishingFishNameSig)(&LoadFishName), 54);
+		ProtectedMemory.Write(0x52D241, new byte[] { 0x83, 0xC4, 0x04 });
 
 
 		// const char charNameRyu[] = "Ryu";

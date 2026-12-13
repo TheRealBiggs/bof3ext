@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -22,13 +22,12 @@ static partial class Gui {
 		if (TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.Formation, index, out var name))
 			text = name.GameString;
 
-		var textLen = BoF3.Text.GetStringLength(text);
-		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance * 10 / 12.0);
-
-		x += 16;
-		x -= (short)Math.Round(textLen * advance * 0.5f);
-
-		return BoF3.Render.DrawStringSmall(x, (short)(y + 1), (BoF3.Render.TextColour)paletteIndex, len, text);
+		return RendererHelpers.DrawStringSmallCentered(
+			(short)(x + 16), (short)(y + 1),
+			(BoF3.Render.TextColour)paletteIndex,
+			len,
+			text
+		);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -48,13 +47,10 @@ static partial class Gui {
 
 	static nint DrawCenteredTextFix(short x, short y, uint paletteIndex, byte len, BoF3.GameString text, short offset) {
 		var textLen = BoF3.Text.GetStringLength(text);
-		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
 
-		x += (short)(textLen * 6);
-		x -= (short)Math.Round(textLen * advance * 0.5f);
-		x += offset;
+		x += (short)(textLen * 6 + offset);
 
-		return BoF3.Render.DrawStringNormal(x, y, (BoF3.Render.TextColour)paletteIndex, len, text);
+		return RendererHelpers.DrawStringNormalCentered(x, y, (BoF3.Render.TextColour)paletteIndex, len, text);
 	}
 
 

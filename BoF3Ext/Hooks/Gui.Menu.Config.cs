@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -12,26 +12,26 @@ static partial class Gui {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawConfigCategoryHook(short x, short y, byte index, byte rowExpand) {
 		BoF3.Gui.DrawWindowBackground(
-			x, (short)(y - rowExpand), 249, (ushort)(2 * rowExpand + 11), 0, BoF3.World.PersistentStateData.WindowColour
+			x, (short)(y - rowExpand),
+			249, (ushort)(2 * rowExpand + 11),
+			0,
+			BoF3.World.PersistentStateData.WindowColour
 		);
-
-		var _x = x + 56;
 
 		TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.ConfigCategory, index, out var text);
 
-		var advance = GlyphManager.Instance.ScaledGlyphAdvance;
-		advance /= 2;
-
 		if (rowExpand == 3) {
-			_x -= (short)(advance * text.Length);
-			BoF3.Render.DrawStringNormal((short)_x, (short)(y - 1), 0, (byte)text.Length, text.GameString);
+			RendererHelpers.DrawStringNormalCentered(
+				(short)(x + 56), (short)(y - 1),
+				0,
+				(byte)text.Length,
+				text.GameString
+			);
 
 			if (BoF3.Gui.ConfigMenuState != 1)
 				BoF3.Gui.OriginalDrawCursor((short)(x + 4), y);
-		} else {
-			_x -= (short)(advance * (10f / 12f) * text.Length);
-			BoF3.Render.DrawStringSmall((short)_x, (short)(y + 3), 0, (byte)text.Length, text.GameString);
-		}
+		} else
+			RendererHelpers.DrawStringSmallCentered((short)(x + 56), (short)(y + 3), 0, (byte)text.Length, text.GameString);
 
 		RendererHelpers.Draw_TILE(x + 116, y - rowExpand + 2, 1, 2 * rowExpand + 7, new(128, 128, 128), false);
 	}
@@ -58,27 +58,49 @@ static partial class Gui {
 			var advance = GlyphManager.Instance.ScaledGlyphAdvance;
 
 			if (i == selectedIndex && rowExpand == 3) {
-				if (index < 3) {
-					if (i > 0 && i < count - 1)
-						_x -= (short)(advance / 2 * text.Length);
-					else if (i == count - 1)
+
+				if (index < 3 && i > 0 && i < count - 1) {
+					RendererHelpers.DrawStringNormalCentered(
+						(short)_x, (short)(y - 1),
+						(BoF3.Render.TextColour)colour,
+						(byte)text.Length,
+						text.GameString
+					);
+				} else {
+
+					if (index < 3 && i == count - 1)
 						_x -= (short)(advance * text.Length);
+
+					BoF3.Render.DrawStringNormal(
+						(short)_x, (short)(y - 1),
+						(BoF3.Render.TextColour)colour,
+						(byte)text.Length,
+						text.GameString
+					);
 				}
 
-				BoF3.Render.DrawStringNormal(
-					(short)_x, (short)(y - 1), (BoF3.Render.TextColour)colour, (byte)text.Length, text.GameString
-				);
 			} else {
-				if (index < 3) {
-					if (i > 0 && i < count - 1)
-						_x -= (short)(advance / 2 * (10f / 12f) * text.Length);
-					else if (i == count - 1)
+
+				if (index < 3 && i > 0 && i < count - 1) {
+					RendererHelpers.DrawStringSmallCentered(
+						(short)_x, (short)(y + 3),
+						(BoF3.Render.TextColour)colour,
+						(byte)text.Length,
+						text.GameString
+					);
+				} else {
+
+					if (index < 3 && i == count - 1)
 						_x -= (short)(advance * (10f / 12f) * text.Length);
+
+					BoF3.Render.DrawStringSmall(
+						(short)_x, (short)(y + 3),
+						(BoF3.Render.TextColour)colour,
+						(byte)text.Length,
+						text.GameString
+					);
 				}
 
-				BoF3.Render.DrawStringSmall(
-					(short)_x, (short)(y + 3), (BoF3.Render.TextColour)colour, (byte)text.Length, text.GameString
-				);
 			}
 		}
 	}
@@ -113,14 +135,11 @@ static partial class Gui {
 		];
 
 		RendererHelpers.DrawConfigBackgroundWindow(
-			(short)(x - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ),
-			y,
-			15 + CONFIG_CONTROLLER_TEXT_WIDTH_ADJ / 8,
-			15
+			(short)(x - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ), y,
+			15 + CONFIG_CONTROLLER_TEXT_WIDTH_ADJ / 8, 15
 		);
 
 		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
-		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
 
 		var rowX = x + 5;
 		var bindingX = x + 88;
@@ -131,10 +150,8 @@ static partial class Gui {
 			var rowY = (short)(y + 6 + i * 18);
 
 			BoF3.Gui.DrawWindowBackground(
-				(short)(rowX - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ),
-				rowY,
-				104 + CONFIG_CONTROLLER_TEXT_WIDTH_ADJ,
-				16,
+				(short)(rowX - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ), rowY,
+				104 + CONFIG_CONTROLLER_TEXT_WIDTH_ADJ, 16,
 				0,
 				paletteIdx
 			);
@@ -142,11 +159,9 @@ static partial class Gui {
 			textMgr.TryGetGuiText(TextManager.GuiTextType.ConfigAction, (uint)i, out var text);
 
 			var textX = (short)(rowX + 32 - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ / 2 - 1);
-			textX -= (short)Math.Round(text.Length * advance * 0.5f);
-
 			var textY = (short)(rowY + 1);
 
-			BoF3.Render.DrawStringNormal(textX, textY, 0, 0xFF, text.GameString);
+			RendererHelpers.DrawStringNormalCentered(textX, textY, 0, 0xFF, text.GameString);
 
 			Maths.Vec3b colour = new(128, 128, 128);
 

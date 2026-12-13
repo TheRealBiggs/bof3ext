@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Unicode;
@@ -27,11 +27,8 @@ static partial class Gui {
 		TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.BattleCommand, index, out var text);
 		var len = text.Length;
 
-		var advance = GlyphManager.Instance.ScaledGlyphAdvance / 2;
-
-		BoF3.Render.DrawStringNormal(
-			(short)Math.Floor(x + 27 - advance * len),
-			(short)(y + 2),
+		RendererHelpers.DrawStringNormalCentered(
+			(short)(x + 27), (short)(y + 2),
 			0,
 			(byte)len,
 			text.GameString
@@ -75,9 +72,15 @@ static partial class Gui {
 
 		RendererHelpers.Draw_TILE(x + 6, y + 12, 56, 6, Maths.Vec3b.Zero, false);
 
-		if (enemy.IsHpKnown)
-			BoF3.Gui.DrawHpApBar((short)(x + 6), (short)(y + 11), win.StateParamsU8[3], win.StateParamsU8[5], BoF3.Gui.HpApBarType.Hp);
-		else
+		if (enemy.IsHpKnown) {
+			BoF3.Gui.DrawHpApBar(
+				(short)(x + 6),
+				(short)(y + 11),
+				win.StateParamsU8[3],
+				win.StateParamsU8[5],
+				BoF3.Gui.HpApBarType.Hp
+			);
+		} else
 			BoF3.Render.DrawNumTiny((short)(x + 36), (short)(y + 13), 0, 0xFFFF);
 
 		TextManager.Instance.TryGetEnemyName(BoF3.World.CurrentAreaId, enemy.Index, out var text);
@@ -95,9 +98,14 @@ static partial class Gui {
 
 		RendererHelpers.Draw_TILE(x + 6, y + 12, 56, 6, Maths.Vec3b.Zero, false);
 
-		if (enemyData.IsHpKnown)
-			BoF3.Gui.DrawHpApBar((short)(x + 6), (short)(y + 11), win.StateParamsU8[3], win.StateParamsU8[5], BoF3.Gui.HpApBarType.Hp);
-		else
+		if (enemyData.IsHpKnown) {
+			BoF3.Gui.DrawHpApBar(
+				(short)(x + 6), (short)(y + 11),
+				win.StateParamsU8[3],
+				win.StateParamsU8[5],
+				BoF3.Gui.HpApBarType.Hp
+			);
+		} else
 			BoF3.Render.DrawNumTiny((short)(x + 36), (short)(y + 13), 0, 0xFFFF /* '?' */);
 
 		if (!BoF3.Battle.ShouldDrawEnemyName(enemyIndex))
@@ -113,24 +121,23 @@ static partial class Gui {
 		ref var win = ref BoF3.Gui.CurrentWindow;
 		ref var data = ref BoF3.Gui.BattleTextPanelDatas[win.StateParamsU8[2]];
 
-		var textLen = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(data.Text.Pointer).Length;
 		var x = win.X;
 		var y = win.Y;
-
-		var advance = Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
 
 		var panelX = data.IsCharacterName ? x - 16 : x;
 		var panelW = data.IsCharacterName ? 102 : 70;
 
 		BoF3.Gui.DrawBorderedTextPanel_1(
-			(short)panelX, y, (ushort)panelW, 18,
+			(short)panelX, y,
+			(ushort)panelW, 18,
 			BoF3.World.PersistentStateData.WindowColour
 		);
 
-		var textX = (short)(x + 35 - textLen * advance / 2);
-
-		BoF3.Render.DrawStringNormal(
-			textX, (short)(y + 2), (BoF3.Render.TextColour)data.PaletteIndex, (byte)textLen, data.Text
+		RendererHelpers.DrawStringNormalCentered(
+			(short)(x + 35), (short)(y + 2),
+			(BoF3.Render.TextColour)data.PaletteIndex,
+			255,
+			data.Text
 		);
 	}
 
@@ -185,7 +192,6 @@ static partial class Gui {
 	static unsafe void DrawBattleInventoryTabsHook(short x, short y, sbyte selectedTabIndex) {
 		var textMgr = TextManager.Instance;
 		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
-		var advance = GlyphManager.Instance.ScaledGlyphAdvance / 2;
 
 		BoF3.Gui.DrawWindowBackground(x, y, 45, 20, 0, paletteIdx);
 
@@ -193,8 +199,8 @@ static partial class Gui {
 
 		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Use, out var useText);
 
-		BoF3.Render.DrawStringNormal(
-			(short)(x + 22 - advance * useText.Length),
+		RendererHelpers.DrawStringNormalCentered(
+			(short)(x + 22),
 			(short)(y + 3),
 			(BoF3.Render.TextColour)textColour,
 			16,
@@ -213,8 +219,8 @@ static partial class Gui {
 
 		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Equip, out var equipText);
 
-		BoF3.Render.DrawStringNormal(
-			(short)(x + 70 - advance * equipText.Length),
+		RendererHelpers.DrawStringNormalCentered(
+			(short)(x + 70),
 			(short)(y + 3),
 			(BoF3.Render.TextColour)textColour,
 			16,

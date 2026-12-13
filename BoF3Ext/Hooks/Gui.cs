@@ -137,6 +137,7 @@ static partial class Gui {
 		BoF3.Gui.HookDrawDialogueWindowBorder(&DrawDialogueWindowBorderHook);
 
 		EnableBattleGuiHooks();
+		EnableFishingGuiHooks();
 		EnableMenuGuiHooks();
 	}
 }

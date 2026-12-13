@@ -452,6 +452,28 @@ static class RendererHelpers {
 		DrawString(ref x, ref y, x, colour, len, text, glyphWidth, glyphHeight, 0);
 	}
 
+	public static nint DrawStringNormalCentered(
+		short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text
+	) {
+		var length = Math.Min(len, BoF3.Text.GetStringLength(text));
+		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
+
+		x -= (short)Math.Round(length * advance / 2.0);
+
+		return BoF3.Render.DrawStringNormal(x, y, colour, len, text);
+	}
+
+	public static nint DrawStringSmallCentered(
+		short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text
+	) {
+		var length = Math.Min(len, BoF3.Text.GetStringLength(text));
+		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance * 10 / 12.0);
+
+		x -= (short)Math.Round(length * advance / 2.0);
+
+		return BoF3.Render.DrawStringSmall(x, y, colour, len, text);
+	}
+
 	public static (char glyph, BoF3.Render.TextColour colour)GetButton(BoF3.Input.Buttons button)
 		=> button switch {
 			BoF3.Input.Buttons.Circle => ('◯', BoF3.Render.TextColour.LightRed),

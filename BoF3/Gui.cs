@@ -77,6 +77,9 @@ public static partial class Gui {
 	[GameFunction(0x5888D0, hookable: true)]
 	public static partial void DrawStartMenuItem(short y, byte index, bool greyed);
 
+	[GameFunction(0x594D50)]
+	public static partial void DrawEquipmentIcon(short x, short y, byte id, Item.ItemType type, bool shadow);
+
 	[GameFunction(0x595C50, hookable: true)]
 	public static partial void DrawDialogueWindow(short x, short y, byte width, byte height);
 

@@ -109,6 +109,9 @@ public static partial class Text {
 	[GameVariable(0x7DEE60)]
 	public static partial short DialogueTextX { get; set; }
 
+	[GameVariable(0x904BA0)]
+	public static partial ref byte TextBuffer { get; }
+
 	[GameVariable(0x904CE0, arrayLength: 16)]
 	public static partial Span<Array32<byte>> TextParameterBuffers { get; set; }
 }

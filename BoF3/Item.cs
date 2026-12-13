@@ -1,4 +1,5 @@
-﻿
+using System;
+
 using BoF3Ext.Generators;
 
 namespace BoF3;
@@ -345,6 +346,29 @@ public static partial class Item {
 	};
 
 
+	public struct ItemBase {
+		public Array16<byte> Name;
+	}
+
+	[CompositeStruct(nameof(@base))]
+	public partial struct EquipmentBase {
+		ItemBase @base;
+
+		public byte EquipFlags;
+		public byte Flags;
+		public byte IconId;
+	}
+
+	[CompositeStruct(nameof(@base))]
+	public partial struct AccessoryData {
+		EquipmentBase @base;
+
+		public byte Weight;
+		public ushort DescriptionId;
+		public ushort Price;
+	}
+
+
 	[GameFunction(0x590AB0)]
 	public static partial void GetNewStats(byte characterId, nint equipment, ref byte colours, ref ushort stats);
 
@@ -353,6 +377,10 @@ public static partial class Item {
 
 	[GameFunction(0x5919B0)]
 	public static partial ushort GetItemCount(ItemType type, byte id, InventoryType invType);
+
+
+	[GameVariable(0x658450, arrayLength: 128)]
+	public static partial Span<AccessoryData> AccessoryDatas { get; set; }
 
 
 	public static ushort GetItemCount(ItemId id, InventoryType invType)

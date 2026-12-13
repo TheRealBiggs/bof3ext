@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Unicode;
@@ -15,7 +15,10 @@ static partial class Gui {
 			x = x < 137 ? GetSlidingWindowX(x, 137, -180) : GetSlidingWindowX(x, 137, 320);
 
 		BoF3.Gui.DrawWindowBackground(
-			(short)(x + 5), (short)(y + 3), 164, 45, 0, BoF3.World.PersistentStateData.WindowColour
+			(short)(x + 5), (short)(y + 3),
+			164, 45,
+			0,
+			BoF3.World.PersistentStateData.WindowColour
 		);
 
 		ref var character = ref BoF3.World.PersistentStateData.Characters[characterId];
@@ -25,29 +28,29 @@ static partial class Gui {
 		Span<byte> formatted = new(buffer, 3);
 		BoF3.GameString number = new(buffer);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Power, out var powerText);
-		BoF3.Render.DrawStringNumFont((short)(x + 11), (short)(y + 10), 0, powerText.GameString);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Power, out var txtPwr);
+		BoF3.Render.DrawStringNumFont((short)(x + 11), (short)(y + 10), 0, txtPwr.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Power,3}", out var length);
 		buffer[length] = 0;
 		BoF3.Render.DrawStringNumFont((short)(x + 56), (short)(y + 10), 0, number);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Defence, out var defenceText);
-		BoF3.Render.DrawStringNumFont((short)(x + 11), (short)(y + 23), 0, defenceText.GameString);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Defence, out var txtDef);
+		BoF3.Render.DrawStringNumFont((short)(x + 11), (short)(y + 23), 0, txtDef.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Defence,3}", out length);
 		buffer[length] = 0;
 		BoF3.Render.DrawStringNumFont((short)(x + 56), (short)(y + 23), 0, number);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Intelligence, out var intellectText);
-		BoF3.Render.DrawStringNumFont((short)(x + 89), (short)(y + 10), 0, intellectText.GameString);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Intelligence, out var txtInt);
+		BoF3.Render.DrawStringNumFont((short)(x + 89), (short)(y + 10), 0, txtInt.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Intellect,3}", out length);
 		buffer[length] = 0;
 		BoF3.Render.DrawStringNumFont((short)(x + 146), (short)(y + 10), 0, number);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Agility, out var agilityText);
-		BoF3.Render.DrawStringNumFont((short)(x + 89), (short)(y + 23), 0, agilityText.GameString);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Agility, out var txtAgi);
+		BoF3.Render.DrawStringNumFont((short)(x + 89), (short)(y + 23), 0, txtAgi.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Agility,3}", out length);
 		buffer[length] = 0;
@@ -80,10 +83,8 @@ static partial class Gui {
 		var largeAdvance = (int)Math.Ceiling(GlyphManager.Instance.ScaledGlyphAdvance * (16.0 / 12.0));
 
 		BoF3.Gui.DrawWindowBackground(
-			(short)(x + 3 + diff),
-			(short)(y + 3),
-			101,
-			16,
+			(short)(x + 3 + diff), (short)(y + 3),
+			101, 16,
 			0,
 			BoF3.World.PersistentStateData.WindowColour
 		);
@@ -96,7 +97,7 @@ static partial class Gui {
 
 		BoF3.GameString number = new(buffer);
 
-		BoF3.Render.DrawStringLarge((short)(x + 101 - 5 - advance * 2 - 7 * largeAdvance + diff),(short)(y + 4), 0, number);
+		BoF3.Render.DrawStringLarge((short)(x + 101 - 5 - advance * 2 - 7 * largeAdvance + diff), (short)(y + 4), 0, number);
 
 		var currency = TextManager.EncodeCharacter('ƶ');
 		BoF3.GameString currencyText = new((byte*)&currency);
@@ -128,7 +129,6 @@ static partial class Gui {
 	static unsafe void DrawMenuTabsHook(short x, short y, byte index, byte selectedTabIndex) {
 		ref var group = ref BoF3.Gui.MenuTabGroups[index];
 
-		var advance = GlyphManager.Instance.ScaledGlyphAdvance;
 		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
 
 		for (int i = 0; i < group.Count; i++) {
@@ -139,9 +139,6 @@ static partial class Gui {
 			TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.MenuTab, id, out var text);
 			var len = text.Length;
 
-			var offset = (int)Math.Round(advance / 2.0f * len);
-			var textX = x + 22 - offset + i * 48;
-
 			var textColour = 0U;
 
 			if ((selectedTabIndex < group.Count && i != selectedTabIndex)
@@ -151,8 +148,11 @@ static partial class Gui {
 					&& BoF3.Item.GetItemCount(BoF3.Item.ItemId.SkillInk, BoF3.Item.InventoryType.Inventory) == 0))
 				textColour = 7;
 
-			BoF3.Render.DrawStringNormal(
-				(short)textX, (short)(y + 3), (BoF3.Render.TextColour)textColour, (byte)len, text.GameString
+			RendererHelpers.DrawStringNormalCentered(
+				(short)(x + 22 + i * 48), (short)(y + 3),
+				(BoF3.Render.TextColour)textColour,
+				(byte)len,
+				text.GameString
 			);
 
 			var parts = (i == selectedTabIndex) ? BoF3.Gui.SelectedMenuTabUiParts : BoF3.Gui.MenuTabUiParts;
@@ -169,7 +169,10 @@ static partial class Gui {
 			x = GetSlidingWindowX(x, 165, 320);
 
 		BoF3.Gui.DrawWindowBackground(
-			(short)(x + 4), (short)(y + 4), 120, 163, 0, BoF3.World.PersistentStateData.WindowColour
+			(short)(x + 4), (short)(y + 4),
+			120, 163,
+			0,
+			BoF3.World.PersistentStateData.WindowColour
 		);
 
 		ref var character = ref BoF3.World.PersistentStateData.Characters[characterId];
@@ -178,23 +181,17 @@ static partial class Gui {
 		BoF3.GameString name = new((byte*)Unsafe.AsPointer(ref character.Name[0]));
 		BoF3.Render.DrawStringNormal((short)(x + 32), (short)(y + 7), 0, 5, name);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Power, out var powerText);
-		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 26), 0, (byte)powerText.Length, powerText.GameString);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Power, out var txtPwr);
+		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 26), 0, (byte)txtPwr.Length, txtPwr.GameString);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Defence, out var defenceText);
-		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 39), 0, (byte)defenceText.Length, defenceText.GameString);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Defence, out var txtDef);
+		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 39), 0, (byte)txtDef.Length, txtDef.GameString);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Intelligence, out var intellectText);
-		BoF3.Render.DrawStringNormal(
-			(short)(x + 5),
-			(short)(y + 52),
-			0,
-			(byte)intellectText.Length,
-			intellectText.GameString
-		);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Intelligence, out var txtInt);
+		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 52), 0, (byte)txtInt.Length, txtInt.GameString);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Agility, out var agilityText);
-		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 65), 0, (byte)agilityText.Length, agilityText.GameString);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Agility, out var txtAgi);
+		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 65), 0, (byte)txtAgi.Length, txtAgi.GameString);
 
 		var buffer = stackalloc byte[6];
 		Span<byte> formatted = new(buffer, 5);
@@ -252,9 +249,9 @@ static partial class Gui {
 
 		ReadOnlySpan<BoF3.GameString> equipNames = [
 			BoF3.Text.GetItemName(1, character.WeaponId),
-			BoF3.Text.GetItemName(2, character.ArmorId1),
-			BoF3.Text.GetItemName(2, character.ArmorId2),
-			BoF3.Text.GetItemName(2, character.ArmorId3),
+			BoF3.Text.GetItemName(2, character.ArmourId1),
+			BoF3.Text.GetItemName(2, character.ArmourId2),
+			BoF3.Text.GetItemName(2, character.ArmourId3),
 			BoF3.Text.GetItemName(3, character.OptionId1),
 			BoF3.Text.GetItemName(3, character.OptionId2)
 		];
@@ -349,7 +346,13 @@ static partial class Gui {
 
 		if (BoF3.Gui.FirstVisibleSaveIndex > 0) {
 			RendererHelpers.Draw_SPRT(
-				indicatorX, 44, 8, 8, 208, 248, (ushort)(tpage | 0x2000), palette, new(128, 128, 128), true
+				indicatorX, 44,
+				8, 8,
+				208, 248,
+				(ushort)(tpage | 0x2000),
+				palette,
+				new(128, 128, 128),
+				true
 			);
 		}
 
@@ -396,10 +399,8 @@ static partial class Gui {
 			TextManager.StatusLabelTextIndex.Equipment,
 			out var title
 		);
-		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
-		var titleX = (short)Math.Round(x + 66 - title.Length * advance * 0.5f);
 
-		BoF3.Render.DrawStringNormal(titleX, (short)(y + 6), 0, 255, title.GameString);
+		RendererHelpers.DrawStringNormalCentered((short)(x + 66), (short)(y + 6), 0, 255, title.GameString);
 
 		BoF3.Gui.DrawMenuIcon(0, (short)(x + 7), (short)(y + 5), 16, 16, 128);
 
@@ -407,9 +408,9 @@ static partial class Gui {
 
 		ReadOnlySpan<BoF3.GameString> equipNames = [
 			BoF3.Text.GetItemName(1, character.WeaponId),
-			BoF3.Text.GetItemName(2, character.ArmorId1),
-			BoF3.Text.GetItemName(2, character.ArmorId2),
-			BoF3.Text.GetItemName(2, character.ArmorId3),
+			BoF3.Text.GetItemName(2, character.ArmourId1),
+			BoF3.Text.GetItemName(2, character.ArmourId2),
+			BoF3.Text.GetItemName(2, character.ArmourId3),
 			BoF3.Text.GetItemName(3, character.OptionId1),
 			BoF3.Text.GetItemName(3, character.OptionId2)
 		];
@@ -429,20 +430,24 @@ static partial class Gui {
 		x = GetSlidingWindowX(x, 45, -110);
 
 		BoF3.Gui.DrawWindowBackground(
-			(short)(x + 3), (short)(y + 3), 101, 37, 0, BoF3.World.PersistentStateData.WindowColour
+			(short)(x + 3), (short)(y + 3),
+			101, 37,
+			0,
+			BoF3.World.PersistentStateData.WindowColour
 		);
 
 		TextManager.Instance.TryGetGuiText(
 			TextManager.GuiTextType.StatusLabel,
-			type != 0 ? TextManager.StatusLabelTextIndex.NextLevel : TextManager.StatusLabelTextIndex.Experience,
+			type != 0
+				? TextManager.StatusLabelTextIndex.NextLevel
+				: TextManager.StatusLabelTextIndex.Experience,
 			out var title
 		);
-		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
-		var titleX = (short)Math.Round(x + 54 - title.Length * advance * 0.5f);
 
-		BoF3.Render.DrawStringNormal(titleX, (short)(y + 7), 0, 255, title.GameString);
+		RendererHelpers.DrawStringNormalCentered((short)(x + 54), (short)(y + 7), 0, 255, title.GameString);
 
 		ref var character = ref BoF3.World.PersistentStateData.Characters[characterId];
+
 		var xp = type != 0
 			? BoF3.World.GetXpForLevel(characterId, (byte)(character.Level + 1))
 			: (int)character.Xp;

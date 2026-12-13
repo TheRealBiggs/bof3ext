@@ -20,10 +20,7 @@ static class Widescreen {
 		while (text.GameString.Pointer[0] == ' ')
 			text = new(new(text.GameString.Pointer + 1), text.Length - 1, text.ByteCount - 1);
 
-		x += 64;
-		x -= (short)Math.Round(text.Length * GlyphManager.Instance.ScaledGlyphAdvance / 2.0f);
-
-		BoF3.Render.DrawStringNormal(x, (short)(y + 3), 0, 0xFF, text.GameString);
+		RendererHelpers.DrawStringNormalCentered((short)(x + 64), (short)(y + 3), 0, 0xFF, text.GameString);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

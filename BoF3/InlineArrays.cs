@@ -11,4 +11,5 @@ namespace BoF3;
 [InlineArray(16)] public struct Array16<T> where T : unmanaged { public T Value; }
 [InlineArray(20)] public struct Array20<T> where T : unmanaged { public T Value; }
 [InlineArray(32)] public struct Array32<T> where T : unmanaged { public T Value; }
+[InlineArray(128)] public struct Array128<T> where T : unmanaged { public T Value; }
 [InlineArray(256)] public struct Array256<T> where T : unmanaged { public T Value; }
