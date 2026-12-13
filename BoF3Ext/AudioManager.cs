@@ -95,6 +95,16 @@ unsafe partial class AudioManager : Singleton<AudioManager>, IDisposable {
 		return true;
 	}
 
+	public void Pause() {
+		if (engine != null)
+			Miniaudio.StopEngine(engine);
+	}
+
+	public void Resume() {
+		if (engine != null)
+			Miniaudio.StartEngine(engine);
+	}
+
 	public int LoadSound(string filepath) {
 		if (!Path.IsPathRooted(filepath)) {
 			var directory = Path.Combine("NewData/Audio", Path.GetDirectoryName(filepath) ?? "");

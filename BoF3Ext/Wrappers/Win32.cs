@@ -5,6 +5,24 @@ namespace BoF3Ext.Wrappers;
 
 
 static unsafe partial class Win32 {
+	[LibraryImport("comctl32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	public static partial bool SetWindowSubclass(
+		nint window, delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> callback,
+		nuint id, nuint data
+	);
+
+	[LibraryImport("comctl32.dll")]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	public static partial bool RemoveWindowSubclass(
+		nint window, delegate* unmanaged[Stdcall]<nint, uint, nuint, nint, nuint, nuint, nint> callback,
+		nuint id
+	);
+
+	[LibraryImport("comctl32.dll")]
+	public static partial nint DefSubclassProc(nint window, uint message, nuint wParam, nint lParam);
+
+
 	[LibraryImport("kernel32.dll", SetLastError = true)]
 	[return: MarshalAs(UnmanagedType.Bool)]
 	public static partial bool VirtualProtect(void* address, nuint size, uint newProtect, out uint oldProtect);

@@ -299,6 +299,9 @@ public static partial class World {
 	[GameVariable(0x664068, arrayLength: 15)]
 	public static partial Span<byte> SaveFileNameFormat { get; set; }
 
+	[GameVariable(0x66C858)]
+	public static partial nint ModeStackBase { get; set; }
+
 	[GameVariable(0x7E0918)]
 	public static partial byte FieldRenderFlags { get; set; }
 

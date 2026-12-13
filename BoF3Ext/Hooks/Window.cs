@@ -7,7 +7,7 @@ namespace BoF3Ext.Hooks;
 static class Window {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
 	static int WinMainHook(nint hInstance, nint hPrevInstance, nint lpCmdLine, int nShowCmd) {
-		using var win = new GameWindow(ConfigManager.Instance.WindowSize);
+		using var win = GameWindow.Instance;
 		win.Run();
 
 		Audio.Dispose();

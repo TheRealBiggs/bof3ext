@@ -13,6 +13,14 @@ static unsafe partial class Miniaudio {
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial int CreateEngine(out Engine* engine);
 
+	[LibraryImport("miniaudio", EntryPoint = "ma_engine_start")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial int StartEngine(Engine* engine);
+
+	[LibraryImport("miniaudio", EntryPoint = "ma_engine_stop")]
+	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+	public static partial int StopEngine(Engine* engine);
+
 	[LibraryImport("miniaudio", EntryPoint = "miniaudio_free_engine")]
 	[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
 	public static partial void FreeEngine(Engine* engine);

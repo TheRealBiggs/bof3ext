@@ -12,22 +12,29 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using Silk.NET.Windowing.Glfw;
 
+using BoF3Ext.Wrappers;
+
 namespace BoF3Ext;
 
 
-class GameWindow : IDisposable {
+class GameWindow : Singleton<GameWindow>, IDisposable {
 	readonly IWindow window;
 
 	IInputContext input = null!;
 	GL gl = null!;
 	bool rendering = false;
+	bool movingOrResizing = false;
+	nint windowHandle;
 	Vector2D<int>? pendingResize;
 	int messageTimer = 0;
 	unsafe byte* messageBuffer = null;
+	unsafe byte* modeStacks = null;
 	BoF3.Render.TextColour messageColour;
 
 
-	public GameWindow(Maths.Size size) {
+	public GameWindow() {
+		var size = ConfigManager.Instance.WindowSize;
+
 		var options = WindowOptions.Default with {
 			Size = new(size.Width, size.Height),
 			Title = "Breath of Fire III",
@@ -67,14 +74,45 @@ class GameWindow : IDisposable {
 	public void Run()
 		=> window.Run();
 
-	public void Dispose() {
+	public unsafe void Dispose() {
+		if (windowHandle != 0) {
+			Win32.RemoveWindowSubclass(windowHandle, &WindowSubclassProc, 0);
+			windowHandle = 0;
+		}
+
 		input.Dispose();
 		gl.Dispose();
 		window.Dispose();
+
+		if (modeStacks != null) {
+			BoF3.World.ModeStackBase = 0;
+			NativeMemory.Free(modeStacks);
+			modeStacks = null;
+		}
+	}
+
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+	static nint WindowSubclassProc(
+		nint window, uint message, nuint wParam, nint lParam, nuint id, nuint data
+	) {
+		var gameWindow = Instance;
+
+		if (message == 0x0231 && !gameWindow.movingOrResizing) {
+			gameWindow.movingOrResizing = true;
+			AudioManager.Instance.Pause();
+		} else if (message == 0x0232 && gameWindow.movingOrResizing) {
+			AudioManager.Instance.Resume();
+			gameWindow.movingOrResizing = false;
+		}
+
+		return Win32.DefSubclassProc(window, message, wParam, lParam);
 	}
 
 
 	unsafe void OnLoad() {
+		GlfwWindowing.GetExistingApi(window)!.SetWindowRefreshCallback(GlfwWindowing.GetHandle(window), null);
+
 		gl = GL.GetApi(window);
 		input = window.CreateInput();
 		input.Keyboards[0].KeyDown += OnKeyboardKeyDown;
@@ -112,6 +150,15 @@ class GameWindow : IDisposable {
 			return;
 		}
 
+		windowHandle = window.Native!.Win32!.Value.Hwnd;
+
+		if (!Win32.SetWindowSubclass(windowHandle, &WindowSubclassProc, 0, 0)) {
+			windowHandle = 0;
+			window.Close();
+
+			return;
+		}
+
 		var envs = BoF3.Render.Envs;
 
 		PsyQ.PsyQ.SetDefDrawEnv(ref envs[0].Draw, 0, 0, 320, 240);
@@ -130,12 +177,13 @@ class GameWindow : IDisposable {
 
 		BoF3.Render.ResetPrimBuffers();
 
-		BoF3.World.InitialiseModeStack();
+		modeStacks = (byte*)NativeMemory.AllocZeroed(0x10000);
+		BoF3.World.ModeStackBase = (nint)(modeStacks + 0x10000);
 		BoF3.World.SetGameMode(0, BoF3.World.GAMEMODE_FIRST);
 	}
 
 	unsafe void OnRender(double delta) {
-		if (rendering)
+		if (rendering || movingOrResizing)
 			return;
 
 		rendering = true;
@@ -213,23 +261,6 @@ class GameWindow : IDisposable {
 		pendingResize = size;
 	}
 
-	void ApplyPendingResize() {
-		if (pendingResize is not { } size)
-			return;
-
-		pendingResize = null;
-
-		var cfgMgr = ConfigManager.Instance;
-
-		cfgMgr.WindowSize = new(size.X, size.Y);
-
-		Patches.Widescreen.Update();
-
-		BoF3.Render.TerrainRefreshCounter = 3;
-
-		Renderer.Instance.SetViewport(0, 0, size.X, size.Y);
-	}
-
 	void OnKeyboardKeyDown(IKeyboard keyboard, Key key, int keyCode) {
 		if (key == Key.Enter && (keyboard.IsKeyPressed(Key.AltLeft) || keyboard.IsKeyPressed(Key.AltRight))) {
 			window.WindowState = window.WindowState == WindowState.Fullscreen
@@ -305,5 +336,22 @@ class GameWindow : IDisposable {
 
 		messageTimer = frameCount;
 		messageColour = colour;
+	}
+
+	void ApplyPendingResize() {
+		if (pendingResize is not { } size)
+			return;
+
+		pendingResize = null;
+
+		var cfgMgr = ConfigManager.Instance;
+
+		cfgMgr.WindowSize = new(size.X, size.Y);
+
+		Patches.Widescreen.Update();
+
+		BoF3.Render.TerrainRefreshCounter = 3;
+
+		Renderer.Instance.SetViewport(0, 0, size.X, size.Y);
 	}
 }
