@@ -112,6 +112,7 @@ partial class TextManager : Singleton<TextManager> {
 		Fast,
 		Medium,
 		Slow,
+		Instant,
 		WindowColour1,
 		WindowColour2,
 		WindowColour3,

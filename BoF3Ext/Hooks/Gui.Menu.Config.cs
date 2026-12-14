@@ -32,7 +32,7 @@ static partial class Gui {
 
 		switch (BoF3.Gui.ConfigMenuSelectedId) {
 			case 2:
-				if (rightPressed && data.MessageSpeed < 2) {
+				if (rightPressed && data.MessageSpeed < 3) {
 					BoF3.Audio.PlaySound(257);
 
 					data.MessageSpeed++;
@@ -178,8 +178,12 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawConfigValuesHook(short x, short y, byte index, byte selectedIndex, int rowExpand) {
-		var startIndex = BoF3.Gui.ConfigValueStartIndices[index];
-		var count = BoF3.Gui.ConfigValueCounts[index];
+		ReadOnlySpan<byte> START_INDICES = [0, 4, 8, 12, 14, 16];
+		ReadOnlySpan<byte> COUNTS = [4, 4, 4, 2, 2, 0];
+
+
+		var startIndex = START_INDICES[index];
+		var count = COUNTS[index];
 
 		if (count == 0)
 			return;

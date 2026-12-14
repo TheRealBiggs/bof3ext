@@ -110,12 +110,6 @@ public static partial class Gui {
 	public static partial void DrawMasterListWindow(ref UiWindow window);
 
 
-	[GameVariable(0x653808, arrayLength: 6)]
-	public static partial Span<byte> ConfigValueStartIndices { get; set; }
-
-	[GameVariable(0x653810, arrayLength: 6)]
-	public static partial Span<byte> ConfigValueCounts { get; set; }
-
 	[GameVariable(0x663358, arrayLength: 14)]
 	public static partial Span<UiPart> StatusWindowLeftUiParts { get; set; }
 

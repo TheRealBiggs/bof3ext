@@ -94,6 +94,12 @@ public static partial class Text {
 	[GameVariable(0x66B5A0, arrayLength: 4)]
 	public static partial Span<GameString> BattleSkillCategoryTexts { get; set; }
 
+	[GameVariable(0x7DEE40)]
+	public static partial byte DialogueState { get; set; }
+
+	[GameVariable(0x7DEE42)]
+	public static partial byte DialogueEffect { get; set; }
+
 	[GameVariable(0x7DEE48)]
 	public static partial ushort DialogueIndex { get; set; }
 

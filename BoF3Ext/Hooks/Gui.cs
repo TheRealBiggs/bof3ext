@@ -117,6 +117,26 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void AdvanceDialogueTextHook() {
+		ref var data = ref BoF3.World.PersistentStateData;
+		var speed = data.MessageSpeed;
+
+		if (speed != 3) {
+			BoF3.Gui.OriginalAdvanceDialogueText();
+
+			return;
+		}
+
+		data.MessageSpeed = 0;
+
+		do {
+			BoF3.Gui.OriginalAdvanceDialogueText();
+		} while (BoF3.Text.DialogueState == 0 && BoF3.Text.DialogueEffect == 0);
+
+		data.MessageSpeed = speed;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawDialogueWindowHook(short x, short y, byte width, byte height) {
 		RendererHelpers.DrawDialogueBackground(x, y, width, height);
 		RendererHelpers.DrawDialogueBorder(x - 2, y - 2, width + 5, height + 5);
@@ -133,6 +153,7 @@ static partial class Gui {
 		BoF3.Gui.HookDrawBorderedTextPanel_0(&DrawBorderedTextPanelWithModeHook);
 		BoF3.Gui.HookDrawBorderedTextPanel_1(&DrawBorderedTextPanelWithPaletteHook);
 		BoF3.Gui.HookDrawBorderedTextPanel_2(&DrawBorderedTextPanelWithPaletteHook);
+		BoF3.Gui.HookAdvanceDialogueText(&AdvanceDialogueTextHook);
 		BoF3.Gui.HookDrawDialogueWindow(&DrawDialogueWindowHook);
 		BoF3.Gui.HookDrawDialogueWindowBorder(&DrawDialogueWindowBorderHook);
 

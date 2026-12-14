@@ -46,6 +46,9 @@ public static partial class Gui {
 	[GameFunction(0x497840, hookable: true)]
 	public static partial void DrawDialogueText();
 
+	[GameFunction(0x497B30, hookable: true)]
+	public static partial void AdvanceDialogueText();
+
 	[GameFunction(0x498D20, hookable: true)]
 	public static partial void DrawDialoguePageIndicator(short x, short y);
 
