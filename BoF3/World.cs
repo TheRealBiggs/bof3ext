@@ -192,13 +192,13 @@ public static partial class World {
 		fixed byte gap_3B[54];
 		ushort checksum;
 		fixed byte gap_72[6];
-		byte messageSpeed;
-		byte soundMode;
+		public byte MessageSpeed;
+		public byte SoundMode;
 		public byte WindowColour;
-		byte menuBg;
+		public byte MenuBg;
 		byte byte_7C;
 		byte hideBattleCommandText;
-		byte autoRun;
+		public byte AutoRun;
 		fixed byte gap_7F[17];
 		public Array8<Character> Characters;
 		fixed byte scriptLayerFlags[160];

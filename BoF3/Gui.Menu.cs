@@ -15,6 +15,9 @@ public static partial class Gui {
 	[GameFunction(0x4434C0, hookable: true)]
 	public static partial void DrawLargeMenuIcon(byte id, short x, short y, byte width, byte height, byte whiteness);
 
+	[GameFunction(0x461070, hookable: true)]
+	public static partial void HandleConfigMenuSettings();
+
 	[GameFunction(0x4616F0, hookable: true)]
 	public static partial void DrawConfigMenuTabs(byte index, short x, short y);
 
@@ -58,6 +61,9 @@ public static partial class Gui {
 
 	[GameFunction(0x575430, hookable: true)]
 	public static partial void DrawShopEquipmentStats(short x, short y, byte characterId, int equipmentSlot, byte itemId);
+
+	[GameFunction(0x575690)]
+	public static partial void DrawMenuBg(byte id);
 
 	[GameFunction(0x575830)]
 	public static partial void DrawMenuWindow(short x, short y, byte columns, byte rows);
@@ -149,6 +155,15 @@ public static partial class Gui {
 	[GameVariable(0x8034D0)]
 	public static partial uint FirstVisibleSaveIndex { get; set; }
 
+	[GameVariable(0x929F00)]
+	public static partial byte MenuState { get; set; }
+
 	[GameVariable(0x929F02)]
-	public static partial byte ConfigMenuState { get; set; }
+	public static partial byte MenuSubState { get; set; }
+
+	[GameVariable(0x929F04)]
+	public static partial byte MenuAnimTimer { get; set; }
+
+	[GameVariable(0x929F05)]
+	public static partial byte ConfigMenuSelectedId { get; set; }
 }

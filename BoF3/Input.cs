@@ -40,6 +40,10 @@ public static partial class Input {
 	};
 
 
+	[GameFunction(0x461EB0)]
+	public static partial Buttons GetRepeatButtons(Buttons prevButtons);
+
+
 	[GameVariable(0x656AEC, arrayLength: 9)]
 	public static partial Span<Buttons> DefaultButtonMappings { get; set; }
 

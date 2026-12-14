@@ -10,6 +10,146 @@ static partial class Gui {
 
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static void HandleConfigMenuSettingsHook() {
+		ref var data = ref BoF3.World.PersistentStateData;
+
+		BoF3.Gui.DrawMenuBg(data.MenuBg);
+		BoF3.Gui.DrawBorderedTextPanel_1(20, 16, 280, 19, data.WindowColour);
+
+		var text = BoF3.Text.GetText((ushort)(BoF3.Gui.ConfigMenuSelectedId + 188));
+		BoF3.Render.DrawStringNormal(28, 19, 0, 0xFF, text);
+
+		BoF3.Gui.DrawConfigMenu(28, 64);
+		BoF3.Gui.DrawConfigMenuTabs(BoF3.Gui.ConfigMenuSelectedId, 112, 38);
+
+		var rightPressed = (BoF3.Input.PressedButtons & BoF3.Input.Buttons.DPadRight) != 0;
+		var leftPressed = (BoF3.Input.PressedButtons & BoF3.Input.Buttons.DPadLeft) != 0;
+		var confirmPressed =
+			(BoF3.Input.PressedButtons & BoF3.Input.CurrentButtonMappings[(int)BoF3.Input.ButtonMappingId.Confirm]) != 0;
+		var cancelPressed =
+			(BoF3.Input.PressedButtons & BoF3.Input.CurrentButtonMappings[(int)BoF3.Input.ButtonMappingId.Cancel]) != 0;
+		var startPressed = (BoF3.Input.PressedButtons & BoF3.Input.Buttons.Start) != 0;
+
+		switch (BoF3.Gui.ConfigMenuSelectedId) {
+			case 2:
+				if (rightPressed && data.MessageSpeed < 2) {
+					BoF3.Audio.PlaySound(257);
+
+					data.MessageSpeed++;
+				} else if (leftPressed && data.MessageSpeed > 0) {
+					BoF3.Audio.PlaySound(257);
+
+					data.MessageSpeed--;
+				}
+
+				break;
+
+			case 3:
+				if (rightPressed && data.WindowColour < 3) {
+					BoF3.Audio.PlaySound(257);
+
+					data.WindowColour++;
+				} else if (leftPressed && data.WindowColour > 0) {
+					BoF3.Audio.PlaySound(257);
+
+					data.WindowColour--;
+				}
+
+				break;
+
+			case 4:
+				if (rightPressed && data.MenuBg < 3) {
+					BoF3.Audio.PlaySound(257);
+
+					data.MenuBg++;
+				} else if (leftPressed && data.MenuBg > 0) {
+					BoF3.Audio.PlaySound(257);
+
+					data.MenuBg--;
+				}
+
+				break;
+
+			case 5:
+				if (rightPressed && data.SoundMode < 1) {
+					BoF3.Audio.PlaySound(257);
+
+					data.SoundMode++;
+				} else if (leftPressed && data.SoundMode > 0) {
+					BoF3.Audio.PlaySound(257);
+
+					data.SoundMode--;
+				}
+
+				break;
+
+			case 6:
+				if (rightPressed && data.AutoRun < 1) {
+					BoF3.Audio.PlaySound(257);
+
+					data.AutoRun++;
+				} else if (leftPressed && data.AutoRun > 0) {
+					BoF3.Audio.PlaySound(257);
+
+					data.AutoRun--;
+				}
+
+				break;
+
+			case 7:
+				if (!(confirmPressed || leftPressed || rightPressed))
+					break;
+
+				BoF3.Audio.PlaySound(257);
+
+				BoF3.Gui.ConfigMenuSelectedId = 8;
+				BoF3.Gui.MenuSubState++;
+
+				return;
+
+			default:
+				break;
+		}
+
+		var btn = BoF3.Input.GetRepeatButtons((BoF3.Input.Buttons)((int)BoF3.Input.PressedButtons & 0xF000));
+
+		if ((btn & BoF3.Input.Buttons.DPadUp) != 0) {
+			BoF3.Audio.PlaySound(256);
+
+			if (--BoF3.Gui.ConfigMenuSelectedId < 2) {
+				BoF3.Gui.ConfigMenuSelectedId = 0;
+				BoF3.Gui.MenuSubState--;
+			}
+
+			BoF3.Gui.MenuAnimTimer = 1;
+
+			return;
+		}
+
+		if ((btn & BoF3.Input.Buttons.DPadDown) != 0) {
+			BoF3.Audio.PlaySound(256);
+
+			if (++BoF3.Gui.ConfigMenuSelectedId > 7) {
+				BoF3.Gui.ConfigMenuSelectedId = 0;
+				BoF3.Gui.MenuSubState--;
+			}
+
+			BoF3.Gui.MenuAnimTimer = 1;
+
+			return;
+		}
+
+		if (cancelPressed || startPressed) {
+			BoF3.Audio.PlaySound(262);
+			BoF3.Gui.ConfigMenuSelectedId = 0;
+			BoF3.Gui.MenuSubState--;
+		}
+
+		if (BoF3.Gui.MenuAnimTimer < 3u)
+			BoF3.Gui.MenuAnimTimer++;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawConfigCategoryHook(short x, short y, byte index, byte rowExpand) {
 		BoF3.Gui.DrawWindowBackground(
 			x, (short)(y - rowExpand),
@@ -28,7 +168,7 @@ static partial class Gui {
 				text.GameString
 			);
 
-			if (BoF3.Gui.ConfigMenuState != 1)
+			if (BoF3.Gui.MenuSubState != 1)
 				BoF3.Gui.OriginalDrawCursor((short)(x + 4), y);
 		} else
 			RendererHelpers.DrawStringSmallCentered((short)(x + 56), (short)(y + 3), 0, (byte)text.Length, text.GameString);
@@ -37,71 +177,56 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static void DrawConfigValuesHook(short x, short y, byte index, byte selectedIndex, int rowExpand) {
-		ReadOnlySpan<int> xOffsets = [
-			13, 65, 117,
-			15, 50, 81, 116,
-			15, 50, 81, 116,
-			13, 85,
-			13, 85
-		];
-
+	static unsafe void DrawConfigValuesHook(short x, short y, byte index, byte selectedIndex, int rowExpand) {
 		var startIndex = BoF3.Gui.ConfigValueStartIndices[index];
 		var count = BoF3.Gui.ConfigValueCounts[index];
 
-		for (var i = 0; i < count; i++) {
-			var _x = x + 116 + xOffsets[startIndex + i];
+		if (count == 0)
+			return;
 
-			var colour = (byte)(i == selectedIndex ? 2 : 0);
+		var textMgr = TextManager.Instance;
 
-			TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.ConfigValue, (uint)(startIndex + i), out var text);
-			var advance = GlyphManager.Instance.ScaledGlyphAdvance;
+		textMgr.TryGetGuiText(TextManager.GuiTextType.ConfigValue, (uint)(startIndex + selectedIndex), out var text);
 
-			if (i == selectedIndex && rowExpand == 3) {
+		var _x = x + 116 + 66;
 
-				if (index < 3 && i > 0 && i < count - 1) {
-					RendererHelpers.DrawStringNormalCentered(
-						(short)_x, (short)(y - 1),
-						(BoF3.Render.TextColour)colour,
-						(byte)text.Length,
-						text.GameString
-					);
-				} else {
+		if (rowExpand == 3) {
+			RendererHelpers.DrawStringNormalCentered(
+				(short)_x, (short)(y - 1),
+				BoF3.Render.TextColour.LightRed,
+				(byte)text.Length,
+				text.GameString
+			);
 
-					if (index < 3 && i == count - 1)
-						_x -= (short)(advance * text.Length);
+			var colour = selectedIndex > 0 ? BoF3.Render.TextColour.White : BoF3.Render.TextColour.StoneGrey;
 
-					BoF3.Render.DrawStringNormal(
-						(short)_x, (short)(y - 1),
-						(BoF3.Render.TextColour)colour,
-						(byte)text.Length,
-						text.GameString
-					);
-				}
+			Span<ushort> c = stackalloc ushort[1];
+			c[0] = TextManager.EncodeCharacter('‹');
 
-			} else {
+			RendererHelpers.DrawStringNormalCentered(
+				(short)(_x - 33), (short)(y - 1),
+				colour,
+				1,
+				new((byte*)Unsafe.AsPointer(ref c[0]))
+			);
 
-				if (index < 3 && i > 0 && i < count - 1) {
-					RendererHelpers.DrawStringSmallCentered(
-						(short)_x, (short)(y + 3),
-						(BoF3.Render.TextColour)colour,
-						(byte)text.Length,
-						text.GameString
-					);
-				} else {
+			colour = selectedIndex < count - 1 ? BoF3.Render.TextColour.White : BoF3.Render.TextColour.StoneGrey;
 
-					if (index < 3 && i == count - 1)
-						_x -= (short)(advance * (10f / 12f) * text.Length);
+			c[0] = TextManager.EncodeCharacter('›');
 
-					BoF3.Render.DrawStringSmall(
-						(short)_x, (short)(y + 3),
-						(BoF3.Render.TextColour)colour,
-						(byte)text.Length,
-						text.GameString
-					);
-				}
-
-			}
+			RendererHelpers.DrawStringNormalCentered(
+				(short)(_x + 33), (short)(y - 1),
+				colour,
+				1,
+				new((byte*)Unsafe.AsPointer(ref c[0]))
+			);
+		} else {
+			RendererHelpers.DrawStringSmallCentered(
+				(short)_x, (short)(y + 3),
+				BoF3.Render.TextColour.White,
+				(byte)text.Length,
+				text.GameString
+			);
 		}
 	}
 
@@ -189,6 +314,7 @@ static partial class Gui {
 
 
 	static unsafe void EnableConfigMenuGuiHooks() {
+		BoF3.Gui.HookHandleConfigMenuSettings(&HandleConfigMenuSettingsHook);
 		BoF3.Gui.HookDrawConfigCategory(&DrawConfigCategoryHook);
 		BoF3.Gui.HookDrawConfigValues(&DrawConfigValuesHook);
 		BoF3.Gui.HookDrawConfigControllerWindow(&DrawConfigControllerWindowHook);
