@@ -208,7 +208,7 @@ static partial class Gui {
 			c[0] = TextManager.EncodeCharacter('‹');
 
 			RendererHelpers.DrawStringNormalCentered(
-				(short)(_x - 33), (short)(y - 1),
+				(short)(_x - 50), (short)(y - 1),
 				colour,
 				1,
 				new((byte*)Unsafe.AsPointer(ref c[0]))
@@ -219,7 +219,7 @@ static partial class Gui {
 			c[0] = TextManager.EncodeCharacter('›');
 
 			RendererHelpers.DrawStringNormalCentered(
-				(short)(_x + 33), (short)(y - 1),
+				(short)(_x + 50), (short)(y - 1),
 				colour,
 				1,
 				new((byte*)Unsafe.AsPointer(ref c[0]))

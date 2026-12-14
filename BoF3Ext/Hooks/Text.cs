@@ -92,7 +92,15 @@ static class Text {
 		if (Unsafe.ReadUnaligned<uint>(text.Pointer) == 0x600DBEEFu)
 			text = new((byte*)Unsafe.ReadUnaligned<nuint>(text.Pointer + 4));
 
-		return BoF3.Text.OriginalGetStringLength(text);
+		var p = text.Pointer;
+		byte length = 0;
+
+		while (*p != 0) {
+			p += (*p & 0x80) != 0 ? 2 : 1;
+			length++;
+		}
+
+		return length;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
