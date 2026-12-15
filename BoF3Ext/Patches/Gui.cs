@@ -39,6 +39,8 @@ static partial class Gui {
 		// Enable blending for overworld compass panel
 		ProtectedMemory.Write(0x40459D, (byte)1);
 
+		ProtectedMemory.Nop(0x47EC88, 5);
+
 		ProtectedMemory.WriteCall(0x497A22, (DialogueDrawButtonGlyphFixSig)(&DialogueDrawButtonGlyphFix));
 
 		ApplyBattleGuiPatches();

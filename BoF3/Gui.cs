@@ -30,6 +30,12 @@ public static partial class Gui {
 		public nint StateParamP;
 	}
 
+	public unsafe struct WoodChoppingStateData {
+		fixed byte gap_0[0x5D];
+		public sbyte Frames;
+		public sbyte Seconds;
+	}
+
 
 	[GameFunction(0x404390, hookable: true)]
 	public static partial void DrawOverworldCompassPanel(short x, short y);
@@ -42,6 +48,9 @@ public static partial class Gui {
 
 	[GameFunction(0x40E750, hookable: true)]
 	public static partial void DrawBorderedTextPanel_0(short x, short y, ushort width, ushort height, byte mode);
+
+	[GameFunction(0x47EB90, hookable: true)]
+	public static partial void DrawWoodChoppingTimer();
 
 	[GameFunction(0x497840, hookable: true)]
 	public static partial void DrawDialogueText();
@@ -104,6 +113,9 @@ public static partial class Gui {
 
 	[GameVariable(0x6BDF90, arrayLength: 3)]
 	public static partial Span<byte> StartMenuItemWhiteness { get; set; }
+
+	[GameVariable(0x937F88, isPointer: true)]
+	public static partial ref WoodChoppingStateData WoodChoppingState { get; }
 
 	[GameVariable(0x905B84, isPointer: true)]
 	public static partial ref UiWindow CurrentWindow { get; }

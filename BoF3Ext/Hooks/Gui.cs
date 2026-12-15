@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text.Unicode;
 
 using static BoF3Ext.TextManager;
 
@@ -108,6 +109,22 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawWoodChoppingTimerHook() {
+		BoF3.Gui.DrawBorderedTextPanel_2(120, 56, 70, 20, 1);
+
+		ref var data = ref BoF3.Gui.WoodChoppingState;
+		var hundredths = 100 * data.Frames / 30;
+
+		var buffer = stackalloc byte[6];
+		Span<byte> formatted = new(buffer, 5);
+
+		Utf8.TryWrite(formatted, $"{data.Seconds:D2}:{hundredths:D2}", out var length);
+		buffer[length] = 0;
+
+		BoF3.Render.DrawStringLarge(125, 59, 0, new(buffer));
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawBorderedTextPanelWithModeHook(short x, short y, ushort width, ushort height, byte mode) {
 		var whiteness = mode != 0 ? (byte)255 : (byte)172;
 
@@ -175,6 +192,7 @@ static partial class Gui {
 
 	public static unsafe void Enable() {
 		BoF3.Gui.HookDrawOverworldCompassPanel(&DrawOverworldCompassPanelHook);
+		BoF3.Gui.HookDrawWoodChoppingTimer(&DrawWoodChoppingTimerHook);
 		BoF3.Gui.HookDrawBorderedTextPanel_0(&DrawBorderedTextPanelWithModeHook);
 		BoF3.Gui.HookDrawBorderedTextPanel_1(&DrawBorderedTextPanelWithPaletteHook);
 		BoF3.Gui.HookDrawBorderedTextPanel_2(&DrawBorderedTextPanelWithPaletteHook);
