@@ -35,7 +35,7 @@ static class Render {
 		var width = Math.Max(40f, name.Length * advance + 8f * 2f);
 		var stretch = (width - 40f) * 0.5f;
 
-		ReadOnlySpan<float> edges = [
+		ReadOnlySpan<float> EDGES = [
 			0f,
 			64f / 320f,
 			144f / 320f,
@@ -44,25 +44,25 @@ static class Render {
 			1f
 		];
 
-		ReadOnlySpan<float> widths = [
+		ReadOnlySpan<float> WIDTHS = [
 			16f, stretch, 8f, stretch, 16f
 		];
 
-		var offset = -width * 0.5f;
+		var ofs = -width * 0.5f;
 
 		for (var i = 0; i < 5; i++) {
-			var left = (int)Math.Round(actor.fX + offset * scale);
+			var left = (int)Math.Round(actor.fX + ofs * scale);
 
-			offset += widths[i];
+			ofs += WIDTHS[i];
 
-			var right = (int)Math.Round(actor.fX + offset * scale);
+			var right = (int)Math.Round(actor.fX + ofs * scale);
 
 			if (right <= left)
 				continue;
 
 			RendererHelpers.DrawTextureFrame(
 				textureId,
-				new(edges[i], 0f, edges[i + 1], 1f),
+				new(EDGES[i], 0f, EDGES[i + 1], 1f),
 				left,
 				(int)Math.Round(actor.fY),
 				right - left,
@@ -95,6 +95,11 @@ static class Render {
 				0,
 				0x7800
 			);
+
+			prim.Vert1 = RendererHelpers.GameToScreen(prim.Vert1.X, prim.Vert1.Y);
+			prim.Vert2 = RendererHelpers.GameToScreen(prim.Vert2.X, prim.Vert2.Y);
+			prim.Vert3 = RendererHelpers.GameToScreen(prim.Vert3.X, prim.Vert3.Y);
+			prim.Vert4 = RendererHelpers.GameToScreen(prim.Vert4.X, prim.Vert4.Y);
 		}
 	}
 
@@ -117,25 +122,54 @@ static class Render {
 			}
 		}
 
-		y++;
+		var scale = ConfigManager.Instance.RenderScale;
+		var pos = RendererHelpers.GameToScreen(x, y + 1);
+		var drawX = (int)pos.X;
+		var drawY = (int)pos.Y;
 
 		var clip = BoF3.Render.GlyphClipOffsets[(byte)colour >> 4];
 
-		return RendererHelpers.DrawString(ref x, ref y, x, colour, len, text, 12, 12, 12, clip.X, (sbyte)clip.Y);
+		return RendererHelpers.DrawString(
+			ref drawX, ref drawY,
+			drawX,
+			colour,
+			len,
+			text,
+			(short)Math.Round(12 * scale), (short)Math.Round(12 * scale),
+			(int)Math.Round(12 * scale),
+			clip.X, (sbyte)clip.Y
+		);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static nint DrawStringSmallHook(short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text) {
-		y -= 2;
+		var scale = ConfigManager.Instance.RenderScale;
+		var pos = RendererHelpers.GameToScreen(x, y - 2);
+		var drawX = (int)pos.X;
+		var drawY = (int)pos.Y;
 
-		return RendererHelpers.DrawString(ref x, ref y, x, colour, len, text, 10, 10, 9);
+		return RendererHelpers.DrawString(
+			ref drawX, ref drawY,
+			drawX,
+			colour,
+			len,
+			text,
+			(short)Math.Round(10 * scale), (short)Math.Round(10 * scale),
+			(int)Math.Round(9 * scale)
+		);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawStringLargeHook(short x, short y, BoF3.Render.TextColour colour, BoF3.GameString text) {
-		y--;
+		var scale = ConfigManager.Instance.RenderScale;
+		var pos = RendererHelpers.GameToScreen(x, y - 1);
+		var drawX = (int)pos.X;
+		var drawY = (int)pos.Y;
 
-		RendererHelpers.DrawString(ref x, ref y, x, colour, Int32.MaxValue, text, 16, 16, 12);
+		RendererHelpers.DrawString(
+			ref drawX, ref drawY, drawX, colour, Int32.MaxValue, text,
+			(short)Math.Round(16 * scale), (short)Math.Round(16 * scale), (int)Math.Round(12 * scale)
+		);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -167,9 +201,15 @@ static class Render {
 		buffer[length] = 0;
 
 		BoF3.GameString text = new(buffer);
-		y -= 2;
+		var scale = ConfigManager.Instance.RenderScale;
+		var pos = RendererHelpers.GameToScreen(x, y - 2);
+		var drawX = (int)pos.X;
+		var drawY = (int)pos.Y;
 
-		RendererHelpers.DrawString(ref x, ref y, x, colour, length, text, 8, 8, 9);
+		RendererHelpers.DrawString(
+			ref drawX, ref drawY, drawX, colour, length, text,
+			(short)Math.Round(8 * scale), (short)Math.Round(8 * scale), (int)Math.Round(9 * scale)
+		);
 	}
 
 

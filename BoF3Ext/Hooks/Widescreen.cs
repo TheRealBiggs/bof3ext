@@ -20,12 +20,15 @@ static class Widescreen {
 		while (text.GameString.Pointer[0] == ' ')
 			text = new(new(text.GameString.Pointer + 1), text.Length - 1, text.ByteCount - 1);
 
-		RendererHelpers.DrawStringNormalCentered((short)(x + 64), (short)(y + 3), 0, 0xFF, text.GameString);
+		var pos = RendererHelpers.GameToScreen(x + 64, y + 10);
+
+		RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 0xFF, text.GameString
+		);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe nint DrawTitleDemoTextureFrameHook(short x, short y, byte frameIndex, byte drawIndex, byte translucent) {
-		if (frameIndex == 10)		// 10 = Demo logo
+		if (frameIndex == 10)	// 10 = Demo logo
 			x += (short)ConfigManager.Instance.HalfRenderWidthDiff;
 
 		return BoF3.Render.OriginalDrawTitleDemoTextureFrame(x, y, frameIndex, drawIndex, translucent);
@@ -121,12 +124,12 @@ static class Widescreen {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawSelectedFrameOutlineHook(short x, short y, ushort width, ushort height, int pulse, int colour) {
-		ref var window = ref BoF3.Gui.CurrentWindow;
+		ref var win = ref BoF3.Gui.CurrentWindow;
 
-		if (!Unsafe.IsNullRef(ref window) && window.Type == 6 && window.State == 11) {
-			var col = window.StateParamsU8[3] & 1;
-			var panelX = Gui.GetSlidingWindowX(window.X, 150 + 75 * col, 320 + 75 * col);
-			x += (short)(panelX - window.X);
+		if (!Unsafe.IsNullRef(ref win) && win.Type == 6 && win.State == 11) {
+			var col = win.StateParamsU8[3] & 1;
+			var panelX = Gui.GetSlidingWindowX(win.X, 150 + 75 * col, 320 + 75 * col);
+			x += (short)(panelX - win.X);
 		}
 
 		// TODO: Replace the hooked function entirely to use quads instead of lines
@@ -166,14 +169,14 @@ static class Widescreen {
 
 
 	static unsafe void DrawTapestrySection(int section, short scroll, byte fade) {
-		var texturePageX = 320 + section * 128;
-		var tpage = PsyQ.PsyQ.GetTPage(1, 0, texturePageX, 0);
+		var tpageX = 320 + section * 128;
+		var tpage = PsyQ.PsyQ.GetTPage(1, 0, tpageX, 0);
 
 		RendererHelpers.SetMode(2, false, false, tpage);
 
 		var x = (short)(320 - scroll + 255 * section);
-		var textureIndex = (byte)(11 + section);
-		var pPrim = BoF3.Render.DrawTitleDemoTextureFrame(x, 24, textureIndex, 2, 0);
+		var index = (byte)(11 + section);
+		var pPrim = BoF3.Render.DrawTitleDemoTextureFrame(x, 24, index, 2, 0);
 
 		ref var prim = ref Unsafe.AsRef<PsyQ.SPRT>((void*)pPrim);
 		prim.Colour1 = new(fade, fade, fade);

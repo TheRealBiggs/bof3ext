@@ -31,7 +31,7 @@ public static partial class Text {
 	public static partial byte GetStringLength(GameString text);
 
 	[GameFunction(0x591680, hookable: true)]
-	public static partial GameString GetItemName(byte type, byte index);
+	public static partial GameString GetItemName(Item.ItemType type, byte index);
 
 	[GameFunction(0x591940, hookable: true)]
 	public static partial void LoadTextParameter(byte index, byte length, GameString text);

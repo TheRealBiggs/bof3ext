@@ -322,8 +322,14 @@ static class RendererHelpers {
 		DrawRepeating(new(112, 160, 8, 8), x + 8, y + 8, 8 * columns - 16, 8 * rows - 16, 0, 0, tpage, colour, palette);
 	}
 
+	public static Maths.Vec2s GameToScreen(int x, int y) {
+		var scale = ConfigManager.Instance.RenderScale;
+
+		return new((short)Math.Round(x * scale), (short)Math.Round(y * scale));
+	}
+
 	public static unsafe nint DrawString(
-		ref short x, ref short y, short startX,
+		ref int x, ref int y, int startX,
 		BoF3.Render.TextColour colour, int len, BoF3.GameString text,
 		short glyphWidth, short glyphHeight, int lineHeight,
 		short clipTop = 0, sbyte clipBottom = 0
@@ -334,9 +340,9 @@ static class RendererHelpers {
 			p = (byte*)Unsafe.ReadUnaligned<nuint>(p + 4);
 
 		var prevColour = (BoF3.Render.TextColour)0;
-		var advance = (int)Math.Round(
-			GlyphManager.Instance.ScaledGlyphAdvance * glyphWidth / 12.0
-		);
+		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance * glyphWidth / 12.0f);
+		var top = (int)Math.Round(clipTop * glyphHeight / 12.0f);
+		var bottom = (int)Math.Round(clipBottom * glyphHeight / 12.0f);
 
 		for (; *p != 0 && len != 0; --len) {
 			ushort charCode = *p++;
@@ -345,7 +351,7 @@ static class RendererHelpers {
 				case 1:
 				case '\n': {
 					x = startX;
-					y = (short)(y + lineHeight);
+					y += lineHeight;
 
 					continue;
 				}
@@ -404,16 +410,16 @@ static class RendererHelpers {
 					prim.CharCode = btnGlyph;
 
 					BoF3.Render.DrawGlyph(
-						x,
-						y,
+						(short)x,
+						(short)(y + top - clipTop),
 						glyphWidth,
-						(short)(glyphHeight - clipBottom),
+						(short)(glyphHeight - bottom),
 						clipTop,
 						clipBottom,
 						(ushort)(((byte)btnColour & 0xF) | 0x7800)
 					);
 
-					x = (short)(x + advance);
+					x += advance;
 
 					continue;
 				}
@@ -423,58 +429,100 @@ static class RendererHelpers {
 				charCode = (ushort)(((charCode & 0x7F) << 8) | *p++);
 
 			if (charCode == '‡') {
-				x += 4;
-				DrawTextureFrame(Renderer.Instance.ExTextureId, new(0, 0, 1, 1), x, y, 12, 12);
+				var renderScale = ConfigManager.Instance.RenderScale;
+				x += (int)Math.Round(4 * renderScale);
+
+				DrawTextureFrame(
+					Renderer.Instance.ExTextureId, new(0, 0, 1, 1),
+					(int)Math.Round(x / renderScale),
+					(int)Math.Round(y / renderScale),
+					12, 12
+				);
 			} else if (charCode != ' ') {
 				ref var prim = ref GetPrim<PsyQ.PC_GLYPH>();
 				prim.CharCode = charCode;
 
 				BoF3.Render.DrawGlyph(
-					x,
-					y,
+					(short)x,
+					(short)(y + top - clipTop),
 					glyphWidth,
-					(short)(glyphHeight - clipBottom),
+					(short)(glyphHeight - bottom),
 					clipTop,
 					clipBottom,
 					(ushort)(((byte)colour & 0xF) | 0x7800)
 				);
 			}
 
-			x = (short)(x + advance);
+			x += advance;
 		}
 
 		return (nint)(p + 1);
 	}
 
 	public static void DrawString(
-		short x, short y, BoF3.Render.TextColour colour, int len, BoF3.GameString text, short glyphWidth, short glyphHeight
+		int x, int y, BoF3.Render.TextColour colour, int len, BoF3.GameString text,
+		int glyphWidth, int glyphHeight,
+		int lineHeight = 0,
+		int clipTop = 0, int clipBottom = 0
 	) {
-		DrawString(ref x, ref y, x, colour, len, text, glyphWidth, glyphHeight, 0);
+		DrawString(
+			ref x, ref y,
+			x,
+			colour,
+			len,
+			text,
+			(short)glyphWidth, (short)glyphHeight,
+			lineHeight,
+			(short)clipTop, (sbyte)clipBottom
+		);
 	}
 
 	public static nint DrawStringNormalCentered(
-		short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text
+		int x, int y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text,
+		bool horizontal = true, bool vertical = true
 	) {
-		var length = Math.Min(len, BoF3.Text.GetStringLength(text));
-		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance);
+		var glyphSize = (short)Math.Round(12 * ConfigManager.Instance.RenderScale);
+		var glyphMgr = GlyphManager.Instance;
 
-		x -= (short)Math.Round(length * advance / 2.0);
+		if (horizontal) {
+			var length = Math.Min(len, BoF3.Text.GetStringLength(text));
+			var advance = (int)Math.Round(glyphMgr.ScaledGlyphAdvance * glyphSize / 12.0f);
 
-		return BoF3.Render.DrawStringNormal(x, y, colour, len, text);
+			x -= length * advance / 2;
+		}
+
+		if (vertical)
+			y -= (int)Math.Round((glyphMgr.ScaledGlyphBaseline - glyphMgr.ScaledCapHeight / 2) * glyphSize / 12.0f);
+
+		var clip = BoF3.Render.GlyphClipOffsets[(byte)colour >> 4];
+
+		return DrawString(
+			ref x, ref y, x, colour, len, text, glyphSize, glyphSize, glyphSize, clip.X, (sbyte)clip.Y
+		);
 	}
 
 	public static nint DrawStringSmallCentered(
-		short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text
+		int x, int y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text,
+		bool horizontal = true, bool vertical = true
 	) {
-		var length = Math.Min(len, BoF3.Text.GetStringLength(text));
-		var advance = (int)Math.Round(GlyphManager.Instance.ScaledGlyphAdvance * 10 / 12.0);
+		var scale = ConfigManager.Instance.RenderScale;
+		var glyphSize = (short)Math.Round(10 * scale);
+		var glyphMgr = GlyphManager.Instance;
 
-		x -= (short)Math.Round(length * advance / 2.0);
+		if (horizontal) {
+			var length = Math.Min(len, BoF3.Text.GetStringLength(text));
+			var advance = (int)Math.Round(glyphMgr.ScaledGlyphAdvance * glyphSize / 12.0f);
 
-		return BoF3.Render.DrawStringSmall(x, y, colour, len, text);
+			x -= length * advance / 2;
+		}
+
+		if (vertical)
+			y -= (int)Math.Round((glyphMgr.ScaledGlyphBaseline - glyphMgr.ScaledCapHeight / 2) * glyphSize / 12.0f);
+
+		return DrawString(ref x, ref y, x, colour, len, text, glyphSize, glyphSize, (int)Math.Round(9 * scale));
 	}
 
-	public static (char glyph, BoF3.Render.TextColour colour)GetButton(BoF3.Input.Buttons button)
+	public static (char glyph, BoF3.Render.TextColour colour) GetButton(BoF3.Input.Buttons button)
 		=> button switch {
 			BoF3.Input.Buttons.Circle => ('◯', BoF3.Render.TextColour.LightRed),
 			BoF3.Input.Buttons.Cross => ('☓', BoF3.Render.TextColour.PeriwinkleBlue),

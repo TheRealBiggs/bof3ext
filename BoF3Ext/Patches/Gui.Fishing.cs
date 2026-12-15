@@ -26,6 +26,11 @@ static partial class Gui {
 				prim.CharCode = charCode;
 
 				BoF3.Render.DrawGlyph(x, (short)(y + 1), 12, 12, 0, 0, (ushort)(((byte)colour & 0xF) | 0x7800));
+
+				prim.Vert1 = RendererHelpers.GameToScreen(prim.Vert1.X, prim.Vert1.Y);
+				prim.Vert2 = RendererHelpers.GameToScreen(prim.Vert2.X, prim.Vert2.Y);
+				prim.Vert3 = RendererHelpers.GameToScreen(prim.Vert3.X, prim.Vert3.Y);
+				prim.Vert4 = RendererHelpers.GameToScreen(prim.Vert4.X, prim.Vert4.Y);
 			}
 
 			x += 8;

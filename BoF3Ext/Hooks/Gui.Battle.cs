@@ -27,8 +27,11 @@ static partial class Gui {
 		TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.BattleCommand, index, out var text);
 		var len = text.Length;
 
+		var pos = RendererHelpers.GameToScreen(x + 27, y + 9);
+
 		RendererHelpers.DrawStringNormalCentered(
-			(short)(x + 27), (short)(y + 2),
+			pos.X,
+			pos.Y,
 			0,
 			(byte)len,
 			text.GameString
@@ -37,33 +40,33 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawBattleEnemyTargetPanelHook(short x, short y, byte enemyIndex) {
-		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
-		var colourValue = BoF3.Dat.Palettes.Rows[1].Colours[paletteIdx * 32 + 20];
+		var winColourIdx = BoF3.World.PersistentStateData.WindowColour;
+		var colour = BoF3.Dat.Palettes.Rows[1].Colours[winColourIdx * 32 + 20];
 
-		Maths.Vec3b colour = new(
-			(byte)(8 * (colourValue & 0x1F)),
-			(byte)(8 * ((colourValue >> 5) & 0x1F)),
-			(byte)(8 * ((colourValue >> 10) & 0x1F))
+		Maths.Vec3b c = new(
+			(byte)(8 * (colour & 0x1F)),
+			(byte)(8 * ((colour >> 5) & 0x1F)),
+			(byte)(8 * ((colour >> 10) & 0x1F))
 		);
 
 		// Shadow
 		RendererHelpers.SetDrawEnv(0, 0, 960, 0);
-		RendererHelpers.Draw_TILE(x + 4, y + 8, 74, 18, colour, true);
+		RendererHelpers.Draw_TILE(x + 4, y + 8, 74, 18, c, true);
 
 		RendererHelpers.Draw_POLY_F4(
 			new(x + 6, y + 6), new(x + 76, y + 6),
 			new(x + 4, y + 8), new(x + 78, y + 8),
-			colour, true
+			c, true
 		);
 
 		RendererHelpers.Draw_POLY_F4(
 			new(x + 4, y + 26), new(x + 78, y + 26),
 			new(x + 6, y + 28), new(x + 76, y + 28),
-			colour, true
+			c, true
 		);
 
 		// Panel
-		RendererHelpers.DrawBorderedPanel(x, y, 74, 22, colour, false);
+		RendererHelpers.DrawBorderedPanel(x, y, 74, 22, c, false);
 
 		enemyIndex -= 3;
 
@@ -117,7 +120,7 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe void DrawBattleActionTextPanelHook() {
+	static void DrawBattleActionTextPanelHook() {
 		ref var win = ref BoF3.Gui.CurrentWindow;
 		ref var data = ref BoF3.Gui.BattleTextPanelDatas[win.StateParamsU8[2]];
 
@@ -133,8 +136,11 @@ static partial class Gui {
 			BoF3.World.PersistentStateData.WindowColour
 		);
 
+		var pos = RendererHelpers.GameToScreen(x + 35, y + 9);
+
 		RendererHelpers.DrawStringNormalCentered(
-			(short)(x + 35), (short)(y + 2),
+			pos.X,
+			pos.Y,
 			(BoF3.Render.TextColour)data.PaletteIndex,
 			255,
 			data.Text
@@ -190,22 +196,20 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawBattleInventoryTabsHook(short x, short y, sbyte selectedTabIndex) {
+		var winColourIdx = BoF3.World.PersistentStateData.WindowColour;
+
+		BoF3.Gui.DrawWindowBackground(x, y, 45, 20, 0, winColourIdx);
+
+		var c = selectedTabIndex == -1 || selectedTabIndex == 0
+			? BoF3.Render.TextColour.White
+			: BoF3.Render.TextColour.StoneGrey;
+
 		var textMgr = TextManager.Instance;
-		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
+		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Use, out var txtUse);
 
-		BoF3.Gui.DrawWindowBackground(x, y, 45, 20, 0, paletteIdx);
+		var pos = RendererHelpers.GameToScreen(x + 22, y + 10);
 
-		var textColour = selectedTabIndex == -1 || selectedTabIndex == 0 ? 0u : 7u;
-
-		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Use, out var useText);
-
-		RendererHelpers.DrawStringNormalCentered(
-			(short)(x + 22),
-			(short)(y + 3),
-			(BoF3.Render.TextColour)textColour,
-			16,
-			useText.GameString
-		);
+		RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, c, 16, txtUse.GameString);
 
 		var parts = selectedTabIndex == 0
 			? BoF3.Gui.SelectedBattleInventoryTabUiParts
@@ -213,19 +217,17 @@ static partial class Gui {
 
 		BoF3.Gui.DrawUiParts(x, y, (nint)Unsafe.AsPointer(ref parts[0]), 1);
 
-		BoF3.Gui.DrawWindowBackground((short)(x + 48), y, 45, 20, 0, paletteIdx);
+		BoF3.Gui.DrawWindowBackground((short)(x + 48), y, 45, 20, 0, winColourIdx);
 
-		textColour = selectedTabIndex == -1 || selectedTabIndex == 1 ? 0u : 7u;
+		c = selectedTabIndex == -1 || selectedTabIndex == 1
+			? BoF3.Render.TextColour.White
+			: BoF3.Render.TextColour.StoneGrey;
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Equip, out var equipText);
+		textMgr.TryGetGuiText(TextManager.GuiTextType.MenuTab, TextManager.MenuTabTextIndex.Equip, out var txtEquip);
 
-		RendererHelpers.DrawStringNormalCentered(
-			(short)(x + 70),
-			(short)(y + 3),
-			(BoF3.Render.TextColour)textColour,
-			16,
-			equipText.GameString
-		);
+		pos = RendererHelpers.GameToScreen(x + 70, y + 10);
+
+		RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, c, 16, txtEquip.GameString);
 
 		parts = selectedTabIndex == 1
 			? BoF3.Gui.SelectedBattleInventoryTabUiParts

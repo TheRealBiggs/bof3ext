@@ -104,10 +104,10 @@ static class Text {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static unsafe BoF3.GameString GetItemNameHook(byte type, byte index) {
+	static unsafe BoF3.GameString GetItemNameHook(BoF3.Item.ItemType type, byte index) {
 		var textMgr = TextManager.Instance;
 
-		if (textMgr.TryGetItemName((BoF3.Item.ItemType)type, index, out var name))
+		if (textMgr.TryGetItemName(type, index, out var name))
 			return name.GameString;
 
 		return BoF3.Text.OriginalGetItemName(type, index);

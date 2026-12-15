@@ -2,6 +2,8 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
+using static BoF3Ext.TextManager;
+
 namespace BoF3Ext.Hooks;
 
 
@@ -17,7 +19,10 @@ static partial class Gui {
 		BoF3.Gui.DrawBorderedTextPanel_1(20, 16, 280, 19, data.WindowColour);
 
 		var text = BoF3.Text.GetText((ushort)(BoF3.Gui.ConfigMenuSelectedId + 188));
-		BoF3.Render.DrawStringNormal(28, 19, 0, 0xFF, text);
+		var pos = RendererHelpers.GameToScreen(28, 16);
+		pos.Y += (short)Math.Round(19 * ConfigManager.Instance.RenderScale / 2);
+
+		RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 0xFF, text, horizontal: false);
 
 		BoF3.Gui.DrawConfigMenu(28, 64);
 		BoF3.Gui.DrawConfigMenuTabs(BoF3.Gui.ConfigMenuSelectedId, 112, 38);
@@ -158,29 +163,26 @@ static partial class Gui {
 			BoF3.World.PersistentStateData.WindowColour
 		);
 
-		TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.ConfigCategory, index, out var text);
+		TextManager.Instance.TryGetGuiText(GuiTextType.ConfigCategory, index, out var text);
+
+		var pos = RendererHelpers.GameToScreen(x + 74, y);
+		pos.Y += (short)Math.Round(5.5f * ConfigManager.Instance.RenderScale);
 
 		if (rowExpand == 3) {
-			RendererHelpers.DrawStringNormalCentered(
-				(short)(x + 56), (short)(y - 1),
-				0,
-				(byte)text.Length,
-				text.GameString
-			);
+			RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, (byte)text.Length, text.GameString);
 
 			if (BoF3.Gui.MenuSubState != 1)
 				BoF3.Gui.OriginalDrawCursor((short)(x + 4), y);
 		} else
-			RendererHelpers.DrawStringSmallCentered((short)(x + 56), (short)(y + 3), 0, (byte)text.Length, text.GameString);
+			RendererHelpers.DrawStringSmallCentered(pos.X, pos.Y, 0, (byte)text.Length, text.GameString);
 
-		RendererHelpers.Draw_TILE(x + 116, y - rowExpand + 2, 1, 2 * rowExpand + 7, new(128, 128, 128), false);
+		RendererHelpers.Draw_TILE(x + 148, y - rowExpand + 2, 1, 2 * rowExpand + 7, new(128, 128, 128), false);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawConfigValuesHook(short x, short y, byte index, byte selectedIndex, int rowExpand) {
 		ReadOnlySpan<byte> START_INDICES = [0, 4, 8, 12, 14, 16];
 		ReadOnlySpan<byte> COUNTS = [4, 4, 4, 2, 2, 0];
-
 
 		var startIndex = START_INDICES[index];
 		var count = COUNTS[index];
@@ -189,44 +191,46 @@ static partial class Gui {
 			return;
 
 		var textMgr = TextManager.Instance;
+		textMgr.TryGetGuiText(GuiTextType.ConfigValue, (uint)(startIndex + selectedIndex), out var text);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.ConfigValue, (uint)(startIndex + selectedIndex), out var text);
-
-		var _x = x + 116 + 66;
+		var scale = ConfigManager.Instance.RenderScale;
+		var pos = RendererHelpers.GameToScreen(x + 148 + 50, y);
+		pos.Y = (short)Math.Round((y + 5.5f) * scale);
 
 		if (rowExpand == 3) {
 			RendererHelpers.DrawStringNormalCentered(
-				(short)_x, (short)(y - 1),
+				pos.X, pos.Y,
 				BoF3.Render.TextColour.LightRed,
 				(byte)text.Length,
 				text.GameString
 			);
 
-			var colour = selectedIndex > 0 ? BoF3.Render.TextColour.White : BoF3.Render.TextColour.StoneGrey;
+			var c = selectedIndex > 0 ? BoF3.Render.TextColour.White : BoF3.Render.TextColour.StoneGrey;
 
-			Span<ushort> c = stackalloc ushort[1];
-			c[0] = TextManager.EncodeCharacter('‹');
+			Span<ushort> arrow = stackalloc ushort[1];
+			arrow[0] = TextManager.EncodeCharacter('‹');
+			var arrowOffset = (int)Math.Round(42 * scale);
 
 			RendererHelpers.DrawStringNormalCentered(
-				(short)(_x - 50), (short)(y - 1),
-				colour,
+				pos.X - arrowOffset, pos.Y,
+				c,
 				1,
-				new((byte*)Unsafe.AsPointer(ref c[0]))
+				new((byte*)Unsafe.AsPointer(ref arrow[0]))
 			);
 
-			colour = selectedIndex < count - 1 ? BoF3.Render.TextColour.White : BoF3.Render.TextColour.StoneGrey;
+			c = selectedIndex < count - 1 ? BoF3.Render.TextColour.White : BoF3.Render.TextColour.StoneGrey;
 
-			c[0] = TextManager.EncodeCharacter('›');
+			arrow[0] = TextManager.EncodeCharacter('›');
 
 			RendererHelpers.DrawStringNormalCentered(
-				(short)(_x + 50), (short)(y - 1),
-				colour,
+				pos.X + arrowOffset, pos.Y,
+				c,
 				1,
-				new((byte*)Unsafe.AsPointer(ref c[0]))
+				new((byte*)Unsafe.AsPointer(ref arrow[0]))
 			);
 		} else {
 			RendererHelpers.DrawStringSmallCentered(
-				(short)_x, (short)(y + 3),
+				pos.X, pos.Y,
 				BoF3.Render.TextColour.White,
 				(byte)text.Length,
 				text.GameString
@@ -268,7 +272,7 @@ static partial class Gui {
 			15 + CONFIG_CONTROLLER_TEXT_WIDTH_ADJ / 8, 15
 		);
 
-		var paletteIdx = BoF3.World.PersistentStateData.WindowColour;
+		var winColourIdx = BoF3.World.PersistentStateData.WindowColour;
 
 		var rowX = x + 5;
 		var bindingX = x + 88;
@@ -282,15 +286,17 @@ static partial class Gui {
 				(short)(rowX - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ), rowY,
 				104 + CONFIG_CONTROLLER_TEXT_WIDTH_ADJ, 16,
 				0,
-				paletteIdx
+				winColourIdx
 			);
 
-			textMgr.TryGetGuiText(TextManager.GuiTextType.ConfigAction, (uint)i, out var text);
+			textMgr.TryGetGuiText(GuiTextType.ConfigAction, (uint)i, out var text);
 
 			var textX = (short)(rowX + 32 - CONFIG_CONTROLLER_TEXT_WIDTH_ADJ / 2 - 1);
 			var textY = (short)(rowY + 1);
 
-			RendererHelpers.DrawStringNormalCentered(textX, textY, 0, 0xFF, text.GameString);
+			var pos = RendererHelpers.GameToScreen(textX, rowY + 8);
+
+			RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 0xFF, text.GameString);
 
 			Maths.Vec3b colour = new(128, 128, 128);
 
@@ -303,8 +309,8 @@ static partial class Gui {
 				if ((int)(button & BUTTONS[j]) == 0)
 					continue;
 
-				ref var keyTextArray = ref BoF3.Text.ConfigControllerKeyTexts[5 - j];
-				BoF3.GameString keyText = new((byte*)Unsafe.AsPointer(ref keyTextArray[0]));
+				ref var keyTexts = ref BoF3.Text.ConfigControllerKeyTexts[5 - j];
+				BoF3.GameString keyText = new((byte*)Unsafe.AsPointer(ref keyTexts[0]));
 
 				var btnText = BoF3.Text.ConfigControllerButtonTexts[j];
 

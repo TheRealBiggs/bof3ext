@@ -3,6 +3,8 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Unicode;
 
+using static BoF3Ext.TextManager;
+
 namespace BoF3Ext.Hooks;
 
 
@@ -17,14 +19,16 @@ static partial class Gui {
 
 			BoF3.Gui.DrawFishingMenuTabFrame(tabX, y, selected);
 
-			if (!textMgr.TryGetGuiText(TextManager.GuiTextType.Fishing, i + 17, out var text))
+			if (!textMgr.TryGetGuiText(GuiTextType.Fishing, i + 17, out var text))
 				continue;
 
-			var colour = selectedTabs == 0 || selected != 0
+			var c = selectedTabs == 0 || selected != 0
 				? BoF3.Render.TextColour.White
 				: BoF3.Render.TextColour.StoneGrey;
 
-			RendererHelpers.DrawStringNormalCentered((short)(tabX + 22), (short)(y + 4), colour, 255, text.GameString);
+			var pos = RendererHelpers.GameToScreen(tabX + 22, y + 11);
+
+			RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, c, 255, text.GameString);
 		}
 	}
 
@@ -70,8 +74,11 @@ static partial class Gui {
 
 		var textMgr = TextManager.Instance;
 
-		if (textMgr.TryGetGuiText(TextManager.GuiTextType.Fishing, TextManager.FishingTextIndex.Rod, out var title))
-			RendererHelpers.DrawStringNormalCentered((short)(x + 68), (short)(y + 7), 0, 255, title.GameString);
+		if (textMgr.TryGetGuiText(GuiTextType.Fishing, FishingTextIndex.Rod, out var title)) {
+			var pos = RendererHelpers.GameToScreen(x + 68, y + 14);
+
+			RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 255, title.GameString);
+		}
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -149,8 +156,11 @@ static partial class Gui {
 
 		var textMgr = TextManager.Instance;
 
-		if (textMgr.TryGetGuiText(TextManager.GuiTextType.Fishing, TextManager.FishingTextIndex.Lure, out var title))
-			RendererHelpers.DrawStringNormalCentered((short)(x + 68), (short)(y + 7), 0, 255, title.GameString);
+		if (textMgr.TryGetGuiText(GuiTextType.Fishing, FishingTextIndex.Lure, out var title)) {
+			var pos = RendererHelpers.GameToScreen(x + 68, y + 14);
+
+			RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 255, title.GameString);
+		}
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -159,36 +169,51 @@ static partial class Gui {
 
 		var textMgr = TextManager.Instance;
 
-		if (textMgr.TryGetGuiText(TextManager.GuiTextType.Fishing, TextManager.FishingTextIndex.Equip, out var equipTitle))
-			RendererHelpers.DrawStringNormalCentered((short)(x + 68), (short)(y + 7), 0, 255, equipTitle.GameString);
+		if (textMgr.TryGetGuiText(GuiTextType.Fishing, FishingTextIndex.Equip, out var txtEquip)) {
+			var position = RendererHelpers.GameToScreen(x + 68, y + 14);
+
+			RendererHelpers.DrawStringNormalCentered(
+				position.X,
+				position.Y,
+				0,
+				255,
+				txtEquip.GameString
+			);
+		}
 
 		ref var menu = ref BoF3.Gui.CurrentFishingEquipmentMenu;
 		ref var state = ref BoF3.World.PersistentStateData;
 
 		for (var i = 0; i < 2; i++) {
 			var id = i == 0 ? state.EquippedRod : state.EquippedLure;
+			var text = BoF3.Text.GetItemName(BoF3.Item.ItemType.Accessory, id);
 			var iconY = (short)(y + 28 + 16 * i);
 			var textY = (short)(y + 26 + 16 * i);
 			var selected = (menu.Flags & 0x80) == 0 && (menu.Flags & 1) == i;
 
 			if (selected) {
 				BoF3.Gui.DrawEquipmentIcon((short)(x + 16), iconY, id, BoF3.Item.ItemType.Accessory, true);
-				DrawEquipmentName((short)(x + 28), textY, id, BoF3.Render.TextColour.StoneGrey);
+				BoF3.Render.DrawStringNormal(
+					(short)(x + 28), textY, BoF3.Render.TextColour.StoneGrey, 255, text
+				);
 
 				iconY -= 2;
 				textY -= 2;
 			}
 
 			BoF3.Gui.DrawEquipmentIcon((short)(x + 16), iconY, id, BoF3.Item.ItemType.Accessory, false);
-			DrawEquipmentName(
+			BoF3.Render.DrawStringNormal(
 				(short)(x + 28), textY,
-				id,
-				selected ? (BoF3.Render.TextColour)(menu.Flags & 2) : BoF3.Render.TextColour.White
+				selected ? (BoF3.Render.TextColour)(menu.Flags & 2) : BoF3.Render.TextColour.White,
+				255, text
 			);
 		}
 
-		if (textMgr.TryGetGuiText(TextManager.GuiTextType.Fishing, TextManager.FishingTextIndex.Guide, out var guideTitle))
-			RendererHelpers.DrawStringNormalCentered((short)(x + 68), (short)(y + 71), 0, 255, guideTitle.GameString);
+		if (textMgr.TryGetGuiText(GuiTextType.Fishing, FishingTextIndex.Guide, out var txtGuide)) {
+			var pos = RendererHelpers.GameToScreen(x + 68, y + 78);
+
+			RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 255, txtGuide.GameString);
+		}
 
 		if (menu.GuideTextIndex != UInt16.MaxValue) {
 			var offsets = (ushort*)0x803580;
@@ -199,17 +224,18 @@ static partial class Gui {
 	}
 
 
-	static void DrawEquipmentName(short x, short y, byte id, BoF3.Render.TextColour colour) {
-		var text = BoF3.Text.GetItemName((byte)BoF3.Item.ItemType.Accessory, id);
-
-		BoF3.Render.DrawStringNormal(x, y, colour, 255, text);
-	}
-
 	static unsafe void DrawListItem(short x, short y, byte id, byte count, bool selected) {
-		if (selected)
-			DrawEquipmentName(x, y, id, BoF3.Render.TextColour.StoneGrey);
+		var text = BoF3.Text.GetItemName(BoF3.Item.ItemType.Accessory, id);
 
-		DrawEquipmentName(x, (short)(y - (selected ? 2 : 0)), id, BoF3.Render.TextColour.White);
+		var textY = y;
+
+		if (selected) {
+			BoF3.Render.DrawStringNormal(x, textY, BoF3.Render.TextColour.StoneGrey, 255, text);
+
+			textY -= 2;
+		}
+
+		BoF3.Render.DrawStringNormal(x, textY, BoF3.Render.TextColour.White, 255, text);
 
 		if (count <= 1)
 			return;
@@ -225,7 +251,7 @@ static partial class Gui {
 		if (selected)
 			BoF3.Render.DrawStringNumFont((short)(x + 99), (short)(y + 4), BoF3.Render.TextColour.StoneGrey, number);
 
-		BoF3.Render.DrawStringNumFont((short)(x + 99), (short)(y + (selected ? 2 : 4)), 0, number);
+		BoF3.Render.DrawStringNumFont((short)(x + 99), (short)(textY + 4), 0, number);
 	}
 
 

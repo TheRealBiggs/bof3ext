@@ -19,6 +19,8 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 
 	public uint TextureId => atlasTexId;
 	public float ScaledGlyphAdvance => glyphAdvance / 64f / FONT_SCALE;
+	public float ScaledCapHeight => capHeight / 64f / FONT_SCALE;
+	public float ScaledGlyphBaseline => (FONT_SIZE + 2 + SDF_SPREAD) / FONT_SCALE - 2;
 
 
 	GL? gl;
@@ -27,6 +29,7 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 	uint atlasTexId;
 	readonly Dictionary<ushort, Maths.Vec4f> glyphMap = [];
 	uint glyphAdvance;
+	int capHeight;
 	Maths.Vec4f zero = new();
 
 
@@ -66,6 +69,13 @@ unsafe class GlyphManager : Singleton<GlyphManager>, IDisposable {
 			FreeType.LOAD_NO_BITMAP | FreeType.LOAD_NO_HINTING
 		);
 		glyphAdvance = (uint)face->Glyph->Advance.X;
+
+		FreeType.FT_Load_Glyph(
+			face,
+			FreeType.FT_Get_Char_Index(face, 'H'),
+			FreeType.LOAD_NO_BITMAP | FreeType.LOAD_NO_HINTING
+		);
+		capHeight = face->Glyph->Metrics.Height;
 
 		return true;
 	}

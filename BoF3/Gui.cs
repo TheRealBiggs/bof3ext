@@ -49,6 +49,9 @@ public static partial class Gui {
 	[GameFunction(0x497B30, hookable: true)]
 	public static partial void AdvanceDialogueText();
 
+	[GameFunction(0x4987E0, hookable: true)]
+	public static partial void DrawDialogueEffectGlyph(byte colour, GameString text);
+
 	[GameFunction(0x498D20, hookable: true)]
 	public static partial void DrawDialoguePageIndicator(short x, short y);
 

@@ -4,6 +4,8 @@ using System.Runtime.InteropServices;
 
 using unsafe DrawCenteredTextSig = delegate* unmanaged[Cdecl]<short, short, uint, byte, BoF3.GameString, nint>;
 using unsafe DrawConfigBackgroundWindowSig = delegate* unmanaged[Cdecl]<short, short, byte, byte, void>;
+using unsafe DrawConfigDescriptionSig =
+	delegate* unmanaged[Cdecl]<short, short, BoF3.Render.TextColour, byte, BoF3.GameString, nint>;
 using unsafe DrawFormationNameFixSig = delegate* unmanaged[Cdecl]<short, short, byte, byte, BoF3.GameString, nint>;
 using unsafe RefreshSaveEntriesFixSig = delegate* unmanaged[Cdecl]<void>;
 
@@ -16,27 +18,39 @@ static partial class Gui {
 		=> RendererHelpers.DrawConfigBackgroundWindow(x, y, columns, rows);
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawFormationNameFix(short x, short y, byte paletteIndex, byte len, BoF3.GameString text) {
+	static nint DrawConfigDescriptionFix(
+		short x, short y, BoF3.Render.TextColour colour, byte len, BoF3.GameString text
+	) {
+		var pos = RendererHelpers.GameToScreen(x, y - 3);
+		pos.Y += (short)Math.Round(19 * ConfigManager.Instance.RenderScale / 2);
+
+		return RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, colour, len, text, horizontal: false);
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static nint DrawFormationNameFix(short x, short y, byte colour, byte len, BoF3.GameString text) {
 		var index = BoF3.Gui.CurrentWindow.StateParamsU8[2];
 
 		if (TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.Formation, index, out var name))
 			text = name.GameString;
 
+		var pos = RendererHelpers.GameToScreen(x + 16, y + 4);
+
 		return RendererHelpers.DrawStringSmallCentered(
-			(short)(x + 16), (short)(y + 1),
-			(BoF3.Render.TextColour)paletteIndex,
+			pos.X, pos.Y,
+			(BoF3.Render.TextColour)colour,
 			len,
 			text
 		);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawCenteredText(short x, short y, uint paletteIndex, byte len, BoF3.GameString text)
-		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, 0);
+	static nint DrawCenteredText(short x, short y, uint colour, byte len, BoF3.GameString text)
+		=> DrawCenteredTextFix(x, y, colour, len, text, 0);
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-	static nint DrawCenteredText_Sub2(short x, short y, uint paletteIndex, byte len, BoF3.GameString text)
-		=> DrawCenteredTextFix(x, y, paletteIndex, len, text, -2);
+	static nint DrawCenteredText_Sub2(short x, short y, uint colour, byte len, BoF3.GameString text)
+		=> DrawCenteredTextFix(x, y, colour, len, text, -2);
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void RefreshSaveEntriesFix() {
@@ -45,12 +59,20 @@ static partial class Gui {
 	}
 
 
-	static nint DrawCenteredTextFix(short x, short y, uint paletteIndex, byte len, BoF3.GameString text, short offset) {
+	static nint DrawCenteredTextFix(short x, short y, uint colour, byte len, BoF3.GameString text, short offset) {
 		var textLen = BoF3.Text.GetStringLength(text);
 
 		x += (short)(textLen * 6 + offset);
 
-		return RendererHelpers.DrawStringNormalCentered(x, y, (BoF3.Render.TextColour)paletteIndex, len, text);
+		var pos = RendererHelpers.GameToScreen(x, y + 7);
+
+		return RendererHelpers.DrawStringNormalCentered(
+			pos.X,
+			pos.Y,
+			(BoF3.Render.TextColour)colour,
+			len,
+			text
+		);
 	}
 
 
@@ -60,6 +82,9 @@ static partial class Gui {
 
 		// Fix missing config background
 		ProtectedMemory.WriteCall(0x461778, (DrawConfigBackgroundWindowSig)(&DrawConfigBackgroundWindow));
+
+		ProtectedMemory.WriteCall(0x460E5B, (DrawConfigDescriptionSig)(&DrawConfigDescriptionFix));
+		ProtectedMemory.WriteCall(0x461428, (DrawConfigDescriptionSig)(&DrawConfigDescriptionFix));
 
 		// Translate formation names
 		ProtectedMemory.WriteCall(0x573FD4, (DrawFormationNameFixSig)(&DrawFormationNameFix));
@@ -84,10 +109,10 @@ static partial class Gui {
 
 		// Fix text centering for unique item count in inventory window
 		var advance = GlyphManager.Instance.ScaledGlyphAdvance;
-		var offset = advance * (10.0f / 12.0f) / 2 * 7; // 7 = strlen("xxx/yyy")
-		offset = (float)Math.Floor(113 - offset);
+		var ofs = advance * (10.0f / 12.0f) / 2 * 7; // 7 = strlen("xxx/yyy")
+		ofs = (float)Math.Floor(113 - ofs);
 
-		ProtectedMemory.Write(0x575CE4, (byte)offset);
+		ProtectedMemory.Write(0x575CE4, (byte)ofs);
 
 		// TODO: Fix text alignment for item count in item info
 

@@ -18,7 +18,7 @@ out vec4 VertColor;
 out vec2 TexCoord;
 
 void main() {
-	gl_Position = proj * vec4((pos.x + offsetX) * scaleX, pos.y * scaleY, pos.z, 1.0);
+	gl_Position = proj * vec4(pos.x + offsetX * scaleX, pos.y, pos.z, 1.0);
 	VertColor = color;
 	TexCoord = vec2(uv.x, uv.y);
 }

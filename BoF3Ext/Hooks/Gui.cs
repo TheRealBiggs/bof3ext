@@ -2,6 +2,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
+using static BoF3Ext.TextManager;
+
 namespace BoF3Ext.Hooks;
 
 
@@ -21,15 +23,18 @@ static partial class Gui {
 		var tileY = (short)(BoF3.Terrain.CameraY >> 16);
 		var tileType = BoF3.Terrain.GetTerrainCellType(tileX, tileY);
 		var encounter = (BoF3.World.FieldControlFlags & 0x1000) != 0;
+
 		var enterDisabled = tileType is not (0xA0 or 0xA1 or 0xAE) && !encounter;
 		var guideDisabled = tileType is not (0xA0 or 0xA1);
 		var campDisabled = BoF3.Terrain.IsCampingBlocked(tileX, tileY)
 			|| encounter
 			|| (BoF3.World.PersistentStateData.CurrentPLIndex & 0x7F) == 12
 			|| (BoF3.World.FieldStateFlags & 0x4000) != 0;
+
 		var mappings = BoF3.Input.CurrentButtonMappings;
 
-		static unsafe void DrawAction(bool disabled, BoF3.Input.Buttons btn, TextManager.CompassTextIndex textId, int x, int y) {
+
+		static unsafe void DrawAction(bool disabled, BoF3.Input.Buttons btn, CompassTextIndex textId, int x, int y) {
 			btn &= ~(BoF3.Input.Buttons.L2 | BoF3.Input.Buttons.R2);
 			var (glyphChar, colour) = RendererHelpers.GetButton(btn);
 			var glyph = TextManager.EncodeCharacter(glyphChar);
@@ -37,36 +42,42 @@ static partial class Gui {
 			ushort * glyphBuf = stackalloc ushort[1];
 			glyphBuf[0] = glyph;
 
+			var pos = RendererHelpers.GameToScreen(x, y);
+
 			RendererHelpers.DrawString(
-				(short)x,
-				(short)y,
+				pos.X,
+				pos.Y,
 				disabled ? BoF3.Render.TextColour.StoneGrey : colour,
 				1,
 				new((byte*)glyphBuf),
-				9,
-				9
+				(short)Math.Round(9 * ConfigManager.Instance.RenderScale),
+				(short)Math.Round(9 * ConfigManager.Instance.RenderScale)
 			);
 
 			glyphBuf[0] = TextManager.EncodeCharacter('·');
 
-			RendererHelpers.DrawString(
-				(short)(x + 11),
-				(short)y,
-				disabled ? BoF3.Render.TextColour.StoneGrey : BoF3.Render.TextColour.White,
-				1,
-				new((byte*)glyphBuf),
-				9,
-				9
-			);
+			pos = RendererHelpers.GameToScreen(x + 11, y);
 
 			RendererHelpers.DrawString(
-				(short)(x + 13),
-				(short)y,
+				pos.X,
+				pos.Y,
 				disabled ? BoF3.Render.TextColour.StoneGrey : BoF3.Render.TextColour.White,
 				1,
 				new((byte*)glyphBuf),
-				9,
-				9
+				(short)Math.Round(9 * ConfigManager.Instance.RenderScale),
+				(short)Math.Round(9 * ConfigManager.Instance.RenderScale)
+			);
+
+			pos = RendererHelpers.GameToScreen(x + 13, y);
+
+			RendererHelpers.DrawString(
+				pos.X,
+				pos.Y,
+				disabled ? BoF3.Render.TextColour.StoneGrey : BoF3.Render.TextColour.White,
+				1,
+				new((byte*)glyphBuf),
+				(short)Math.Round(9 * ConfigManager.Instance.RenderScale),
+				(short)Math.Round(9 * ConfigManager.Instance.RenderScale)
 			);
 
 			var textMgr = TextManager.Instance;
@@ -75,45 +86,47 @@ static partial class Gui {
 
 			var glyphWidth = (short)Math.Floor(64.0f / textMgr.CompassTextMaxLength);
 
+			pos = RendererHelpers.GameToScreen(x + 20, y);
+
 			RendererHelpers.DrawString(
-				(short)(x + 20),
-				(short)y,
+				pos.X,
+				pos.Y,
 				disabled ? BoF3.Render.TextColour.StoneGrey : BoF3.Render.TextColour.White,
 				0xFF,
 				text.GameString,
-				glyphWidth,
-				9
+				(short)Math.Round(glyphWidth * ConfigManager.Instance.RenderScale),
+				(short)Math.Round(9 * ConfigManager.Instance.RenderScale)
 			);
 		}
 
 
-		DrawAction(enterDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Confirm], TextManager.CompassTextIndex.Enter, x + 50, y + 7);
-		DrawAction(guideDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Action], TextManager.CompassTextIndex.Guide, x + 50, y + 15);
-		DrawAction(campDisabled, BoF3.Input.Buttons.Start, TextManager.CompassTextIndex.Camp, x + 50, y + 23);
+		DrawAction(enterDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Confirm], CompassTextIndex.Enter, x + 50, y + 7);
+		DrawAction(guideDisabled, mappings[(int)BoF3.Input.ButtonMappingId.Action], CompassTextIndex.Guide, x + 50, y + 15);
+		DrawAction(campDisabled, BoF3.Input.Buttons.Start, CompassTextIndex.Camp, x + 50, y + 23);
 
 		BoF3.Gui.DrawOverworldCompassNeedle((short)(x + 24), (short)(y + 24));
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawBorderedTextPanelWithModeHook(short x, short y, ushort width, ushort height, byte mode) {
-		var c = mode != 0 ? (byte)255 : (byte)172;
+		var whiteness = mode != 0 ? (byte)255 : (byte)172;
 
-		Maths.Vec3b colour = new(c, c, c);
+		Maths.Vec3b c = new(whiteness, whiteness, whiteness);
 
-		RendererHelpers.DrawBorderedPanel(x, y, width, height, colour);
+		RendererHelpers.DrawBorderedPanel(x, y, width, height, c);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawBorderedTextPanelWithPaletteHook(short x, short y, ushort width, ushort height, byte paletteIndex) {
 		var colourVal = BoF3.Dat.Palettes.Rows[1].Colours[paletteIndex * 32 + 20];
 
-		Maths.Vec3b colour = new(
+		Maths.Vec3b c = new(
 			(byte)(8 * (colourVal & 0x1F)),
 			(byte)(8 * ((colourVal >> 5) & 0x1F)),
 			(byte)(8 * ((colourVal >> 10) & 0x1F))
 		);
 
-		RendererHelpers.DrawBorderedPanel(x, y, width, height, colour);
+		RendererHelpers.DrawBorderedPanel(x, y, width, height, c);
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -137,6 +150,18 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawDialogueEffectGlyphHook(byte colour, BoF3.GameString text) {
+		ref var prim = ref RendererHelpers.GetPrim<PsyQ.PC_GLYPH>();
+
+		BoF3.Gui.OriginalDrawDialogueEffectGlyph(colour, text);
+
+		prim.Vert1 = RendererHelpers.GameToScreen(prim.Vert1.X, prim.Vert1.Y);
+		prim.Vert2 = RendererHelpers.GameToScreen(prim.Vert2.X, prim.Vert2.Y);
+		prim.Vert3 = RendererHelpers.GameToScreen(prim.Vert3.X, prim.Vert3.Y);
+		prim.Vert4 = RendererHelpers.GameToScreen(prim.Vert4.X, prim.Vert4.Y);
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static void DrawDialogueWindowHook(short x, short y, byte width, byte height) {
 		RendererHelpers.DrawDialogueBackground(x, y, width, height);
 		RendererHelpers.DrawDialogueBorder(x - 2, y - 2, width + 5, height + 5);
@@ -154,6 +179,7 @@ static partial class Gui {
 		BoF3.Gui.HookDrawBorderedTextPanel_1(&DrawBorderedTextPanelWithPaletteHook);
 		BoF3.Gui.HookDrawBorderedTextPanel_2(&DrawBorderedTextPanelWithPaletteHook);
 		BoF3.Gui.HookAdvanceDialogueText(&AdvanceDialogueTextHook);
+		BoF3.Gui.HookDrawDialogueEffectGlyph(&DrawDialogueEffectGlyphHook);
 		BoF3.Gui.HookDrawDialogueWindow(&DrawDialogueWindowHook);
 		BoF3.Gui.HookDrawDialogueWindowBorder(&DrawDialogueWindowBorderHook);
 

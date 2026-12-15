@@ -3,15 +3,17 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.Unicode;
 
+using static BoF3Ext.TextManager;
+
 namespace BoF3Ext.Hooks;
 
 
 static partial class Gui {
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawStatusWindowHook(short x, short y, byte characterId) {
-		ref var window = ref BoF3.Gui.CurrentWindow;
+		ref var win = ref BoF3.Gui.CurrentWindow;
 
-		if (window.Type == 6 && window.State == 5)
+		if (win.Type == 6 && win.State == 5)
 			x = x < 137 ? GetSlidingWindowX(x, 137, -180) : GetSlidingWindowX(x, 137, 320);
 
 		BoF3.Gui.DrawWindowBackground(
@@ -22,34 +24,35 @@ static partial class Gui {
 		);
 
 		ref var character = ref BoF3.World.PersistentStateData.Characters[characterId];
-		var textMgr = TextManager.Instance;
 
 		var buffer = stackalloc byte[4];
 		Span<byte> formatted = new(buffer, 3);
 		BoF3.GameString number = new(buffer);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Power, out var txtPwr);
+		var textMgr = TextManager.Instance;
+
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Power, out var txtPwr);
 		BoF3.Render.DrawStringNumFont((short)(x + 11), (short)(y + 10), 0, txtPwr.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Power,3}", out var length);
 		buffer[length] = 0;
 		BoF3.Render.DrawStringNumFont((short)(x + 56), (short)(y + 10), 0, number);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Defence, out var txtDef);
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Defence, out var txtDef);
 		BoF3.Render.DrawStringNumFont((short)(x + 11), (short)(y + 23), 0, txtDef.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Defence,3}", out length);
 		buffer[length] = 0;
 		BoF3.Render.DrawStringNumFont((short)(x + 56), (short)(y + 23), 0, number);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Intelligence, out var txtInt);
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Intelligence, out var txtInt);
 		BoF3.Render.DrawStringNumFont((short)(x + 89), (short)(y + 10), 0, txtInt.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Intellect,3}", out length);
 		buffer[length] = 0;
 		BoF3.Render.DrawStringNumFont((short)(x + 146), (short)(y + 10), 0, number);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Agility, out var txtAgi);
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Agility, out var txtAgi);
 		BoF3.Render.DrawStringNumFont((short)(x + 89), (short)(y + 23), 0, txtAgi.GameString);
 
 		Utf8.TryWrite(formatted, $"{character.BattleStats.Agility,3}", out length);
@@ -136,7 +139,7 @@ static partial class Gui {
 
 			var id = group.Tabs[i];
 
-			TextManager.Instance.TryGetGuiText(TextManager.GuiTextType.MenuTab, id, out var text);
+			TextManager.Instance.TryGetGuiText(GuiTextType.MenuTab, id, out var text);
 			var len = text.Length;
 
 			var textColour = 0U;
@@ -148,8 +151,11 @@ static partial class Gui {
 					&& BoF3.Item.GetItemCount(BoF3.Item.ItemId.SkillInk, BoF3.Item.InventoryType.Inventory) == 0))
 				textColour = 7;
 
+			var pos = RendererHelpers.GameToScreen(x + 22 + i * 48, y + 10);
+
 			RendererHelpers.DrawStringNormalCentered(
-				(short)(x + 22 + i * 48), (short)(y + 3),
+				pos.X,
+				pos.Y,
 				(BoF3.Render.TextColour)textColour,
 				(byte)len,
 				text.GameString
@@ -176,21 +182,22 @@ static partial class Gui {
 		);
 
 		ref var character = ref BoF3.World.PersistentStateData.Characters[characterId];
+
 		var textMgr = TextManager.Instance;
 
 		BoF3.GameString name = new((byte*)Unsafe.AsPointer(ref character.Name[0]));
 		BoF3.Render.DrawStringNormal((short)(x + 32), (short)(y + 7), 0, 5, name);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Power, out var txtPwr);
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Power, out var txtPwr);
 		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 26), 0, (byte)txtPwr.Length, txtPwr.GameString);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Defence, out var txtDef);
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Defence, out var txtDef);
 		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 39), 0, (byte)txtDef.Length, txtDef.GameString);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Intelligence, out var txtInt);
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Intelligence, out var txtInt);
 		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 52), 0, (byte)txtInt.Length, txtInt.GameString);
 
-		textMgr.TryGetGuiText(TextManager.GuiTextType.Stat, TextManager.StatTextIndex.Agility, out var txtAgi);
+		textMgr.TryGetGuiText(GuiTextType.Stat, StatTextIndex.Agility, out var txtAgi);
 		BoF3.Render.DrawStringNormal((short)(x + 5), (short)(y + 65), 0, (byte)txtAgi.Length, txtAgi.GameString);
 
 		var buffer = stackalloc byte[6];
@@ -248,12 +255,12 @@ static partial class Gui {
 		}
 
 		ReadOnlySpan<BoF3.GameString> equipNames = [
-			BoF3.Text.GetItemName(1, character.WeaponId),
-			BoF3.Text.GetItemName(2, character.ArmourId1),
-			BoF3.Text.GetItemName(2, character.ArmourId2),
-			BoF3.Text.GetItemName(2, character.ArmourId3),
-			BoF3.Text.GetItemName(3, character.OptionId1),
-			BoF3.Text.GetItemName(3, character.OptionId2)
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Weapon, character.WeaponId),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Armour, character.ArmourId1),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Armour, character.ArmourId2),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Armour, character.ArmourId3),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Accessory, character.OptionId1),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Accessory, character.OptionId2)
 		];
 
 		for (var i = 0; i < 6; i++) {
@@ -304,15 +311,15 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawInventoryWindowHook(BoF3.Gui.UiWindow* pWindow) {
-		ref var window = ref *pWindow;
-		var x = window.X;
+		ref var win = ref *pWindow;
+		var x = win.X;
 
-		if (window.Type == 7 && window.State == 9)
-			window.X = GetSlidingWindowX(x, 75, 320);
+		if (win.Type == 7 && win.State == 9)
+			win.X = GetSlidingWindowX(x, 75, 320);
 
 		BoF3.Gui.OriginalDrawInventoryWindow(pWindow);
 
-		window.X = x;
+		win.X = x;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
@@ -394,25 +401,23 @@ static partial class Gui {
 
 		BoF3.Gui.DrawMenuWindow(x, y, 9, 10);
 
-		TextManager.Instance.TryGetGuiText(
-			TextManager.GuiTextType.StatusLabel,
-			TextManager.StatusLabelTextIndex.Equipment,
-			out var title
-		);
+		TextManager.Instance.TryGetGuiText(GuiTextType.StatusLabel, StatusLabelTextIndex.Equipment, out var title);
 
-		RendererHelpers.DrawStringNormalCentered((short)(x + 66), (short)(y + 6), 0, 255, title.GameString);
+		var pos = RendererHelpers.GameToScreen(x + 66, y + 13);
+
+		RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 255, title.GameString);
 
 		BoF3.Gui.DrawMenuIcon(0, (short)(x + 7), (short)(y + 5), 16, 16, 128);
 
 		ref var character = ref BoF3.World.PersistentStateData.Characters[(byte)characterId];
 
 		ReadOnlySpan<BoF3.GameString> equipNames = [
-			BoF3.Text.GetItemName(1, character.WeaponId),
-			BoF3.Text.GetItemName(2, character.ArmourId1),
-			BoF3.Text.GetItemName(2, character.ArmourId2),
-			BoF3.Text.GetItemName(2, character.ArmourId3),
-			BoF3.Text.GetItemName(3, character.OptionId1),
-			BoF3.Text.GetItemName(3, character.OptionId2)
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Weapon, character.WeaponId),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Armour, character.ArmourId1),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Armour, character.ArmourId2),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Armour, character.ArmourId3),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Accessory, character.OptionId1),
+			BoF3.Text.GetItemName(BoF3.Item.ItemType.Accessory, character.OptionId2)
 		];
 
 		for (var i = 0; i < 6; i++) {
@@ -437,14 +442,16 @@ static partial class Gui {
 		);
 
 		TextManager.Instance.TryGetGuiText(
-			TextManager.GuiTextType.StatusLabel,
+			GuiTextType.StatusLabel,
 			type != 0
-				? TextManager.StatusLabelTextIndex.NextLevel
-				: TextManager.StatusLabelTextIndex.Experience,
+				? StatusLabelTextIndex.NextLevel
+				: StatusLabelTextIndex.Experience,
 			out var title
 		);
 
-		RendererHelpers.DrawStringNormalCentered((short)(x + 54), (short)(y + 7), 0, 255, title.GameString);
+		var pos = RendererHelpers.GameToScreen(x + 54, y + 14);
+
+		RendererHelpers.DrawStringNormalCentered(pos.X, pos.Y, 0, 255, title.GameString);
 
 		ref var character = ref BoF3.World.PersistentStateData.Characters[characterId];
 
@@ -479,39 +486,39 @@ static partial class Gui {
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawSkillWindowHook(BoF3.Gui.UiWindow* pWindow) {
-		ref var window = ref *pWindow;
-		var x = window.X;
+		ref var win = ref *pWindow;
+		var x = win.X;
 
-		window.X = GetSlidingWindowX(x, 165, 320);
+		win.X = GetSlidingWindowX(x, 165, 320);
 
 		BoF3.Gui.OriginalDrawSkillWindow(pWindow);
 
-		window.X = x;
+		win.X = x;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawEquipmentInventoryWindowHook(BoF3.Gui.UiWindow* pWindow) {
-		ref var window = ref *pWindow;
-		var x = window.X;
+		ref var win = ref *pWindow;
+		var x = win.X;
 
-		if (window.Type == 6)
-			window.X = GetSlidingWindowX(x, 150, 320);
+		if (win.Type == 6)
+			win.X = GetSlidingWindowX(x, 150, 320);
 
 		BoF3.Gui.OriginalDrawEquipmentInventoryWindow(pWindow);
 
-		window.X = x;
+		win.X = x;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawGeneWindowHook(BoF3.Gui.UiWindow* pWindow) {
-		ref var window = ref *pWindow;
-		var x = window.X;
+		ref var win = ref *pWindow;
+		var x = win.X;
 
-		window.X = GetSlidingWindowX(x, 150, 320);
+		win.X = GetSlidingWindowX(x, 150, 320);
 
 		BoF3.Gui.OriginalDrawGeneWindow(pWindow);
 
-		window.X = x;
+		win.X = x;
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
