@@ -195,6 +195,18 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static unsafe void DrawBattleSkillWindowHook(BoF3.Gui.UiWindow* pWindow) {
+		ref var win = ref *pWindow;
+		var x = win.X;
+
+		win.X = GetSlidingWindowX(x, 83, 320);
+
+		BoF3.Gui.OriginalDrawBattleSkillWindow(pWindow);
+
+		win.X = x;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawBattleInventoryTabsHook(short x, short y, sbyte selectedTabIndex) {
 		var winColourIdx = BoF3.World.PersistentStateData.WindowColour;
 
@@ -244,6 +256,7 @@ static partial class Gui {
 		BoF3.Gui.HookDrawBattleEnemyPanel(&DrawBattleEnemyPanelHook);
 		BoF3.Gui.HookDrawBattleActionTextPanel(&DrawBattleActionTextPanelHook);
 		BoF3.Gui.HookDrawBattleXpResultPanel(&DrawBattleXpResultPanelHook);
+		BoF3.Gui.HookDrawBattleSkillWindow(&DrawBattleSkillWindowHook);
 		BoF3.Gui.HookDrawBattleInventoryTabs(&DrawBattleInventoryTabsHook);
 	}
 }

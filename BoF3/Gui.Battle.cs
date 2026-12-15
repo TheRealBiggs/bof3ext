@@ -46,6 +46,9 @@ public static partial class Gui {
 	[GameFunction(0x5985A0, hookable: true)]
 	public static partial void DrawBattleXpResultPanel();
 
+	[GameFunction(0x59D200, hookable: true)]
+	public static partial void DrawBattleSkillWindow(ref UiWindow window);
+
 	[GameFunction(0x59E160, hookable: true)]
 	public static partial void DrawBattleInventoryTabs(short x, short y, sbyte selectedTabIndex);
 
