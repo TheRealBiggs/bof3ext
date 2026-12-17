@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 
 using Silk.NET.Core.Loader;
 using Silk.NET.Input;
@@ -25,7 +27,9 @@ class GameWindow : Singleton<GameWindow>, IDisposable {
 	bool rendering = false;
 	bool movingOrResizing = false;
 	nint windowHandle;
+	nint frameTimer;
 	Vector2D<int>? pendingResize;
+	int framesPerSecond = 30;
 	int messageTimer = 0;
 	unsafe byte* messageBuffer = null;
 	unsafe byte* modeStacks = null;
@@ -38,7 +42,7 @@ class GameWindow : Singleton<GameWindow>, IDisposable {
 		var options = WindowOptions.Default with {
 			Size = new(size.Width, size.Height),
 			Title = "Breath of Fire III",
-			FramesPerSecond = 30,
+			FramesPerSecond = 0,
 			UpdatesPerSecond = 1,
 			Samples = 0,
 			API = GraphicsAPI.Default with {
@@ -71,10 +75,62 @@ class GameWindow : Singleton<GameWindow>, IDisposable {
 		window.FocusChanged += InputManager.Instance.SetFocused;
 	}
 
-	public void Run()
-		=> window.Run();
+	public void Run() {
+		window.Initialize();
+
+		frameTimer = Win32.CreateWaitableTimerExW(0, 0, 0x00000002, 0x00100002);
+
+		var frequency = (double)Stopwatch.Frequency;
+		var nextFrame = (double)Stopwatch.GetTimestamp();
+
+		window.Run(() => {
+			window.DoEvents();
+
+			if (window.IsClosing)
+				return;
+
+			window.DoUpdate();
+
+			if (window.IsClosing)
+				return;
+
+			window.DoRender();
+
+			nextFrame += frequency / framesPerSecond;
+
+			var now = Stopwatch.GetTimestamp();
+
+			if (now >= nextFrame)
+				nextFrame = now;
+
+			while (!window.IsClosing) {
+				var remaining = (nextFrame - Stopwatch.GetTimestamp()) / frequency;
+
+				if (remaining <= 0)
+					break;
+
+				if (remaining > 0.002 && frameTimer != 0) {
+					var dueTime = -(long)((remaining - 0.002) * 10000000);
+
+					if (Win32.SetWaitableTimerEx(frameTimer, in dueTime, 0, 0, 0, 0, 0))
+						Win32.WaitForSingleObject(frameTimer, UInt32.MaxValue);
+
+				} else {
+					Thread.SpinWait(64);
+				}
+			}
+		});
+
+		window.DoEvents();
+		window.Reset();
+	}
 
 	public unsafe void Dispose() {
+		if (frameTimer != 0) {
+			Win32.CloseHandle(frameTimer);
+			frameTimer = 0;
+		}
+
 		if (windowHandle != 0) {
 			Win32.RemoveWindowSubclass(windowHandle, &WindowSubclassProc, 0);
 			windowHandle = 0;
@@ -306,12 +362,12 @@ class GameWindow : Singleton<GameWindow>, IDisposable {
 
 			DisplayTimedMessage($"Screenshot saved as {filename}", 30 * 5, BoF3.Render.TextColour.ChartreuseYellow);
 		} else if (key == Key.ShiftLeft)
-			window.FramesPerSecond = 90;
+			framesPerSecond = 90;
 	}
 
 	void OnKeyboardKeyUp(IKeyboard keyboard, Key key, int keyCode) {
 		if (key == Key.ShiftLeft)
-			window.FramesPerSecond = 30;
+			framesPerSecond = 30;
 	}
 
 

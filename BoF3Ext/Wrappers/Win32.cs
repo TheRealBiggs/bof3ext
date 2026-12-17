@@ -24,6 +24,23 @@ static unsafe partial class Win32 {
 
 
 	[LibraryImport("kernel32.dll", SetLastError = true)]
+	public static partial nint CreateWaitableTimerExW(nint attributes, nint name, uint flags, uint access);
+
+	[LibraryImport("kernel32.dll", SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	public static partial bool SetWaitableTimerEx(
+		nint timer, in long dueTime, int period, nint callback, nint argument, nint wakeContext, uint tolerableDelay
+	);
+
+	[LibraryImport("kernel32.dll", SetLastError = true)]
+	public static partial uint WaitForSingleObject(nint handle, uint milliseconds);
+
+	[LibraryImport("kernel32.dll", SetLastError = true)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	public static partial bool CloseHandle(nint handle);
+
+
+	[LibraryImport("kernel32.dll", SetLastError = true)]
 	[return: MarshalAs(UnmanagedType.Bool)]
 	public static partial bool VirtualProtect(void* address, nuint size, uint newProtect, out uint oldProtect);
 
