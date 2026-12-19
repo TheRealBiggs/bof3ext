@@ -12,15 +12,15 @@ BoF3Ext is a replacement ddraw.dll for the Chinese PC port of Breath of Fire III
 
 ## What does it do?
 
-As of the time of writing, BoF3Ext translates the majority of the game into English and fixes numerous bugs (like missing sprites in some menus). It also allows basic texture replacement, which is currently being used to load HD textures for the main title screen, and replaces the default bitmap font with an external TrueType font that is rendered at 4x the original game's resolution and that allows us to display more text on screen and remove abbreviations in item, enemy, and spell names. There is also partial widescreen support, but that is still very much a work-in-progress.
+As of the time of writing, BoF3Ext translates the majority of the game into English and fixes numerous bugs (like missing sprites in some menus, audio issues, missing visuals, etc.). It also allows basic texture replacement, which is currently being used to load HD textures for the main title screen, and replaces the default bitmap font with an external TrueType font that is rendered at the window's resolution and that allows us to display more text on screen and remove abbreviations in item, enemy, and spell names. Localisation is also supported, with current languages being US English, UK English, German, French, Spanish, and Italian, with modified versions (_ext variants) that make better use of the available screen space. Widescreen support should also be fully complete, but please report any issues you come across.
 
 ## What is planned for the future?
 
-There are still a few places where the Chinese text has not been translated yet. Most noticeably, the popup bubbles that display location names in the overworld. Widescreen support is also yet to be finished, and there are a few visual bugs still to be squashed. Besides those, BoF3 still currently has some issues with certain rendering resolutions, and fullscreen mode is completely borked and will default to 640x480. Finally, after all bugs are fixed, all text is translated, and widescreen support is finished, there are plans to implement a modding API.
+There are plans to implement a modding API, beyond simple file replacement. Nothing has been decided in regards to this, yet.
 
 ## Where can I download it?
 
-You can either compile BoF3Ext yourself using Visual Studio 2022, or find pre-built releases on the Moogles & Mods Discord server.
+You can either compile BoF3Ext yourself using Visual Studio 2022, or grab the latest stable from Releases.
 
 ## How do I install it?
 
@@ -38,7 +38,6 @@ Delete `ddraw.dll` from your Breath of Fire III installation folder, or remove t
 * `bof3ext.dll` is the main part of BoF3Ext and contains all of the code and hooks.
 * `bof3ext.json` is the configuration file for BoF3Ext. With it, you can set the window size and render resolution scale, enable or disable the console in debug builds, and enable texture dumping if you plan to replace ingame textures.
 * `loader.cfg` is a line-separated file that tells `ddraw.dll` which DLLs to load. By default, this file only includes `bof3ext.dll`, but other DLLs (like SpecialK) can be added to this list.
-* `BOF3.CFG` is bof3.exe's configuration file. It contains 2 integer values on separate lines. The first value enables software rendering if set to 1, and the second value enables windowed mode if set to run. It is recommended to not change this file and to leave these 2 values as they originally are (0 and 1, respectively).
 * `/NewData/` is a folder that contains all of the replacement data, including translated text, new HD textures for the title screen, and a new font.
 
 ## How can I help?
