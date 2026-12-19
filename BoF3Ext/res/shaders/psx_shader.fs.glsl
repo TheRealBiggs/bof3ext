@@ -42,22 +42,29 @@ void main() {
 	uint cx = (Palette & 0x3F) * 16;
 	uint cy = Palette >> 6;
 
-	if (TexPage != -1 && (f == 0 || f == 1)) {
-		if (f == 0)
-			t += uint(floor(x / 2.0));
-		else
-			t += x;
+	if (TexPage != -1 && f <= 2) {
+		uint pp;
 
-		uint tp = readByte(t);
-						
-		if (f == 0) {
-			uint tr = x % 2;
-			tp = (tp >> (tr * 4)) & 0xF;
+		if (f <= 1) {
+			if (f == 0)
+				t += uint(floor(x / 2.0));
+			else
+				t += x;
+
+			uint tp = readByte(t);
+
+			if (f == 0) {
+				uint tr = x % 2;
+				tp = (tp >> (tr * 4)) & 0xF;
+			}
+
+			uint pt = cy * 2048 + (cx + tp) * 2;
+			pp = readByte(pt);
+			pp |= uint(readByte(pt + 1)) << 8;
+		} else {
+			t += x * 2u;
+			pp = readByte(t) | (readByte(t + 1u) << 8);
 		}
-
-		uint pt = cy * 2048 + (cx + tp) * 2;
-		uint pp = readByte(pt);
-		pp |= uint(readByte(pt + 1)) << 8;
 
 		if (pp == 0)
 			discard;
