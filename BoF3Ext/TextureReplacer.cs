@@ -138,7 +138,6 @@ class TextureReplacer : Singleton<TextureReplacer>, IDisposable {
 
 		var depth = (tpage >> 7) & 3;
 
-		// The shader only samples indexed textures.
 		if (depth != 0 && depth != 1)
 			return false;
 

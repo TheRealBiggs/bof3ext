@@ -54,11 +54,13 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	readonly List<uint> frameIndices = [];
 	readonly byte[] cpuTPages = new byte[64 * 256 * sizeof(ushort) * 32];
 	readonly float[] scaleAndOffset = new float[4];
+	readonly uint[] fbos = new uint[2];
+	readonly uint[] rtos = new uint[2];
 
-	int winWidth, winHeight, rtoWidth, rtoHeight;
+	int winWidth, winHeight, rtoWidth, rtoHeight, framebufferIndex;
 	Mat4f projectionMatrix;
 	ShaderProgram basicShader = null!, psxShader = null!, replacedTextureShader = null!, textShader = null!;
-	uint fbo, rto, vao, vbo, ebo;
+	uint vao, vbo, ebo;
 	uint uboProj, uboScaleAndOffset, ssboTPages;
 	uint exTextureId, locationNameBgTextureId, dialogueBorderTextureId, ditherTextureId;
 	GL gl = null!;
@@ -71,8 +73,10 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		replacedTextureShader = new(gl);
 		textShader = new(gl);
 
-		fbo = gl.GenFramebuffer();
-		rto = gl.GenTexture();
+		for (var i = 0; i < fbos.Length; i++) {
+			fbos[i] = gl.GenFramebuffer();
+			rtos[i] = gl.GenTexture();
+		}
 		vao = gl.GenVertexArray();
 		vbo = gl.GenBuffer();
 		ebo = gl.GenBuffer();
@@ -99,25 +103,23 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		gl.BindTexture(TextureTarget.Texture2D, ditherTextureId);
 		gl.ActiveTexture(TextureUnit.Texture0);
 
-		gl.BindTexture(TextureTarget.Texture2D, rto);
-		{
+		for (var i = 0; i < fbos.Length; i++) {
+			gl.BindTexture(TextureTarget.Texture2D, rtos[i]);
 			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, (int)TextureMinFilter.Nearest);
 			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, (int)TextureMagFilter.Nearest);
 			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
 			gl.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
-		}
-		gl.BindTexture(TextureTarget.Texture2D, 0);
 
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, fbo);
-		{
+			gl.BindFramebuffer(FramebufferTarget.Framebuffer, fbos[i]);
 			gl.FramebufferTexture2D(
-				FramebufferTarget.Framebuffer,
-				FramebufferAttachment.ColorAttachment0,
-				TextureTarget.Texture2D,
-				rto,
-				0
+				FramebufferTarget.Framebuffer, FramebufferAttachment.ColorAttachment0,
+				TextureTarget.Texture2D, rtos[i], 0
 			);
 		}
+
+		InitialiseCopyFramebuffer();
+
+		gl.BindTexture(TextureTarget.Texture2D, 0);
 		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
 
 		gl.BindBuffer(BufferTargetARB.UniformBuffer, uboProj);
@@ -218,21 +220,19 @@ unsafe partial class Renderer : Singleton<Renderer> {
 			rtoHeight = rtoH;
 			rtoWidth = rtoW;
 
-			gl.BindTexture(TextureTarget.Texture2D, rto);
-			{
+			for (var i = 0; i < fbos.Length; i++) {
+				gl.BindTexture(TextureTarget.Texture2D, rtos[i]);
 				gl.TexImage2D(
-					TextureTarget.Texture2D,
-					0,
-					InternalFormat.Rgba8,
-					(uint)rtoWidth,
-					(uint)rtoHeight,
-					0,
-					PixelFormat.Rgba,
-					PixelType.UnsignedByte,
-					null
+					TextureTarget.Texture2D, 0, InternalFormat.Rgba8,
+					(uint)rtoWidth, (uint)rtoHeight, 0, PixelFormat.Rgba, PixelType.UnsignedByte, null
 				);
+
+				gl.BindFramebuffer(FramebufferTarget.Framebuffer, fbos[i]);
+				gl.Clear(ClearBufferMask.ColorBufferBit);
 			}
+
 			gl.BindTexture(TextureTarget.Texture2D, 0);
+			gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
 		}
 
 		gl.Viewport(x, y, (uint)rtoWidth, (uint)rtoHeight);
@@ -289,11 +289,38 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	public void Begin() {
 		commandQueue.Clear();
 
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, fbo);
+		framebufferIndex = BoF3.Render.CurrentEnvIndex;
+
+		gl.BindFramebuffer(FramebufferTarget.Framebuffer, fbos[framebufferIndex]);
 		gl.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 	}
 
 	public void End() {
+		FlushDrawCommands();
+
+		gl.BindFramebuffer(FramebufferTarget.ReadFramebuffer, fbos[framebufferIndex]);
+		gl.BindFramebuffer(FramebufferTarget.DrawFramebuffer, 0);
+		{
+			gl.BlitFramebuffer(
+				0,
+				0,
+				rtoWidth,
+				rtoHeight,
+				0,
+				0,
+				winWidth,
+				winHeight,
+				ClearBufferMask.ColorBufferBit,
+				BlitFramebufferFilter.Nearest
+			);
+		}
+		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+	}
+
+	void FlushDrawCommands() {
+		if (commandQueue.Count == 0)
+			return;
+
 		frameVerts.Clear();
 		frameIndices.Clear();
 
@@ -463,23 +490,7 @@ unsafe partial class Renderer : Singleton<Renderer> {
 			ReturnDrawCommand(cmd);
 		}
 
-		gl.BindFramebuffer(FramebufferTarget.ReadFramebuffer, fbo);
-		gl.BindFramebuffer(FramebufferTarget.DrawFramebuffer, 0);
-		{
-			gl.BlitFramebuffer(
-				0,
-				0,
-				rtoWidth,
-				rtoHeight,
-				0,
-				0,
-				winWidth,
-				winHeight,
-				ClearBufferMask.ColorBufferBit,
-				BlitFramebufferFilter.Nearest
-			);
-		}
-		gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
+		commandQueue.Clear();
 	}
 
 

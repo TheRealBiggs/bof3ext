@@ -1015,55 +1015,7 @@ partial class Renderer : PsyQ.IPrimProcessor {
 	}
 
 	public void Process_PC_MOVEIMAGE(ref PsyQ.PC_MOVEIMAGE p) {
-		int w = p.SrcRect.W;
-		int h = p.SrcRect.H;
-
-		if (w == 0 || h == 0)
-			return;
-
-		int sx = p.SrcRect.X;
-		int sy = p.SrcRect.Y;
-		int dx = (int)p.DstX;
-		int dy = (int)p.DstY;
-
-		if (sx >= 0) {
-			if (w + sx > 1024)
-				w = 1024 - sx;
-		} else {
-			w = sx + w;
-			dx += sx;
-			sx = 0;
-		}
-
-		if (sy >= 0) {
-			if (h + sy > 512)
-				h = 512 - sy;
-		} else {
-			h = sy + h;
-			dy += sy;
-			sy = 0;
-		}
-
-		if (w <= 0 || h <= 0)
-			return;
-
-		gl.BindBuffer(BufferTargetARB.CopyReadBuffer, ssboTPages);
-		gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, ssboTPages);
-
-		nint sofs = sy * 2048 + sx * 2;
-		nint dofs = dy * 2048 + dx * 2;
-
-		for (int i = 0; i < h; i++) {
-			gl.CopyBufferSubData(
-				GLEnum.CopyReadBuffer,
-				GLEnum.CopyWriteBuffer,
-				sofs + i * 2048,
-				dofs + i * 2048,
-				(nuint)(w * 2)
-			);
-
-			Unsafe.CopyBlockUnaligned(ref cpuTPages[dofs + i * 2048], ref cpuTPages[sofs + i * 2048], (uint)(w * 2));
-		}
+		MoveImage(p.SrcRect, (int)p.DstX, (int)p.DstY);
 	}
 
 	public void Process_GL_TEXTUREFRAME(ref PsyQ.GL_TEXTUREFRAME p) {
