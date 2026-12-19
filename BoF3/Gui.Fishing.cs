@@ -63,6 +63,9 @@ public static partial class Gui {
 	[GameVariable(0x653B98, arrayLength: 13)]
 	public static partial Span<FishingControlPrompt> FishingControlPrompts { get; set; }
 
+	[GameVariable(0x7E1360)]
+	public static partial ref World.Actor FishingMarqueePanel { get; }
+
 	[GameVariable(0x937F88, isPointer: true)]
 	public static partial ref FishingEquipmentMenuData CurrentFishingEquipmentMenu { get; }
 }
