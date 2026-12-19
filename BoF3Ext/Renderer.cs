@@ -32,6 +32,8 @@ class DrawCommand {
 	public bool BlendEnabled;
 	public bool Dither;
 	public int BlendMode;
+	public int VertexOffset;
+	public int IndexOffset;
 	public List<Vert> Verts = [];
 	public List<uint> Indices = [];
 }
@@ -48,6 +50,8 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 	readonly Stack<DrawCommand> commandPool = new();
 	readonly List<DrawCommand> commandQueue = [];
+	readonly List<Vert> frameVerts = [];
+	readonly List<uint> frameIndices = [];
 	readonly byte[] cpuTPages = new byte[64 * 256 * sizeof(ushort) * 32];
 	readonly float[] scaleAndOffset = new float[4];
 
@@ -290,6 +294,43 @@ unsafe partial class Renderer : Singleton<Renderer> {
 	}
 
 	public void End() {
+		frameVerts.Clear();
+		frameIndices.Clear();
+
+		foreach (var cmd in commandQueue) {
+			cmd.VertexOffset = frameVerts.Count;
+			cmd.IndexOffset = frameIndices.Count;
+
+			frameVerts.AddRange(cmd.Verts);
+			frameIndices.AddRange(cmd.Indices);
+		}
+
+		gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
+		{
+			var data = CollectionsMarshal.AsSpan(frameVerts);
+
+			gl.BufferData(
+				BufferTargetARB.ArrayBuffer,
+				(nuint)(frameVerts.Count * Unsafe.SizeOf<Vert>()),
+				data,
+				BufferUsageARB.StreamDraw
+			);
+		}
+		gl.BindBuffer(BufferTargetARB.ArrayBuffer, 0);
+
+		gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, ebo);
+		{
+			var data = CollectionsMarshal.AsSpan(frameIndices);
+
+			gl.BufferData(
+				BufferTargetARB.CopyWriteBuffer,
+				(nuint)(frameIndices.Count * sizeof(uint)),
+				data,
+				BufferUsageARB.StreamDraw
+			);
+		}
+		gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, 0);
+
 		foreach (var cmd in commandQueue) {
 			switch (cmd.Type) {
 				case DrawCommandType.Psx:
@@ -318,32 +359,6 @@ unsafe partial class Renderer : Singleton<Renderer> {
 
 					break;
 			}
-
-			gl.BindBuffer(BufferTargetARB.ArrayBuffer, vbo);
-			{
-				var data = CollectionsMarshal.AsSpan(cmd.Verts);
-
-				gl.BufferData(
-					BufferTargetARB.ArrayBuffer,
-					(nuint)(cmd.Verts.Count * Unsafe.SizeOf<Vert>()),
-					data,
-					BufferUsageARB.StaticDraw
-				);
-			}
-			gl.BindBuffer(BufferTargetARB.ArrayBuffer, 0);
-
-			gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, ebo);
-			{
-				var data = CollectionsMarshal.AsSpan(cmd.Indices);
-
-				gl.BufferData(
-					BufferTargetARB.CopyWriteBuffer,
-					(nuint)(cmd.Indices.Count * sizeof(uint)),
-					data,
-					BufferUsageARB.StaticDraw
-				);
-			}
-			gl.BindBuffer(BufferTargetARB.CopyWriteBuffer, 0);
 
 			gl.BlendEquation(BlendEquationModeEXT.FuncAdd);
 			gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
@@ -599,18 +614,20 @@ unsafe partial class Renderer : Singleton<Renderer> {
 		gl.BindVertexArray(vao);
 		{
 			if (cmd.Type == DrawCommandType.Lines) {
-				gl.DrawElements(
+				gl.DrawElementsBaseVertex(
 					PrimitiveType.LineStrip,
 					(uint)cmd.Indices.Count,
 					DrawElementsType.UnsignedInt,
-					null
+					(void*)(cmd.IndexOffset * sizeof(uint)),
+					cmd.VertexOffset
 				);
 			} else {
-				gl.DrawElements(
+				gl.DrawElementsBaseVertex(
 					PrimitiveType.Triangles,
 					(uint)cmd.Indices.Count,
 					DrawElementsType.UnsignedInt,
-					null
+					(void*)(cmd.IndexOffset * sizeof(uint)),
+					cmd.VertexOffset
 				);
 			}
 		}
