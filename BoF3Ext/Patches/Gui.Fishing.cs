@@ -14,12 +14,29 @@ static partial class Gui {
 		short x, short y, BoF3.Render.TextColour colour, byte length, BoF3.GameString text
 	) {
 		var p = text.Pointer;
+		var buttonTexts = BoF3.Text.ConfigControllerButtonTexts;
+		BoF3.Input.ButtonMappingId? action = text.Pointer == buttonTexts[0].Pointer
+			? BoF3.Input.ButtonMappingId.Confirm
+			: text.Pointer == buttonTexts[1].Pointer
+				? BoF3.Input.ButtonMappingId.Cancel
+				: text.Pointer == buttonTexts[2].Pointer ? BoF3.Input.ButtonMappingId.Menu : null;
+		char buttonGlyph = '\0';
+
+		if (action.HasValue) {
+			var button = BoF3.Input.CurrentButtonMappings[(int)action.Value];
+			button &= ~(BoF3.Input.Buttons.L2 | BoF3.Input.Buttons.R2);
+
+			(buttonGlyph, colour) = RendererHelpers.GetButton(button);
+		}
 
 		for (; *p != 0 && length != 0; length--) {
 			ushort charCode = *p++;
 
 			if ((charCode & 0x80) != 0)
 				charCode = (ushort)(((charCode & 0x7F) << 8) | *p++);
+
+			if (buttonGlyph != '\0')
+				charCode = buttonGlyph;
 
 			if (charCode != ' ') {
 				ref var prim = ref RendererHelpers.GetPrim<PsyQ.PC_GLYPH>();

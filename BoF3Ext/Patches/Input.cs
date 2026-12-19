@@ -7,7 +7,7 @@ using unsafe WoodChoppingInputFixSig = delegate* unmanaged[Cdecl]<int>;
 namespace BoF3Ext.Patches;
 
 
-static class Input {
+static partial class Input {
 	static readonly BoF3.Input.Buttons[] NewDefaultButtonMappings = [
 		BoF3.Input.Buttons.Cross | BoF3.Input.Buttons.L2 | BoF3.Input.Buttons.R2,	// Speak
 		BoF3.Input.Buttons.Circle,													// Move
@@ -55,5 +55,7 @@ static class Input {
 
 		ProtectedMemory.WriteCall(0x460FDE, (ResetButtonMappingsSig)(&ResetButtonMappings), trailingNopCount: 49);
 		ProtectedMemory.WriteCall(0x588629, (ResetButtonMappingsSig)(&ResetButtonMappings), trailingNopCount: 75);
+
+		ApplyFishingInputPatches();
 	}
 }
