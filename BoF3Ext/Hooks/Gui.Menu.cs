@@ -129,6 +129,42 @@ static partial class Gui {
 	}
 
 	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+	static byte PromptYesNoHook() {
+		var textMgr = TextManager.Instance;
+
+		textMgr.TryGetGeneralText(2, 147, out var txtYes);
+		BoF3.Render.DrawStringNormal(220, 21, 0, 255, txtYes.GameString);
+
+		textMgr.TryGetGeneralText(2, 148, out var txtNo);
+		BoF3.Render.DrawStringNormal(256, 21, 0, 255, txtNo.GameString);
+
+		BoF3.Gui.DrawCursor((short)(254 - 36 * BoF3.Gui.YesNoSelection), 24);
+
+		var buttons = BoF3.Input.PressedButtons;
+		var mappings = BoF3.Input.CurrentButtonMappings;
+
+		if ((buttons & mappings[(int)BoF3.Input.ButtonMappingId.Cancel]) != 0) {
+			BoF3.Audio.PlaySound(262);
+			BoF3.Gui.YesNoSelection = 0;
+
+			return 1;
+		}
+
+		if ((buttons & mappings[(int)BoF3.Input.ButtonMappingId.Confirm]) != 0) {
+			BoF3.Audio.PlaySound(BoF3.Gui.YesNoSelection != 0 ? (ushort)260 : (ushort)262);
+
+			return 1;
+		}
+
+		if ((buttons & (BoF3.Input.Buttons.DPadLeft | BoF3.Input.Buttons.DPadRight)) != 0) {
+			BoF3.Audio.PlaySound(257);
+			BoF3.Gui.YesNoSelection ^= 1;
+		}
+
+		return 0;
+	}
+
+	[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
 	static unsafe void DrawMenuTabsHook(short x, short y, byte index, byte selectedTabIndex) {
 		ref var group = ref BoF3.Gui.MenuTabGroups[index];
 
@@ -551,6 +587,7 @@ static partial class Gui {
 		BoF3.Gui.HookDrawStatusWindow(&DrawStatusWindowHook);
 		BoF3.Gui.HookDrawZennyPanel(&DrawZennyPanelHook);
 		BoF3.Gui.HookDrawTimePanel(&DrawTimePanelHook);
+		BoF3.Gui.HookPromptYesNo(&PromptYesNoHook);
 		BoF3.Gui.HookDrawMenuTabs(&DrawMenuTabsHook);
 		BoF3.Gui.HookDrawEquipmentWindow(&DrawEquipmentWindowHook);
 		BoF3.Gui.HookDrawShopEquipmentStats(&DrawShopEquipmentStatsHook);

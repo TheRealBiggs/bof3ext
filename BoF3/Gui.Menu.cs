@@ -51,6 +51,9 @@ public static partial class Gui {
 	[GameFunction(0x5746C0, hookable: true)]
 	public static partial void DrawTimePanel(short x, short y);
 
+	[GameFunction(0x5747D0, hookable: true)]
+	public static partial byte PromptYesNo();
+
 	[GameFunction(0x574890, hookable: true)]
 	public static partial void DrawMenuTabs(short x, short y, byte index, byte selectedTabIndex);
 
@@ -160,4 +163,7 @@ public static partial class Gui {
 
 	[GameVariable(0x929F05)]
 	public static partial byte ConfigMenuSelectedId { get; set; }
+
+	[GameVariable(0x929F0B)]
+	public static partial byte YesNoSelection { get; set; }
 }
